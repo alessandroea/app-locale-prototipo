@@ -1,4 +1,4 @@
-// App Locale – V12 – funzione "servizi" (V12: ricerca, percorso col traffico, dove arrivo, colonnine – TomTom)
+// App Locale – V13 – funzione "servizi" (V13: solo membri, limite di richieste, errori distinti dai "nessun problema")
 // Fa da ponte verso i servizi esterni, così le chiavi restano sul server (Vault) e non nel codice pubblico.
 //   ?a=tile&z=&x=&y=           tessere del traffico dal vivo (TomTom)
 //   ?a=webcams&lat=&lng=&r=    webcam pubbliche vicine (Windy)
@@ -8,7 +8,9 @@
 //   ?a=colonnine&lat=&lng=&r=  colonnine di ricarica vicine con disponibilità dal vivo (TomTom)
 //   ?a=perche&lat=&lng=&cc=&region=&prov=   possibili motivi in un posto: incidenti e code, webcam,
 //                               meteo (Open-Meteo), scioperi in Italia (dati MIT via onData), metro di Londra (TfL)
-// Serve l'accesso all'app (verify_jwt attivo). Le chiavi sono in Vault: tomtom_key, windy_key.
+// Serve l'accesso all'app (verify_jwt attivo) e l'utente deve essere membro (public.is_member_id).
+// Limite per utente al minuto (public.api_hit): tessere 600, ricerche/percorsi/perché 60. Oltre: 429.
+// Le chiavi sono in Vault: tomtom_key, windy_key.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import postgres from "npm:postgres@3.4.5";
 
@@ -32,6 +34,26 @@ async function getKeys() {
   keys = Object.fromEntries(rows.map((r) => [r.name, r.decrypted_secret.trim()]));
   keysAt = Date.now();
   return keys;
+}
+
+// ---------- chi chiama: utente dal token (già verificato dalla piattaforma), membro, limite ----------
+const memberCache = new Map<string, number>();
+function userFromToken(req: Request): string | null {
+  try {
+    const t = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").split(".")[1];
+    const p = JSON.parse(atob(t.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(t.length / 4) * 4, "=")));
+    return p.role === "authenticated" && typeof p.sub === "string" ? p.sub : null;
+  } catch { return null; }
+}
+async function allowed(user: string, bucket: string, limit: number): Promise<number> {
+  const at = memberCache.get(user);
+  if (!at || Date.now() - at > 10 * 60e3) {
+    const [{ ok }] = await sql<{ ok: boolean }[]>`select public.is_member_id(${user}::uuid) as ok`;
+    if (!ok) return 403;
+    memberCache.set(user, Date.now());
+  }
+  const [{ ok }] = await sql<{ ok: boolean }[]>`select public.api_hit(${user}::uuid, ${bucket}, ${limit}) as ok`;
+  return ok ? 200 : 429;
 }
 
 const toRad = (d: number) => (d * Math.PI) / 180;
@@ -66,7 +88,7 @@ async function webcams(lat: number, lng: number, rKm: number, limit = 30) {
   })).filter((w: any) => w.lat != null && w.img)
     .map((w: any) => ({ ...w, d: distM([lat, lng], [w.lat, w.lng]) }))
     .sort((a: any, b: any) => a.d - b.d);
-  return { attiva: true, webcams: list };
+  return { attiva: true, webcams: list, ora: new Date().toISOString() };
 }
 
 // ---------- incidenti e code (TomTom) ----------
@@ -115,7 +137,7 @@ async function meteo(lat: number, lng: number) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}` +
     `&current=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m&timezone=auto`;
   const r = await fetch(url, { signal: timeout(6000) });
-  if (!r.ok) return null;
+  if (!r.ok) throw new Error(`Open-Meteo ${r.status}`);
   const c = (await r.json()).current || {};
   const forte = c.weather_code >= 65 || c.wind_gusts_10m >= 60 || [95, 96, 99, 75, 82, 86].includes(c.weather_code);
   return {
@@ -132,7 +154,7 @@ async function scioperi(region: string, prov: string) {
     if (r.ok) {
       strikes = (await r.text()).split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
       strikesAt = Date.now();
-    }
+    } else if (!strikes.length) throw new Error(`scioperi ${r.status}`);
   }
   const romeDay = (offset: number) =>
     new Date(Date.now() + offset * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
@@ -155,7 +177,7 @@ async function scioperi(region: string, prov: string) {
 // ---------- metro e treni di Londra (TfL, senza chiave) ----------
 async function tfl() {
   const r = await fetch("https://api.tfl.gov.uk/Line/Mode/tube,overground,elizabeth-line,dlr/Status", { signal: timeout(8000) });
-  if (!r.ok) return [];
+  if (!r.ok) throw new Error(`TfL ${r.status}`);
   const lines = await r.json();
   return lines.flatMap((l: any) => (l.lineStatuses || []).filter((s: any) => s.statusSeverity !== 10).map((s: any) => ({
     linea: l.name, stato: s.statusSeverityDescription, motivo: (s.reason || "").replace(/^[^:]+:\s*/, "").slice(0, 220),
@@ -247,7 +269,7 @@ async function colonnine(lat: number, lng: number, rKm: number) {
     return { id: x.id, nome: x.poi?.name || "Colonnina", lat: x.position.lat, lng: x.position.lon,
       ind: x.address?.freeformAddress || "", d: Math.round(x.dist || 0), kw, tot, lib, occ, noto };
   }));
-  return { attiva: true, colonnine: out };
+  return { attiva: true, colonnine: out, ora: new Date().toISOString() };
 }
 
 const inLondon = (lat: number, lng: number) => lat > 51.28 && lat < 51.70 && lng > -0.52 && lng < 0.34;
@@ -255,7 +277,12 @@ const inLondon = (lat: number, lng: number) => lat > 51.28 && lat < 51.70 && lng
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const u = new URL(req.url), a = u.searchParams.get("a");
+  const user = userFromToken(req);
+  if (!user) return json({ error: "accesso richiesto" }, 401);
   try {
+    const st = await allowed(user, a === "tile" ? "tile" : "api", a === "tile" ? 600 : 60);
+    if (st === 403) return json({ error: "solo per i membri dell'app" }, 403);
+    if (st === 429) return a === "tile" ? new Response(null, { status: 429, headers: CORS }) : json({ error: "troppe richieste, riprova tra un minuto" }, 429);
     if (a === "tile") {
       const z = num(u.searchParams.get("z")), x = num(u.searchParams.get("x")), y = num(u.searchParams.get("y"));
       if (![z, x, y].every(Number.isInteger) || z < 0 || z > 22) return json({ error: "tessera non valida" }, 400);
@@ -304,8 +331,13 @@ Deno.serve(async (req: Request) => {
         inLondon(lat, lng) ? tfl() : Promise.resolve(null),
       ]);
       const v = (p: PromiseSettledResult<any>) => (p.status === "fulfilled" ? p.value : null);
+      // fonti che hanno dato errore: l'app scrive "non disponibile", non "nessun problema"
+      const errori = (["traffico", "webcam", "meteo", "scioperi", "tfl"] as const).filter((n, i) => {
+        const p = [inc, cam, met, sc, tf][i];
+        return p.status === "rejected" || (p.value && (p.value as any).errore);
+      });
       return json({
-        traffico: v(inc), webcam: v(cam), meteo: v(met), scioperi: v(sc), tfl: v(tf),
+        traffico: v(inc), webcam: v(cam), meteo: v(met), scioperi: v(sc), tfl: v(tf), errori,
         ora: new Date().toISOString(),
       }, 200, 120);
     }

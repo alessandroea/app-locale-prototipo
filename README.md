@@ -2,7 +2,22 @@
 
 Prototipo web dell'app basata sulla posizione di Alessandro e Giovanni.
 
-**Ultima: V12**
+**Ultima: V13 – sicurezza e privacy** (dopo la review del commit 86b91a7; grafica e funzioni invariate)
+- Colore e foto profilo: il database accetta solo un colore `#RRGGBB` e foto del nostro archivio; l'app li ricontrolla prima di mostrarli (niente codice nascosto nel profilo).
+- Posizione: spegnere l'interruttore cancella subito la posizione nello stesso passaggio (trigger nel database); il database rifiuta posizioni nuove se l'interruttore è spento e mostra la posizione solo a chi è amico e non bloccato.
+- Blocchi veri nel database: chi è bloccato non vede dove sei, non può chiederti l'amicizia, non ti manda avvisi; tu non vedi i suoi contenuti. Elenco "Utenti bloccati" con Sblocca. I blocchi salvati sul telefono vengono spostati nel database.
+- Segnalazioni vere: motivo + nota, arrivano agli amministratori (tabella `app_admins`) con un avviso; nel Profilo degli amministratori c'è "Moderazione" con Rimuovi / Ignora. Segnala anche nei gruppi e sul profilo di una persona.
+- Modalità prova: la posizione finta resta sul telefono (non va agli amici né agli avvisi); le risposte usano la distanza dal GPS vero.
+- Foto: quando si cancella un contenuto la sua foto viene tolta dallo spazio pubblico; ogni 30 minuti si puliscono anche le foto caricate e mai usate. "Elimina il mio account" nel Profilo cancella profilo, contenuti, foto e posizione.
+- Gruppi: una risposta deve stare nello stesso gruppo del messaggio a cui risponde.
+- "Segui" una conversazione è nel database: avvisi per ogni nuova risposta, su tutti i telefoni.
+- "Esci" toglie anche questo telefono dalle notifiche push.
+- Meno dati caricati (risposte e voti degli ultimi 3 giorni, 60 avvisi, 300 messaggi dei gruppi; le posizioni degli amici si aggiornano da sole senza ricaricare tutto).
+- Servizi esterni: "Perché?" distingue "nessun problema" da "fonte non disponibile"; webcam rinnovate ogni 8 minuti (i link Windy scadono); colonnine con l'ora dell'aggiornamento e rinnovo ogni 3 minuti.
+- Funzione `servizi` solo per i membri, con limite per persona (600 tessere del traffico e 60 richieste al minuto): protegge le quote gratuite di TomTom e Windy.
+- Prove: `tests/` (vedi `tests/README.md`).
+
+V12:
 - Quanto ci metti adesso: in "Perché?", nei posti, nelle ricerche e nelle colonnine, tempo in auto col traffico di adesso (con i minuti persi in coda) e a piedi (TomTom Routing).
 - Ricerca migliorata con TomTom: categorie, telefono, sito e "aperto ora / chiude alle"; se TomTom non risponde si usa OpenStreetMap.
 - Livello "Dove arrivo in 10/15/30 minuti": l'area raggiungibile in auto da dove sei, col traffico di adesso.
@@ -55,7 +70,7 @@ V06:
 V05: ricerca dei posti nel mondo, amicizie, avvisi e notifiche push (su iPhone: Condividi → "Aggiungi alla schermata Home", poi Profilo → Notifiche sul telefono → Attiva).
 
 Prova: https://alessandroea.github.io/app-locale-prototipo/
-Versioni precedenti: [/v11/](https://alessandroea.github.io/app-locale-prototipo/v11/) · [/v10/](https://alessandroea.github.io/app-locale-prototipo/v10/) · [/v09/](https://alessandroea.github.io/app-locale-prototipo/v09/) · [/v08/](https://alessandroea.github.io/app-locale-prototipo/v08/) · [/v07/](https://alessandroea.github.io/app-locale-prototipo/v07/) · [/v06/](https://alessandroea.github.io/app-locale-prototipo/v06/) · [/v05/](https://alessandroea.github.io/app-locale-prototipo/v05/) · [/v04/](https://alessandroea.github.io/app-locale-prototipo/v04/) · [/v03/](https://alessandroea.github.io/app-locale-prototipo/v03/)
+Versioni precedenti: [/v12/](https://alessandroea.github.io/app-locale-prototipo/v12/) · [/v11/](https://alessandroea.github.io/app-locale-prototipo/v11/) · [/v10/](https://alessandroea.github.io/app-locale-prototipo/v10/) · [/v09/](https://alessandroea.github.io/app-locale-prototipo/v09/) · [/v08/](https://alessandroea.github.io/app-locale-prototipo/v08/) · [/v07/](https://alessandroea.github.io/app-locale-prototipo/v07/) · [/v06/](https://alessandroea.github.io/app-locale-prototipo/v06/) · [/v05/](https://alessandroea.github.io/app-locale-prototipo/v05/) · [/v04/](https://alessandroea.github.io/app-locale-prototipo/v04/) · [/v03/](https://alessandroea.github.io/app-locale-prototipo/v03/)
 
 ## Database (Supabase)
 
@@ -70,7 +85,12 @@ Versioni precedenti: [/v11/](https://alessandroea.github.io/app-locale-prototipo
 - `supabase/08_v09_posizione_default.sql`: posizione per gli amici accesa di default, spegnibile dal profilo.
 - `supabase/09_v09_foto_post.sql`: foto nelle domande e notizie (bucket `post-photos`).
 - `supabase/10_v10_zone_gruppi.sql`: avvisi a chi è in zona, zone seguite, foto nelle risposte, gruppi.
-- `supabase/functions/servizi/index.ts` (V11–V12): ponte verso TomTom (traffico, incidenti, ricerca, percorsi, area raggiungibile, colonnine), Windy, Open-Meteo, scioperi MIT/onData e TfL.
+- `supabase/11_v13_sicurezza_privacy.sql`: controlli su colore e foto profilo, revoca della posizione, blocchi, segnalazioni e moderazione, vincolo dei gruppi, "Segui", coda di pulizia delle foto, limite di richieste.
+- `supabase/12_v13_pulizia_programmata.sql`: pulizia delle foto ogni 30 minuti (pg_cron).
+- `supabase/functions/servizi/index.ts` (V11–V13): ponte verso TomTom (traffico, incidenti, ricerca, percorsi, area raggiungibile, colonnine), Windy, Open-Meteo, scioperi MIT/onData e TfL. Da V13 solo per i membri e con limite per persona.
+- `supabase/functions/account`: "Elimina il mio account" (foto e utente; il resto si cancella a cascata).
+- `supabase/functions/pulizia`: toglie le foto non più usate; la lancia solo il database.
+- Amministratori (ricevono le segnalazioni): `insert into public.app_admins (user_id) values ('<id utente>');`
 - `supabase/functions/send-push`: funzione che manda le notifiche push; le chiavi VAPID sono nel Vault di Supabase.
 - Possono entrare solo le email nella tabella `members`. Per aggiungere una persona:
   `insert into public.members (email, name, color) values ('email@esempio.com', 'Nome', '#8e4ec6');`
