@@ -19,3 +19,8 @@ TOOLS=/cartella/con/node_modules/maplibre python3 tests/browser/test_v13.py
 `TOOLS` è una cartella con `ml5/node_modules/maplibre-gl` e un'immagine `gio.jpg` (la mappa vera non si scarica durante la prova).
 Sul computer (localhost) l'app espone `window.__app` solo per queste prove; online non esiste.
 Ultimo risultato (29/11/2026): 29 ok, 0 no.
+
+## Browser V14 – `tests/browser/test_v14.py`
+Prove della rifinitura: foto e segni della mappa non ricreati ai piccoli spostamenti, doppio tocco, chiusura dei pannelli,
+permesso di posizione dopo l'accesso, foto profilo apribile. Con `--shots` salva le schermate (chiaro, scuro, computer) in /tmp/shots14.
+Ultimo risultato (29/11/2026): 13 ok, 0 no; test_v13 sulla V14: 29 ok, 0 no.
