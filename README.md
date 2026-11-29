@@ -2,7 +2,17 @@
 
 Prototipo web dell'app basata sulla posizione di Alessandro e Giovanni.
 
-**Ultima: V13 – sicurezza e privacy** (dopo la review del commit 86b91a7; grafica e funzioni invariate)
+**Ultima: V14 – rifinitura grafica** (contiene anche V13: basta unire il ramo v14-rifinitura)
+- Niente più sfarfallio: le foto profilo, la lista e i segni sulla mappa si ridisegnano solo se cambiano (prima venivano ricreati a ogni aggiornamento del GPS, cosa notata da Giovanni nel test in auto).
+- In movimento la mappa si aggiorna solo dopo 25 m o 20 secondi, così resta leggibile.
+- Doppio tocco su Utile, Invia e simili: parte una sola richiesta e non compare più il messaggio tecnico del database.
+- I pannelli si chiudono con un'animazione breve; i pulsanti rispondono al tocco; lo scheletro di caricamento pulsa invece di allargarsi.
+- Il permesso di posizione viene chiesto dopo l'accesso, una volta sola (prima anche sulla schermata di accesso).
+- La foto profilo di una persona si apre grande toccandola.
+- Schede delle domande più compatte (nome e posto sulla stessa colonna).
+- Prove: tests/browser/test_v14.py.
+
+V13 – sicurezza e privacy (dopo la review del commit 86b91a7; grafica e funzioni invariate)
 - Colore e foto profilo: il database accetta solo un colore `#RRGGBB` e foto del nostro archivio; l'app li ricontrolla prima di mostrarli (niente codice nascosto nel profilo).
 - Posizione: spegnere l'interruttore cancella subito la posizione nello stesso passaggio (trigger nel database); il database rifiuta posizioni nuove se l'interruttore è spento e mostra la posizione solo a chi è amico e non bloccato.
 - Blocchi veri nel database: chi è bloccato non vede dove sei, non può chiederti l'amicizia, non ti manda avvisi; tu non vedi i suoi contenuti. Elenco "Utenti bloccati" con Sblocca. I blocchi salvati sul telefono vengono spostati nel database.
@@ -70,7 +80,7 @@ V06:
 V05: ricerca dei posti nel mondo, amicizie, avvisi e notifiche push (su iPhone: Condividi → "Aggiungi alla schermata Home", poi Profilo → Notifiche sul telefono → Attiva).
 
 Prova: https://alessandroea.github.io/app-locale-prototipo/
-Versioni precedenti: [/v12/](https://alessandroea.github.io/app-locale-prototipo/v12/) · [/v11/](https://alessandroea.github.io/app-locale-prototipo/v11/) · [/v10/](https://alessandroea.github.io/app-locale-prototipo/v10/) · [/v09/](https://alessandroea.github.io/app-locale-prototipo/v09/) · [/v08/](https://alessandroea.github.io/app-locale-prototipo/v08/) · [/v07/](https://alessandroea.github.io/app-locale-prototipo/v07/) · [/v06/](https://alessandroea.github.io/app-locale-prototipo/v06/) · [/v05/](https://alessandroea.github.io/app-locale-prototipo/v05/) · [/v04/](https://alessandroea.github.io/app-locale-prototipo/v04/) · [/v03/](https://alessandroea.github.io/app-locale-prototipo/v03/)
+Versioni precedenti: [/v13/](https://alessandroea.github.io/app-locale-prototipo/v13/) · [/v12/](https://alessandroea.github.io/app-locale-prototipo/v12/) · [/v11/](https://alessandroea.github.io/app-locale-prototipo/v11/) · [/v10/](https://alessandroea.github.io/app-locale-prototipo/v10/) · [/v09/](https://alessandroea.github.io/app-locale-prototipo/v09/) · [/v08/](https://alessandroea.github.io/app-locale-prototipo/v08/) · [/v07/](https://alessandroea.github.io/app-locale-prototipo/v07/) · [/v06/](https://alessandroea.github.io/app-locale-prototipo/v06/) · [/v05/](https://alessandroea.github.io/app-locale-prototipo/v05/) · [/v04/](https://alessandroea.github.io/app-locale-prototipo/v04/) · [/v03/](https://alessandroea.github.io/app-locale-prototipo/v03/)
 
 ## Database (Supabase)
 

@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1424" media="(prefers-color-scheme: dark)">
-<title>App Locale – V13</title>
+<title>App Locale – V14</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-v6-180.png">
 <link rel="icon" type="image/png" href="icon-v6-192.png">
@@ -74,6 +74,7 @@ a{color:var(--cobalt)}
 .sheet.min .scroll-x,.sheet.min .list,.sheet.min .h,.sheet.min #friendsBox{display:none}
 .here{display:flex;align-items:center;gap:12px;width:100%;padding:4px 0 8px;text-align:left;border-radius:0;min-height:0}
 .here b{display:block;font-family:var(--display);font-size:22px;font-weight:650;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.here .live{margin-left:12px} /* V14: l'anello che pulsa non viene più tagliato */
 .here small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live{width:12px;height:12px;border-radius:50%;background:var(--live);flex:none;position:relative}
 .live::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--live);opacity:0;animation:ping 2.4s ease-out infinite}
@@ -109,6 +110,9 @@ a{color:var(--cobalt)}
 .card.res{opacity:.72}
 .who{display:flex;align-items:center;gap:10px;font-size:14px}
 .who b{font-weight:650}
+.wn{display:flex;flex-direction:column;min-width:0;line-height:1.3}.wn .meta{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* V14: risposta al tocco su pulsanti e schede */
+button{transition:transform .12s ease-out}button:not(:disabled):not(.sw):active{transform:scale(.97)}.card:active{transform:scale(.985)!important}
 .av{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none;object-fit:cover;background:var(--surface2)}
 .av.lg{width:88px;height:88px;font-size:32px}
 img.av{display:inline-block}
@@ -224,11 +228,18 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
 .why .item b{display:block}
 .why .hint{background:color-mix(in srgb,var(--cobalt) 12%,transparent);border-radius:14px;padding:12px;margin-top:10px}
 .why .hot{background:color-mix(in srgb,var(--alert) 14%,transparent)}
-.skel{height:14px;border-radius:7px;background:var(--surface2);margin:10px 0;animation:breathe 1.4s ease-in-out infinite}
+.skel{height:14px;border-radius:7px;background:var(--surface2);margin:10px 0;animation:pulse 1.4s ease-in-out infinite}
 .sosbtn{width:100%;background:var(--alert)!important;color:#fff!important;margin-top:10px}
 .poster{display:block;width:100%;border-radius:12px;box-shadow:var(--shadow);margin:10px 0}
 @keyframes ping{0%{transform:scale(1);opacity:.75}100%{transform:scale(2.1);opacity:0}}
 @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes pulse{50%{opacity:.45}}
+@keyframes down{to{transform:translateY(28px);opacity:0}}
+@keyframes fadeout{to{opacity:0}}
+.modal.closing{animation:fadeout .16s ease-in forwards;pointer-events:none}
+.modal.closing .mbox{animation:down .16s ease-in forwards}
+.zoomimg{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:18px;background:var(--surface2)}
+.avzoom{cursor:zoom-in}
 
 /* ---------- accesso ---------- */
 .auth{position:fixed;z-index:40;inset:0;background:var(--paper);overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px)}
@@ -403,7 +414,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
       <button class="sec big" id="aOut" type="button">Esci</button>
     </div>
     <p class="amsg" id="aMsg" role="status"></p>
-    <p class="demo">Prototipo V13</p>
+    <p class="demo">Prototipo V14</p>
   </div>
 </div>
 
@@ -464,6 +475,8 @@ function seed(){
     friends:{giulia:'friend',mark:'friend',sara:'request'},
     me:{name:'',anon:false,precision:'200',radius:'1000',quiet:true,areas:['Richmond','Putney'],points:0}};
 }
+// V14: scrive l'HTML solo se è cambiato (evita che foto profilo e liste lampeggino a ogni aggiornamento)
+const setHTML=(el,h)=>{if(el&&el._h!==h){el.innerHTML=h;el._h=h}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---------- salvataggio ---------- */
@@ -570,6 +583,7 @@ function refreshModal(){
 }
 async function run(promise,okMsg){
   const{data,error}=await promise;
+  if(error&&error.code==='23505'){await load();render();return true} // V14: già salvato (doppio tocco), nessun messaggio tecnico
   if(error){toast('Non salvato: '+error.message);return null}
   if(okMsg)toast(okMsg);
   await load();render();return data??true;
@@ -1026,8 +1040,11 @@ function setMe(lat,lng,acc,sim){
     const far=dist(me,{lat:51.4613,lng:-0.3063})>20000;
     if(far)toast('Sei lontano da Richmond: i dati di esempio sono lì (usa la lente)');
     map.setView([lat,lng],far?15:14);map.panBy([0,150],{animate:false})}
-  lookup(lat,lng);renderMapUi();
+  lookup(lat,lng);
+  // V14: in movimento il GPS aggiorna ogni pochi secondi; ridisegno solo dopo 25 m o 20 secondi
+  if(sim||!lastUi||dist(lastUi,me)>25||now()-lastUi.t>20000){lastUi={lat,lng,t:now()};if(tab==='map')renderMapUi()}
 }
+let lastUi=null;
 async function lookup(lat,lng){
   if(lastLook&&dist(lastLook,{lat,lng})<60)return;lastLook={lat,lng};
   $('#placeSub').textContent=lat.toFixed(4)+', '+lng.toFixed(4);
@@ -1038,38 +1055,48 @@ async function lookup(lat,lng){
     $('#placeName').textContent=name;$('#placeSub').textContent=area||'';placeLabel=name+(area?' · '+area:'');
   }catch(e){$('#placeName').textContent='Posizione attuale'}
 }
-if('geolocation' in navigator){
+// V14: il permesso di posizione si chiede dopo l'accesso (prima veniva chiesto anche sulla schermata di accesso)
+let geoOn=false;
+function startGeo(){if(geoOn||!('geolocation' in navigator))return;geoOn=true;
   navigator.geolocation.watchPosition(p=>{geoDenied=false;gpsPos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};if(!simMode)setMe(gpsPos.lat,gpsPos.lng,gpsPos.acc)},
     ()=>{geoDenied=true;$('#placeName').textContent='Posizione non disponibile';$('#placeSub').textContent='Usa ⊕ e tocca la mappa per scegliere dove sei'},
     {enableHighAccuracy:true,maximumAge:10000,timeout:15000});
 }
+if(!('geolocation' in navigator)){geoDenied=true}
 map.on('click',e=>{if(simMode)setMe(e.latlng.lat,e.latlng.lng,15,true)});
 
 let mapF='all';
 const mapPass=p=>mapF==='all'||(mapF==='urgent'?(!p.resolved&&urgOf(p)!=='calm'):(p.by!=='me'&&isFriend(p.by)));
+// V14: i segni sulla mappa si riusano (prima venivano cancellati e ricreati a ogni aggiornamento della posizione)
+const MK=new Map();let mkSeen=null;
+function keepMk(key,ll,ic,z,onClick){mkSeen.add(key);const old=MK.get(key);
+  if(old&&old.html===ic.html){if(old.lat!==ll[0]||old.lng!==ll[1]){old.w.setLatLng(ll);old.lat=ll[0];old.lng=ll[1]}return}
+  if(old)old.w.remove();
+  const w=L.marker(ll,{icon:ic,zIndexOffset:z||0}).on('click',onClick).addTo(null);MK.set(key,{w,html:ic.html,lat:ll[0],lng:ll[1]})}
 function renderMap(){
-  layer.clearLayers();
+  layer.clearLayers();mkSeen=new Set();
   document.querySelectorAll('#mapF .chip').forEach(c=>c.classList.toggle('on',c.dataset.id===mapF));
   const T=atT(),live=(replayT?db.posts.filter(p=>p.t<=T&&p.exp>T):alive()).filter(mapPass);
   db.places.forEach(pl=>{
     const n=live.filter(p=>p.placeId===pl.id).length,s=status(pl);
     const ic=L.divIcon({className:'',html:`<div class="pl"><i style="background:${s?REP[s.type].c:'#9aa4af'}"></i>${esc(pl.name.split(' – ')[0])}${n?`<b>${n}</b>`:''}</div>`,iconSize:[0,0]});
-    L.marker([pl.lat,pl.lng],{icon:ic}).on('click',()=>openPlace(pl.id)).addTo(layer);
+    keepMk('pl:'+pl.id,[pl.lat,pl.lng],ic,0,()=>openPlace(pl.id));
   });
   live.filter(p=>!p.placeId).forEach(p=>{
     const u=urgOf(p),col={alert:'#E5484D',warn:'#E08A00',calm:'#1F9D63'}[u];
     if(!p.resolved)L.circle([p.lat,p.lng],{radius:p.radius,color:col,weight:1,fillOpacity:.05,interactive:false}).addTo(layer);
     const fresh=!p.resolved&&T-p.t<30*M,age=Math.min(1,Math.max(0,(T-p.t)/Math.max(1,p.exp-p.t))),op=p.resolved?.6:(1-.5*age).toFixed(2);
     const ic=L.divIcon({className:'',html:`<div class="q-pin u-${u} ${fresh?'fresh':''} ${!p.resolved&&age<.5?'glow':''} ${p.cat==='smarrito'?'sos':''} ${p.resolved?'res':''}" style="opacity:${op}">${p.resolved?'✓':p.cat==='smarrito'?'SOS':p.type==='n'?'!':'?'}</div>`,iconSize:[36,36],iconAnchor:[18,18]});
-    L.marker([p.lat,p.lng],{icon:ic}).on('click',()=>openThread(p.id)).addTo(layer);
+    keepMk('p:'+p.id,[p.lat,p.lng],ic,0,()=>openThread(p.id));
   });
   if(mapF==='all')ZONES.forEach(z=>L.circle([z.lat,z.lng],{radius:z.radius_m,color:'#2f6fe4',weight:1.5,dashArray:'6 6',fill:false,interactive:false}).addTo(layer));
   (mapF==='urgent'||replayT?[]:friendLocs()).forEach(f=>{
     const live=isLive(f);
     if(f.area)L.circle([f.lat,f.lng],{radius:1000,color:'#1F9D63',weight:1,fillOpacity:.04,interactive:false}).addTo(layer);
     const ic=L.divIcon({className:'',html:`<div class="fpin ${live?'on':''}">${av(f.id)}<b>${esc(user(f.id).n.split(' ')[0])}, ${live?'ora':ago(f.t)}</b></div>`,iconSize:[0,0]});
-    L.marker([f.lat,f.lng],{icon:ic,zIndexOffset:800}).on('click',()=>openProfile(f.id)).addTo(layer);
+    keepMk('f:'+f.id,[f.lat,f.lng],ic,800,()=>openProfile(f.id));
   });
+  MK.forEach((v,k)=>{if(!mkSeen.has(k)){v.w.remove();MK.delete(k)}});
 }
 const withD=arr=>arr.map(x=>({...x,d:me?dist(me,x):null}));
 function typeTags(p){const u=urgOf(p);
@@ -1079,22 +1106,22 @@ function typeTags(p){const u=urgOf(p);
 function postCard(p,full){
   const u=user(p.by),n=p.answers.length;
   return`<button class="card ${p.resolved?'res':''}" data-act="thread" data-id="${esc(p.id)}">
-    <div class="who"><span class="who" data-act="profile" data-id="${esc(p.by)}">${av(p.by)}<b>${esc(u.n)}</b></span></div><div class="meta" style="margin:2px 0 0 44px">${esc(p.place)}, ${ago(p.t)}</div>
+    <div class="who"><span class="who" data-act="profile" data-id="${esc(p.by)}">${av(p.by)}<span class="wn"><b>${esc(u.n)}</b><span class="meta">${esc(p.place)}, ${ago(p.t)}</span></span></span></div>
     <p class="ptxt">${esc(p.text)}</p>${p.photo?`<img class="pimg" src="${esc(p.photo)}" alt="Foto allegata" loading="lazy">`:''}
     <div class="facts">${typeTags(p)}<span>${n} rispost${n===1?'a':'e'}</span>${p.confirms?`<span>${p.confirms===1?'1 conferma':p.confirms+' confermano'}</span>`:''}${p.votes?`<span>${p.votes===1?'1 utile':p.votes+' utili'}</span>`:''}${p.d!=null?`<span>a ${fmtD(p.d)}</span>`:''}${full&&!p.resolved?`<span>scade tra ${left(p.exp)}</span>`:''}</div></button>`;
 }
 function renderMapUi(){
   renderMap();
   const pls=withD(db.places).sort((a,b)=>(a.d??0)-(b.d??0));
-  $('#placesRow').innerHTML=pls.map(pl=>`<button class="pc" data-act="place" data-id="${pl.id}"><b>${esc(pl.name)}</b>${stHtml(pl)}<span class="meta">${pl.d!=null?fmtD(pl.d):esc(pl.cat)}</span></button>`).join('');
+  setHTML($('#placesRow'),pls.map(pl=>`<button class="pc" data-act="place" data-id="${pl.id}"><b>${esc(pl.name)}</b>${stHtml(pl)}<span class="meta">${pl.d!=null?fmtD(pl.d):esc(pl.cat)}</span></button>`).join(''));
   $('#plCount').textContent=pls.filter(pl=>status(pl)).length+' con segnalazioni';
   const fl=withD(friendLocs()).sort((a,b)=>(a.d??0)-(b.d??0));
   $('#friendsBox').classList.toggle('hide',!fl.length);
   $('#fCount').textContent=fl.filter(isLive).length?fl.filter(isLive).length+' live':'';
-  $('#friendsRow').innerHTML=fl.map(f=>`<button class="fchip" data-act="showFriend" data-id="${f.id}">${av(f.id)}<span><b>${esc(user(f.id).n)}</b><small>${f.d!=null?fmtD(f.d)+', ':''}${isLive(f)?'live':ago(f.t)}</small></span></button>`).join('');
+  setHTML($('#friendsRow'),fl.map(f=>`<button class="fchip" data-act="showFriend" data-id="${f.id}">${av(f.id)}<span><b>${esc(user(f.id).n)}</b><small>${f.d!=null?fmtD(f.d)+', ':''}${isLive(f)?'live':ago(f.t)}</small></span></button>`).join(''));
   const list=withD(alive().filter(mapPass)).sort((a,b)=>(a.d??0)-(b.d??0));
   $('#count').textContent=list.length+' attive';
-  $('#list').innerHTML=list.length?list.map(p=>postCard(p)).join('')+'<p class="demo">“Esempio” indica le conversazioni demo; le altre sono vostre.</p>':'<p class="empty">Qui intorno è tutto tranquillo. Fai tu la prima domanda.</p>';
+  setHTML($('#list'),list.length?list.map(p=>postCard(p)).join('')+'<p class="demo">“Esempio” indica le conversazioni demo; le altre sono vostre.</p>':'<p class="empty">Qui intorno è tutto tranquillo. Fai tu la prima domanda.</p>');
 }
 
 /* ---------- viste ---------- */
@@ -1106,7 +1133,7 @@ function setTab(t){tab=t;
   render();
 }
 function render(){
-  const ta=$('#topAv');if(ta)ta.innerHTML=av('me');
+  setHTML($('#topAv'),av('me'));
   const unread=allN().filter(n=>!n.read).length;$('#badge').textContent=unread;$('#badge').classList.toggle('hide',!unread);
   if(tab==='map')renderMapUi();
   if(tab==='feed')renderFeed();
@@ -1125,11 +1152,11 @@ function renderFeed(){
   if(feedF==='zones')list=list.filter(inZones).sort((a,b)=>b.t-a.t);
   if(feedCat)list=list.filter(p=>p.cat===feedCat);
   const F=[['near','Vicino a me'],['zones','Le mie zone'],['urgent','Urgenti'],['new','Più recenti'],['hot','Popolari'],['friends','Amici'],['follow','Seguiti']];
-  $('#v-feed').innerHTML=`<h1>Feed</h1><p class="sub">${ZONES.length?'Cosa succede vicino a te e in '+esc(ZONES.map(z=>z.name).join(', ')):'Cosa succede adesso vicino a te. Segui le tue zone da Profilo.'}</p>
+  setHTML($('#v-feed'),`<h1>Feed</h1><p class="sub">${ZONES.length?'Cosa succede vicino a te e in '+esc(ZONES.map(z=>z.name).join(', ')):'Cosa succede adesso vicino a te. Segui le tue zone da Profilo.'}</p>
     <div class="chips">${F.map(([k,l])=>`<button class="chip ${feedF===k?'on':''}" data-act="feedF" data-id="${k}">${l}</button>`).join('')}</div>
     <div class="chips"><button class="chip ${!feedCat?'on':''}" data-act="feedCat" data-id="">Tutte</button>${Object.entries(CATS).map(([k,l])=>`<button class="chip ${feedCat===k?'on':''}" data-act="feedCat" data-id="${k}">${l}</button>`).join('')}</div>
     ${list.length?list.map(p=>postCard(p,true)).join(''):feedF==='zones'&&!ZONES.length?'<p class="empty">Non segui ancora nessuna zona. <a href="#" data-act="zoneNew">Segui la zona dove sei</a></p>':'<p class="empty">Niente qui per ora. Prova un altro filtro.</p>'}
-    <p class="demo">“Esempio” indica le conversazioni demo; le altre sono vostre.</p>`;
+    <p class="demo">“Esempio” indica le conversazioni demo; le altre sono vostre.</p>`);
 }
 const GCOL=['#2f6fe4','#30a46c','#e5484d','#f76b15','#8e4ec6','#12a594'];
 const gMembers=id=>GMEM.filter(m=>m.group_id===id);
@@ -1144,10 +1171,10 @@ function renderGroups(){
   const mine=GROUPS.filter(g=>amIn(g.id)).sort((a,b)=>gLast(b.id)-gLast(a.id)),other=GROUPS.filter(g=>!amIn(g.id)).sort((a,b)=>gMembers(b.id).length-gMembers(a.id).length||gLast(b.id)-gLast(a.id));
   const gc=g=>{const n=gMembers(g.id).length,t=gTopics(g.id).length,last=gLast(g.id);
     return`<button class="card" data-act="group" data-id="${g.id}"><div class="who">${gAv(g)}<div><b>${esc(g.name)}</b><div class="meta">${n} membr${n===1?'o':'i'}, ${t} discussion${t===1?'e':'i'}${g.place_label?' · '+esc(g.place_label):''}</div></div></div>${g.description?`<p class="meta" style="margin:8px 0 0">${esc(g.description)}</p>`:''}${last?`<div class="meta" style="margin-top:6px">Ultimo messaggio ${ago(last)}</div>`:''}</button>`};
-  $('#v-groups').innerHTML=`<h1>Gruppi</h1><p class="sub">Forum aperti per zona o passione: tutti leggono, chi si unisce scrive e riceve gli avvisi.</p>
+  setHTML($('#v-groups'),`<h1>Gruppi</h1><p class="sub">Forum aperti per zona o passione: tutti leggono, chi si unisce scrive e riceve gli avvisi.</p>
     <button class="pri" style="width:100%;margin-bottom:14px" data-act="gNew">Crea un gruppo</button>
     <div class="sec-t">I tuoi gruppi</div>${mine.length?mine.map(gc).join(''):'<p class="empty">Non sei ancora in nessun gruppo. Unisciti a uno qui sotto o creane uno.</p>'}
-    ${other.length?`<div class="sec-t">Altri gruppi</div>${other.map(gc).join('')}`:''}`;
+    ${other.length?`<div class="sec-t">Altri gruppi</div>${other.map(gc).join('')}`:''}`);
 }
 function topicHtml(x,full){
   const r=gReplies(x.id),mine=x.author_id===myId,g=GROUPS.find(y=>y.id===x.group_id);
@@ -1215,11 +1242,11 @@ function openZoneNew(c){ // c = {name,lat,lng}
 const allN=()=>[...NOTIFS,...db.notifs];
 function renderAct(){
   clearBadge();
-  $('#v-act').innerHTML=`<h1>Attività</h1><p class="sub">Domande vicino a te e nelle tue zone, risposte, gruppi e amici</p>
+  setHTML($('#v-act'),`<h1>Attività</h1><p class="sub">Domande vicino a te e nelle tue zone, risposte, gruppi e amici</p>
     ${pushState!=='on'?`<button class="card" data-act="tab" data-id="me"><b>Attiva le notifiche sul telefono</b><div class="meta">${esc(pushTxt())}</div></button>`:''}
     <div class="box2">${allN().sort((a,b)=>b.t-a.t).map(n=>`<div class="row" data-n="${n.id}" ${n.post?`data-act="thread" data-id="${n.post}"`:n.group?`data-act="group" data-id="${n.group}"`:n.tab?`data-act="tab" data-id="${n.tab}"`:''} style="cursor:pointer">
       <span class="st"><i style="background:${n.read?'#c3cad2':'var(--acc)'}"></i></span><div><div style="font-weight:${n.read?400:600}">${esc(n.text)}</div><div class="meta">${ago(n.t)}</div></div></div>`).join('')}</div>
-    <div class="btns"><button class="sec" data-act="readAll">Segna tutte come lette</button></div>`;
+    <div class="btns"><button class="sec" data-act="readAll">Segna tutte come lette</button></div>`);
 }
 function bindPeopleSearch(){const q=$('#peopleQ');if(!q)return;q.oninput=()=>{const v=q.value.trim().toLowerCase().replace(/^@/,'');
   document.querySelectorAll('#peopleBox .row').forEach(r=>r.classList.toggle('hide',!!v&&!r.dataset.q.includes(v)))}}
@@ -1235,7 +1262,7 @@ function renderMe(){
       ${f.status==='accepted'?`<button class="small sec" data-act="rfDel" data-id="${f.id}">Rimuovi</button>`:f.incoming?`<button class="small pri" data-act="rfAccept" data-id="${f.id}">Accetta</button><button class="small sec" data-act="rfDel" data-id="${f.id}">No</button>`:`<button class="small sec" data-act="rfDel" data-id="${f.id}">Annulla</button>`}</div>`;
   const sw=(k,on)=>`<button class="sw ${on?'on':''}" data-act="toggle" data-id="${k}" role="switch" aria-checked="${on}" aria-label="${k}"></button>`;
   const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${String(db.me[k])===v?'on':''}" data-act="set" data-id="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
-  $('#v-me').innerHTML=`<div class="hero-me"><div class="avwrap">${av('me','lg')}<label for="avFile" aria-label="Cambia la foto profilo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label></div>
+  setHTML($('#v-me'),`<div class="hero-me"><div class="avwrap">${av('me','lg')}<label for="avFile" aria-label="Cambia la foto profilo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label></div>
       <div><button class="namebtn" data-act="editName" aria-label="Cambia il nome"><h1>${esc(db.me.name||'Io')}</h1></button><div class="handle">${(PROF[myId]||{}).u?'@'+esc(PROF[myId].u):''}</div><div class="meta">${lvl}, ${pts} punti</div></div></div>
     <div class="stats"><div><b>${mineQ}</b><span class="meta">Domande</span></div><div><b>${mineA}</b><span class="meta">Risposte</span></div><div><b>${nFriends}</b><span class="meta">Amici</span></div></div>
     <p class="meta">Guadagni punti quando rispondi da vicino e la tua risposta è votata utile. I punti danno più peso alle tue risposte.</p>
@@ -1285,7 +1312,7 @@ function renderMe(){
       <div class="row"><div><b>Elimina il mio account</b><div class="meta">Cancella profilo, domande, risposte, foto e posizione. Non si può annullare.</div></div><button class="small sec red" data-act="delAccount">Elimina</button></div>
       <div class="row"><button class="small sec red" data-act="reset">Ripristina amici e impostazioni di esempio</button></div>
     </div>
-    <p class="demo">Prototipo V13. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`;
+    <p class="demo">Prototipo V14. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
 }
 
 /* ---------- profilo di una persona ---------- */
@@ -1303,7 +1330,7 @@ async function openProfile(id){
   const locHtml=demo?'':friends?(loc?`<div class="locbox"><span class="ldot ${isLive(loc)?'on':''}"></span><div><b>${isLive(loc)?'Posizione live':'Ultima posizione'}</b><div class="meta"><span id="locLabel">…</span>${loc.area?' (zona)':''}, ${isLive(loc)?'aggiornata ora':ago(loc.t)}</div></div><button class="small pri" data-act="showFriend" data-id="${id}">Mappa</button></div>`
       :'<div class="locbox"><span class="ldot"></span><div><b>Posizione non condivisa</b><div class="meta">La vedrai qui se decide di condividerla con gli amici.</div></div></div>')
     :'<div class="locbox"><span class="ldot"></span><div><b>Posizione privata</b><div class="meta">Diventate amici: la vedrai solo se decide di condividerla.</div></div></div>';
-  openModal(`<div class="hero-me">${av(id,'lg')}<div><h3 style="margin:0">${esc(u.n)}</h3><div class="handle">${demo?'Utente di esempio':pr.u?'@'+esc(pr.u):''}</div><div class="meta" id="pSince"></div></div></div>
+  openModal(`<div class="hero-me">${safeImg(user(id).a)?`<span class="avzoom" data-act="avZoom" data-id="${esc(id)}">${av(id,'lg')}</span>`:av(id,'lg')}<div><h3 style="margin:0">${esc(u.n)}</h3><div class="handle">${demo?'Utente di esempio':pr.u?'@'+esc(pr.u):''}</div><div class="meta" id="pSince"></div></div></div>
     <div class="pstats" id="pStats"><div><b>…</b><span class="meta">Domande</span></div><div><b>…</b><span class="meta">Risposte</span></div><div><b>…</b><span class="meta">Utili</span></div></div>
     <div class="btns" style="margin-top:8px">${btn}</div>
     ${locHtml}
@@ -1323,8 +1350,10 @@ async function openProfile(id){
 
 /* ---------- modale ---------- */
 let openId=null,modalKind=null;
-function openModal(html,kind){$('#mbox').innerHTML=html;$('#modal').classList.remove('hide');modalKind=kind||null;$('#mbox').scrollTop=0}
-function closeModal(){$('#modal').classList.add('hide');openId=null;modalKind=null}
+let closeT=null;
+function openModal(html,kind){clearTimeout(closeT);$('#modal').classList.remove('closing');$('#mbox').innerHTML=html;$('#modal').classList.remove('hide');modalKind=kind||null;$('#mbox').scrollTop=0}
+function closeModal(){openId=null;modalKind=null;const m=$('#modal');if(m.classList.contains('hide'))return;
+  m.classList.add('closing');clearTimeout(closeT);closeT=setTimeout(()=>{m.classList.add('hide');m.classList.remove('closing')},160)}
 
 function openPlace(id){
   const pl=db.places.find(x=>x.id===id);if(!pl)return;
@@ -1528,6 +1557,8 @@ const actions={
     const ok=await run(sb.rpc('add_answer',{p_post_id:id,p_body:t,p_lat:realPos()?realPos().lat:null,p_lng:realPos()?realPos().lng:null,p_photo_url:url}),'Risposta salvata: +10 punti');
     if(ok){ta.value='';ansPhoto=null;openThread(id)}else if(btn){btn.disabled=false;btn.textContent='Invia risposta'}},
   logout:()=>logoutAll(),
+  avZoom:id=>{const a=safeImg(user(id).a);if(!a)return;const back=openId;
+    openModal(`<img class="zoomimg" src="${esc(a)}" alt="Foto profilo di ${esc(user(id).n)}"><div class="btns"><button class="pri" data-act="profile" data-id="${esc(id)}">Indietro</button></div>`,'zoom')},
   delAccount:()=>openModal(`<h3>Eliminare l'account?</h3><p class="meta">Cancelliamo per sempre profilo, domande, risposte, foto, gruppi che hai creato, amicizie e posizione. Per confermare scrivi ELIMINA.</p>
     <input id="delConf" autocomplete="off" autocapitalize="characters" placeholder="ELIMINA">
     <div class="btns"><button class="sec" data-close>Annulla</button><button class="pri red" data-act="delAccountOk">Elimina per sempre</button></div>`),
@@ -1637,6 +1668,7 @@ const actions={
     <div class="btns"><button class="sec" data-close>Annulla</button><button class="pri" data-act="resetOk">Ripristina</button></div>`),
   resetOk:()=>{const{places,posts}=db;db=seed();db.places=places;db.posts=posts;db.me.name=(PROF[myId]||{}).n||'';save();closeModal();reloadSoon();toast('Demo locale ripristinata')}
 };
+const BUSY=new Set();
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]');if(tb){setTab(tb.dataset.tab);return}
   if(e.target.closest('[data-close]')||e.target.id==='modal'){closeModal();return}
@@ -1644,7 +1676,10 @@ document.addEventListener('click',e=>{
   const nr=e.target.closest('[data-n]');if(nr){const n=allN().find(x=>x.id===nr.dataset.n);if(n&&!n.read){n.read=true;
     if(n.dbId)sb.from('notifications').update({read_at:iso(now())}).eq('id',n.dbId).then(()=>{});else save();render()}}
   const a=e.target.closest('[data-act]');if(!a)return;e.preventDefault();
-  const f=actions[a.dataset.act];if(f){if(a.dataset.act==='whyAt')f(a.dataset.v,a.dataset.id);else if(a.dataset.act==='whyAsk')f(a.dataset.id,a.dataset.v);else f(a.dataset.id,a.dataset.v,a)}
+  const f=actions[a.dataset.act];if(!f)return;
+  const bk=a.dataset.act+'|'+(a.dataset.id||'')+'|'+(a.dataset.v||'');if(BUSY.has(bk))return; // V14: niente doppio invio
+  const r=a.dataset.act==='whyAt'?f(a.dataset.v,a.dataset.id):a.dataset.act==='whyAsk'?f(a.dataset.id,a.dataset.v):f(a.dataset.id,a.dataset.v,a);
+  if(r&&typeof r.then==='function'){BUSY.add(bk);r.finally(()=>BUSY.delete(bk))}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
@@ -1667,7 +1702,7 @@ async function enter(session){
   openApp();
 }
 async function openApp(){
-  $('#auth').classList.add('hide');
+  $('#auth').classList.add('hide');startGeo();
   subscribe();render();toast('Ciao '+(db.me.name||'')+'!');maybeShare(true);await initPush();render();routeHash();
   const k='applocale_share_notice_'+myId;
   if(wantShare()&&!localStorage.getItem(k)){try{localStorage.setItem(k,'1')}catch(e){}
