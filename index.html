@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1424" media="(prefers-color-scheme: dark)">
-<title>App Locale – V14</title>
+<title>App Locale – V15</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-v6-180.png">
 <link rel="icon" type="image/png" href="icon-v6-192.png">
@@ -414,7 +414,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
       <button class="sec big" id="aOut" type="button">Esci</button>
     </div>
     <p class="amsg" id="aMsg" role="status"></p>
-    <p class="demo">Prototipo V14</p>
+    <p class="demo">Prototipo V15</p>
   </div>
 </div>
 
@@ -428,7 +428,7 @@ const SB_URL='https://tigxpqmedwlwthomvunb.supabase.co';
 const SB_KEY='sb_publishable_np6dcaeo0Hbbd63wlzb1FQ_Nz5_ryoU';
 const APP_URL=location.origin+location.pathname;
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let myId=null,myEmail='',PROF={},FR=[],NOTIFS=[],LOC={},GROUPS=[],GMEM=[],GPOSTS=[],ZONES=[];
+let myId=null,myEmail='',PROF={},FR=[],NOTIFS=[],LOC={},GROUPS=[],GMEM=[],GPOSTS=[],ZONES=[],GSUM={},GT={},GR={},TMETA={};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now=()=>Date.now();
@@ -512,18 +512,18 @@ async function load(){
     sb.from('locations').select('user_id,lat,lng,accuracy_m,precision,share_until,updated_at'),
     sb.from('groups').select('id,name,description,color,place_label,created_by,created_at'),
     sb.from('group_members').select('group_id,user_id,role,joined_at'),
-    sb.from('group_posts').select('id,group_id,parent_id,author_id,body,photo_url,created_at').order('created_at',{ascending:false}).limit(300),
+    sb.rpc('group_overview'), // V15: solo il riepilogo; discussioni e risposte si caricano a pagine quando si aprono
     sb.from('followed_zones').select('id,name,lat,lng,radius_m,created_at').order('created_at'),
     sb.from('user_blocks').select('blocked'),
-    sb.from('post_follows').select('post_id')
+    sb.from('post_follows').select('post_id,muted')
   ]);
   $('#loading').classList.add('hide');
   const err=[pl,rp,po,an,vo,pr,fr,nt,rx,lc,gr,gm,gp,zn,bl,pf].find(r=>r.error);
   if(err){toast('Errore dal database: '+err.error.message);return false}
   PROF={};pr.data.forEach(p=>PROF[p.id]={n:p.display_name,c:p.color,a:p.avatar_url,u:p.username,sh:p.share_location!==false,sp:p.share_precision||'exact',al:p.alerts_nearby!==false,ar:p.alert_radius_m||1000});
-  GROUPS=gr.data;GMEM=gm.data;GPOSTS=gp.data.map(x=>({...x,t:Date.parse(x.created_at)}));ZONES=zn.data;
+  GROUPS=gr.data;GMEM=gm.data;GSUM={};(gp.data||[]).forEach(x=>GSUM[x.group_id]={topics:x.topics,last:Date.parse(x.last_at)});ZONES=zn.data;
   if(PROF[myId]){db.me.name=PROF[myId].n}
-  BLOCKS=bl.data.map(b=>b.blocked);FOLLOWS=new Set(pf.data.map(f=>f.post_id));
+  BLOCKS=bl.data.map(b=>b.blocked);FOLLOWS=new Set(pf.data.filter(f=>!f.muted).map(f=>f.post_id));MUTED=new Set(pf.data.filter(f=>f.muted).map(f=>f.post_id));
   if(ADMIN===null)sb.rpc('is_admin').then(r=>{ADMIN=!!r.data;if(ADMIN)loadReports()});
   LOC={};lc.data.forEach(l=>{const until=l.share_until?Date.parse(l.share_until):null;LOC[l.user_id]={lat:l.lat,lng:l.lng,acc:l.accuracy_m,area:l.precision==='area',until,t:Date.parse(l.updated_at)}});
   FR=fr.data.map(f=>({id:f.id,other:f.requester_id===myId?f.addressee_id:f.requester_id,status:f.status,incoming:f.addressee_id===myId}));
@@ -537,12 +537,13 @@ async function load(){
     reports:rp.data.filter(r=>r.place_id===p.id).map(r=>({type:r.status,t:T(r),demo:r.is_demo}))}));
   const blocked=new Set([...db.blocked,...BLOCKS]); // db.blocked: solo gli utenti di esempio
   const RX={};rx.data.forEach(r=>{const o=RX[r.post_id]||(RX[r.post_id]={confirm:new Set(),resolved:new Set()});o[r.kind].add(r.user_id)});
+  const myAns=new Set(an.data.filter(a=>a.author_id===myId).map(a=>a.post_id)); // V15: chi ha risposto riceve gli avvisi finché non silenzia
   db.posts=po.data.map(p=>{const t=T(p),dur=Date.parse(p.expires_at)-Date.parse(p.created_at),x=RX[p.id]||{confirm:new Set(),resolved:new Set()};
     return{id:p.id,type:p.kind,cat:p.category,placeId:p.place_id,lat:p.lat,lng:p.lng,place:p.place_label,by:who(p),mine:p.author_id===myId,
       text:p.body,photo:p.photo_url,t,exp:p.is_demo?t+dur:Date.parse(p.expires_at),radius:p.radius_m,
       confirms:(p.base_confirms||0)+x.confirm.size,myConfirm:x.confirm.has(myId),resolves:x.resolved.size,myResolve:x.resolved.has(myId),
       resolved:(p.author_id&&x.resolved.has(p.author_id))||x.resolved.size>=2,
-      votes:p.base_votes+(vP[p.id]||0),voted:myP.has(p.id),follow:FOLLOWS.has(p.id)||p.author_id===myId,demo:p.is_demo,
+      votes:p.base_votes+(vP[p.id]||0),voted:myP.has(p.id),follow:!MUTED.has(p.id)&&(FOLLOWS.has(p.id)||p.author_id===myId||myAns.has(p.id)),muted:MUTED.has(p.id),part:p.author_id===myId||myAns.has(p.id),demo:p.is_demo,
       answers:an.data.filter(a=>a.post_id===p.id&&!blocked.has(who(a))).map(a=>({id:a.id,by:who(a),text:a.body,photo:a.photo_url,t:T(a),d:a.distance_m,
         votes:a.base_votes+(vA[a.id]||0),voted:myA.has(a.id),best:a.id===p.best_answer_id,demo:a.is_demo}))}})
     .filter(p=>!blocked.has(p.by));
@@ -557,7 +558,7 @@ function reloadLocSoon(){clearTimeout(locT);locT=setTimeout(async()=>{const{data
   if(error)return;LOC={};data.forEach(l=>{const until=l.share_until?Date.parse(l.share_until):null;LOC[l.user_id]={lat:l.lat,lng:l.lng,acc:l.accuracy_m,area:l.precision==='area',until,t:Date.parse(l.updated_at)}});
   renderMapUi();if(modalKind==='profile'&&openId)openProfile(openId)},900)}
 /* ---------- V13: blocchi, "Segui", segnalazioni e moderazione nel database ---------- */
-let BLOCKS=[],FOLLOWS=new Set(),ADMIN=null,REPORTS=[],flagWhy=null;
+let BLOCKS=[],FOLLOWS=new Set(),MUTED=new Set(),ADMIN=null,REPORTS=[],flagWhy=null;
 const isUuid=x=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x||''));
 let migrated=false;
 async function migrateLocal(){if(migrated||!myId)return;migrated=true;
@@ -581,9 +582,19 @@ function refreshModal(){
   if(modalKind==='place'&&openId)openPlace(openId);
   if(modalKind==='profile'&&openId)openProfile(openId);
 }
+// V15: un duplicato (errore 23505) è innocuo solo se è un doppio tocco su qualcosa di già salvato
+// (voto, conferma, Segui, blocco, iscrizione a un gruppo). Negli altri casi (nome utente o nome del gruppo
+// già usati, richiesta di amicizia già esistente) l'operazione NON è riuscita: messaggio chiaro e modulo aperto.
+const DUP_OK=['votes_post_uq','votes_answer_uq','post_reactions_pkey','post_follows_pkey','user_blocks_pkey','group_members_pkey'];
+const DUP_MSG={profiles_username_uq:'Questo nome utente è già preso, scegline un altro.',groups_name_uidx:'Esiste già un gruppo con questo nome.',
+  friendships_pair_uq:'C’è già una richiesta di amicizia tra voi: guarda in Profilo.'};
+const dupKey=e=>{const m=String(e&&(e.message||'')+' '+(e.details||'')).match(/constraint "([^"]+)"/);return m?m[1]:''};
+let lastErr=null;
 async function run(promise,okMsg){
-  const{data,error}=await promise;
-  if(error&&error.code==='23505'){await load();render();return true} // V14: già salvato (doppio tocco), nessun messaggio tecnico
+  const{data,error}=await promise;lastErr=error||null;
+  if(error&&error.code==='23505'){const k=dupKey(error);
+    if(DUP_OK.includes(k)){await load();render();return true} // già salvato (doppio tocco): nessun messaggio tecnico
+    toast(DUP_MSG[k]||'Non salvato: esiste già.');return null}
   if(error){toast('Non salvato: '+error.message);return null}
   if(okMsg)toast(okMsg);
   await load();render();return data??true;
@@ -1148,7 +1159,7 @@ function renderFeed(){
   if(feedF==='hot')list.sort((a,b)=>(b.votes+b.answers.length*2)-(a.votes+a.answers.length*2));
   if(feedF==='new')list.sort((a,b)=>b.t-a.t);
   if(feedF==='friends')list=list.filter(p=>isFriend(p.by));
-  if(feedF==='follow')list=list.filter(p=>p.follow||p.by==='me');
+  if(feedF==='follow')list=list.filter(p=>p.follow);
   if(feedF==='zones')list=list.filter(inZones).sort((a,b)=>b.t-a.t);
   if(feedCat)list=list.filter(p=>p.cat===feedCat);
   const F=[['near','Vicino a me'],['zones','Le mie zone'],['urgent','Urgenti'],['new','Più recenti'],['hot','Popolari'],['friends','Amici'],['follow','Seguiti']];
@@ -1162,14 +1173,41 @@ const GCOL=['#2f6fe4','#30a46c','#e5484d','#f76b15','#8e4ec6','#12a594'];
 const gMembers=id=>GMEM.filter(m=>m.group_id===id);
 const amIn=id=>GMEM.some(m=>m.group_id===id&&m.user_id===myId);
 const amOwner=id=>GMEM.some(m=>m.group_id===id&&m.user_id===myId&&m.role==='owner');
-const gTopics=id=>GPOSTS.filter(x=>x.group_id===id&&!x.parent_id);
+/* V15: gruppi a pagine. GSUM = riepilogo per l'elenco; GT[gruppo] = discussioni caricate (per ultima attività);
+   GR[discussione] = risposte caricate; GPOSTS = cache dei messaggi aperti. "Mostra precedenti" carica la pagina prima. */
+const TOPIC_PAGE=20,REPLY_PAGE=50,GP_COLS='id,group_id,parent_id,author_id,body,photo_url,created_at';
+const gRow=x=>({...x,t:Date.parse(x.created_at)});
+function gPut(rows){rows.forEach(r=>{const x=gRow(r);const i=GPOSTS.findIndex(y=>y.id===x.id);if(i<0)GPOSTS.push(x);else GPOSTS[i]=x})}
+const gTopics=id=>(GT[id]?GT[id].ids:[]).map(t=>GPOSTS.find(x=>x.id===t)).filter(Boolean);
 const gReplies=id=>GPOSTS.filter(x=>x.parent_id===id).sort((a,b)=>a.t-b.t);
-const gLast=id=>Math.max(0,...GPOSTS.filter(x=>x.group_id===id).map(x=>x.t));
+const gLast=id=>GSUM[id]?GSUM[id].last:0;
+const tLast=x=>TMETA[x.id]?TMETA[x.id].last:x.t;
+async function fetchTopics(gid,more){
+  const cur=GT[gid],lastT=more&&cur&&cur.ids.length?TMETA[cur.ids[cur.ids.length-1]]:null;
+  const lim=more?TOPIC_PAGE:Math.max(TOPIC_PAGE,cur?cur.ids.length:0);
+  const{data,error}=await sb.rpc('group_topics',{p_group:gid,p_before:lastT?iso(lastT.last):null,p_limit:lim});
+  if(error){toast('Discussioni non caricate: '+error.message);return false}
+  const rows=data||[];
+  rows.forEach(r=>TMETA[r.id]={replies:r.replies,last:Date.parse(r.last_at)});
+  if(!more){const keep=new Set(rows.map(r=>r.id));GPOSTS=GPOSTS.filter(x=>x.group_id!==gid||x.parent_id||keep.has(x.id))} // discussioni cancellate
+  gPut(rows.map(r=>({id:r.id,group_id:r.group_id,parent_id:null,author_id:r.author_id,body:r.body,photo_url:r.photo_url,created_at:r.created_at})));
+  GT[gid]={ids:(more&&cur?cur.ids:[]).concat(rows.map(r=>r.id).filter(id=>!(more&&cur&&cur.ids.includes(id)))),more:rows.length===lim};
+  return true}
+async function fetchReplies(tid,more){
+  if(!GPOSTS.some(x=>x.id===tid)){const{data}=await sb.from('group_posts').select(GP_COLS).eq('id',tid).limit(1);if(data&&data.length)gPut(data);else return false}
+  const have=gReplies(tid),lim=more?REPLY_PAGE:Math.max(REPLY_PAGE,have.length);
+  let q=sb.from('group_posts').select(GP_COLS).eq('parent_id',tid).order('created_at',{ascending:false}).limit(lim);
+  if(more&&have.length)q=q.lt('created_at',have[0].created_at);
+  const{data,error}=await q;if(error){toast('Risposte non caricate: '+error.message);return false}
+  if(!more)GPOSTS=GPOSTS.filter(x=>x.parent_id!==tid); // risposte cancellate
+  gPut(data||[]);GR[tid]={more:(data||[]).length===lim};return true}
+// apre subito con quello che c'è e poi aggiorna dal database, tenendo la posizione di scorrimento
+function gRefresh(kind,id,fetcher){fetcher().then(ok=>{if(ok!==false&&modalKind===kind&&openId===id){const sc=$('#mbox').scrollTop;(kind==='group'?openGroup:openGPost)(id,true);$('#mbox').scrollTop=sc}})}
 const gby=x=>x.author_id===myId?'me':x.author_id;
 const gAv=(g,cls)=>`<span class="av gav ${cls||''}" style="background:${safeC(g.color)}">${esc(ini(g.name))}</span>`;
 function renderGroups(){
   const mine=GROUPS.filter(g=>amIn(g.id)).sort((a,b)=>gLast(b.id)-gLast(a.id)),other=GROUPS.filter(g=>!amIn(g.id)).sort((a,b)=>gMembers(b.id).length-gMembers(a.id).length||gLast(b.id)-gLast(a.id));
-  const gc=g=>{const n=gMembers(g.id).length,t=gTopics(g.id).length,last=gLast(g.id);
+  const gc=g=>{const n=gMembers(g.id).length,t=GSUM[g.id]?GSUM[g.id].topics:0,last=gLast(g.id);
     return`<button class="card" data-act="group" data-id="${g.id}"><div class="who">${gAv(g)}<div><b>${esc(g.name)}</b><div class="meta">${n} membr${n===1?'o':'i'}, ${t} discussion${t===1?'e':'i'}${g.place_label?' · '+esc(g.place_label):''}</div></div></div>${g.description?`<p class="meta" style="margin:8px 0 0">${esc(g.description)}</p>`:''}${last?`<div class="meta" style="margin-top:6px">Ultimo messaggio ${ago(last)}</div>`:''}</button>`};
   setHTML($('#v-groups'),`<h1>Gruppi</h1><p class="sub">Forum aperti per zona o passione: tutti leggono, chi si unisce scrive e riceve gli avvisi.</p>
     <button class="pri" style="width:100%;margin-bottom:14px" data-act="gNew">Crea un gruppo</button>
@@ -1177,34 +1215,39 @@ function renderGroups(){
     ${other.length?`<div class="sec-t">Altri gruppi</div>${other.map(gc).join('')}`:''}`);
 }
 function topicHtml(x,full){
-  const r=gReplies(x.id),mine=x.author_id===myId,g=GROUPS.find(y=>y.id===x.group_id);
+  const mine=x.author_id===myId,g=GROUPS.find(y=>y.id===x.group_id),m=TMETA[x.id],nr=m?m.replies:gReplies(x.id).length,lr=m?m.last:x.t;
   return`<div class="ans ${full?'':'gpost'}" ${full?'':`data-act="gTopic" data-id="${x.id}"`}><div class="who"><span class="who" data-act="profile" data-id="${esc(gby(x))}">${av(gby(x))}<b>${esc(user(gby(x)).n)}</b></span><span class="meta">${ago(x.t)}</span></div>
     <p>${esc(x.body)}</p>${x.photo_url?`<img class="aimg" src="${esc(x.photo_url)}" alt="Foto" loading="lazy">`:''}
-    ${full?`<div class="acts">${mine||(g&&amOwner(g.id))?`<button class="red" data-act="gDel" data-id="${x.id}">Elimina</button>`:''}${!mine?`<button data-act="flag" data-id="group_post" data-v="${x.id}">Segnala</button>`:''}</div>`:`<div class="meta">${r.length?r.length+' rispost'+(r.length===1?'a':'e')+', ultima '+ago(r[r.length-1].t):'Nessuna risposta, tocca per rispondere'}</div>`}</div>`;
+    ${full?`<div class="acts">${mine||(g&&amOwner(g.id))?`<button class="red" data-act="gDel" data-id="${x.id}">Elimina</button>`:''}${!mine?`<button data-act="flag" data-id="group_post" data-v="${x.id}">Segnala</button>`:''}</div>`:`<div class="meta">${nr?nr+' rispost'+(nr===1?'a':'e')+', ultima '+ago(lr):'Nessuna risposta, tocca per rispondere'}</div>`}</div>`;
 }
-function openGroup(id){
+function openGroup(id,cached){
   const g=GROUPS.find(x=>x.id===id);if(!g){toast('Questo gruppo non esiste più');closeModal();return}
-  const mem=gMembers(id),inG=amIn(id),own=amOwner(id),topics=gTopics(id).sort((a,b)=>Math.max(b.t,...gReplies(b.id).map(r=>r.t))-Math.max(a.t,...gReplies(a.id).map(r=>r.t)));
+  const mem=gMembers(id),inG=amIn(id),own=amOwner(id),topics=gTopics(id).sort((a,b)=>tLast(b)-tLast(a)),total=GSUM[id]?GSUM[id].topics:topics.length,loading=!GT[id];
   const draft=$('#gText')&&openId===id&&modalKind==='group'?$('#gText').value:'';
   openModal(`<div class="who">${gAv(g,'lg')}<div><h3 style="margin:0">${esc(g.name)}</h3><div class="meta">${g.place_label?esc(g.place_label)+' · ':''}${mem.length} membr${mem.length===1?'o':'i'}</div></div></div>
     ${g.description?`<p>${esc(g.description)}</p>`:''}
     ${mem.length?`<div class="gmembers">${mem.slice(0,8).map(m=>av(m.user_id===myId?'me':m.user_id)).join('')}<span class="meta">${mem.slice(0,3).map(m=>esc(user(m.user_id===myId?'me':m.user_id).n.split(' ')[0])).join(', ')}${mem.length>3?' e altri '+(mem.length-3):''}</span></div>`:''}
-    <div class="acts" style="margin-top:10px">${inG?(own?'<span class="near">Amministratore</span>':`<button data-act="gLeave" data-id="${id}">Esci dal gruppo</button>`):`<button class="ok" data-act="gJoin" data-id="${id}">Unisciti al gruppo</button>`}<button data-act="gShare" data-id="${id}">Condividi</button>${own?`<button class="red" data-act="gRemove" data-id="${id}">Elimina gruppo</button>`:''}</div>
+    <div class="acts" style="margin-top:10px">${inG?(own?`<span class="near">Amministratore</span><button data-act="gLeave" data-id="${id}">Esci dal gruppo</button>`:`<button data-act="gLeave" data-id="${id}">Esci dal gruppo</button>`):`<button class="ok" data-act="gJoin" data-id="${id}">Unisciti al gruppo</button>`}<button data-act="gShare" data-id="${id}">Condividi</button>${own?`<button class="red" data-act="gRemove" data-id="${id}">Elimina gruppo</button>`:''}</div>
     ${inG?`<div class="composer2"><textarea id="gText" maxlength="500" placeholder="Apri una discussione nel gruppo">${esc(draft)}</textarea><div class="photo-pick" id="gPick"></div>
       <div class="btns" style="margin-top:10px"><button class="pri" data-act="gPost" data-id="${id}">Pubblica</button></div></div>`:'<p class="meta" style="margin-top:12px">Unisciti per scrivere e ricevere un avviso a ogni nuova discussione.</p>'}
-    <label>${topics.length} discussion${topics.length===1?'e':'i'}</label>
-    ${topics.length?topics.map(x=>topicHtml(x)).join(''):'<p class="empty">Ancora nessuna discussione. Apri la prima.</p>'}
+    <label>${total} discussion${total===1?'e':'i'}</label>
+    ${topics.length?topics.map(x=>topicHtml(x)).join(''):loading&&total?'<p class="empty">Carico le discussioni…</p>':'<p class="empty">Ancora nessuna discussione. Apri la prima.</p>'}
+    ${GT[id]&&GT[id].more?`<button class="sec" style="width:100%" data-act="gMoreTopics" data-id="${id}">Mostra discussioni precedenti</button>`:''}
     <div class="btns"><button class="sec" data-close>Chiudi</button></div>`,'group');
   if(openId!==id||modalKind!=='group')gPhoto=null;
   openId=id;modalKind='group';if(inG)bindPhoto($('#gPick'),b=>gPhoto=b,gPhoto);
+  if(!cached)gRefresh('group',id,()=>fetchTopics(id));
 }
-function openGPost(id){
-  const x=GPOSTS.find(y=>y.id===id);if(!x){toast('Discussione eliminata');closeModal();return}
+function openGPost(id,cached){
+  const x=GPOSTS.find(y=>y.id===id);
+  if(!x){if(cached){toast('Discussione eliminata');closeModal();return}
+    openModal('<p class="empty">Carico la discussione…</p>','gpost');openId=id;gRefresh('gpost',id,()=>fetchReplies(id));return}
   const g=GROUPS.find(y=>y.id===x.group_id),inG=amIn(x.group_id),own=amOwner(x.group_id),r=gReplies(id);
   const draft=$('#gText')&&openId===id&&modalKind==='gpost'?$('#gText').value:'';
   openModal(`<a href="#" class="meta" data-act="group" data-id="${x.group_id}">‹ ${esc(g?g.name:'Gruppo')}</a>
     ${topicHtml(x,true)}
-    <label>${r.length} rispost${r.length===1?'a':'e'}</label>
+    <label>${Math.max(r.length,TMETA[id]?TMETA[id].replies:0)} rispost${Math.max(r.length,TMETA[id]?TMETA[id].replies:0)===1?'a':'e'}</label>
+    ${GR[id]&&GR[id].more?`<button class="sec" style="width:100%;margin-bottom:8px" data-act="gMoreReplies" data-id="${id}">Mostra risposte precedenti</button>`:''}
     ${r.map(y=>`<div class="ans" style="margin-left:14px"><div class="who"><span class="who" data-act="profile" data-id="${esc(gby(y))}">${av(gby(y))}<b>${esc(user(gby(y)).n)}</b></span><span class="meta">${ago(y.t)}</span></div><p>${esc(y.body)}</p>${y.photo_url?`<img class="aimg" src="${esc(y.photo_url)}" alt="Foto" loading="lazy">`:''}
       <div class="acts">${y.author_id===myId||own?`<button class="red" data-act="gDel" data-id="${y.id}">Elimina</button>`:''}${y.author_id!==myId?`<button data-act="flag" data-id="group_post" data-v="${y.id}">Segnala</button>`:''}</div></div>`).join('')}
     ${inG?`<div class="composer"><textarea id="gText" maxlength="500" placeholder="Rispondi">${esc(draft)}</textarea><div class="photo-pick" id="gPick"></div>
@@ -1212,6 +1255,7 @@ function openGPost(id){
       :`<div class="btns"><button class="sec" data-act="group" data-id="${x.group_id}">Indietro</button><button class="pri" data-act="gJoin" data-id="${x.group_id}">Unisciti per rispondere</button></div>`}`,'gpost');
   if(openId!==id||modalKind!=='gpost')gPhoto=null;
   openId=id;modalKind='gpost';if(inG)bindPhoto($('#gPick'),b=>gPhoto=b,gPhoto);
+  if(!cached)gRefresh('gpost',id,()=>fetchReplies(id));
 }
 function openNewGroup(){
   let col=GCOL[0];
@@ -1309,10 +1353,10 @@ function renderMe(){
       <div class="row"><div><b>${esc(myEmail)}</b><div class="meta">Accesso attivo · domande e risposte nel database condiviso</div></div><button class="small sec" data-act="logout">Esci</button></div>
       <div class="row"><div><b>Accedi con Apple</b><div class="meta">Nell'app iPhone: niente password, email nascosta</div></div><span class="phase">Fase 2</span></div>
       <div class="row" data-act="blockedList" style="cursor:pointer"><div><b>Utenti bloccati</b><div class="meta">${BLOCKS.length+db.blocked.length} bloccat${BLOCKS.length+db.blocked.length===1?'o':'i'} · non vedono dove sei e non vedi i loro contenuti</div></div><span class="meta">›</span></div>
-      <div class="row"><div><b>Elimina il mio account</b><div class="meta">Cancella profilo, domande, risposte, foto e posizione. Non si può annullare.</div></div><button class="small sec red" data-act="delAccount">Elimina</button></div>
+      <div class="row"><div><b>Elimina il mio account</b><div class="meta">Cancella profilo, domande, risposte, foto e posizione. Nei gruppi che hai creato l'amministratore diventa un altro membro. Non si può annullare.</div></div><button class="small sec red" data-act="delAccount">Elimina</button></div>
       <div class="row"><button class="small sec red" data-act="reset">Ripristina amici e impostazioni di esempio</button></div>
     </div>
-    <p class="demo">Prototipo V14. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
+    <p class="demo">Prototipo V15. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
 }
 
 /* ---------- profilo di una persona ---------- */
@@ -1432,7 +1476,7 @@ function openThread(id){
     ${p.resolved?`<div class="resbar">✓ Risolto${p.resolves?`, lo dicono ${p.resolves} person${p.resolves===1?'a':'e'}`:''}</div>`:''}
     ${p.cat==='smarrito'&&!p.resolved?`<button class="pri sosbtn" data-act="poster" data-id="${p.id}">Crea il volantino con QR</button>`:''}
     <div class="acts" style="margin-top:10px"><button class="ok ${p.myConfirm?'on':''}" data-act="react" data-id="${p.id}" data-v="confirm">✓ Confermo${p.confirms?' '+p.confirms:''}</button><button class="ok ${p.myResolve?'on':''}" data-act="react" data-id="${p.id}" data-v="resolved">Risolto${p.resolves?' '+p.resolves:''}</button></div>
-    <div class="acts"><button class="${p.voted?'on':''}" data-act="voteP" data-id="${p.id}">▲ Utile ${p.votes}</button><button class="${p.follow?'on':''}" data-act="follow" data-id="${p.id}">${p.follow?'Segui ✓':'Segui'}</button><button data-act="share" data-id="${p.id}">Condividi</button><button data-act="whyPost" data-id="${p.id}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-3px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg>Perché?</button>${p.cat!=='smarrito'?`<button data-act="poster" data-id="${p.id}">Volantino QR</button>`:''}${p.by!=='me'?`<button data-act="flag" data-id="post" data-v="${p.id}">Segnala</button>`:`<button class="red" data-act="del" data-id="${p.id}">Elimina</button>`}</div>
+    <div class="acts"><button class="${p.voted?'on':''}" data-act="voteP" data-id="${p.id}">▲ Utile ${p.votes}</button><button class="${p.follow?'on':''}" data-act="follow" data-id="${p.id}" title="${p.follow?'Tocca per non ricevere più avvisi da questa discussione':'Tocca per ricevere un avviso a ogni risposta'}">${p.follow?'Segui ✓':p.muted?'Silenziata':'Segui'}</button><button data-act="share" data-id="${p.id}">Condividi</button><button data-act="whyPost" data-id="${p.id}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-3px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg>Perché?</button>${p.cat!=='smarrito'?`<button data-act="poster" data-id="${p.id}">Volantino QR</button>`:''}${p.by!=='me'?`<button data-act="flag" data-id="post" data-v="${p.id}">Segnala</button>`:`<button class="red" data-act="del" data-id="${p.id}">Elimina</button>`}</div>
     <label>${answers.length} rispost${answers.length===1?'a':'e'}</label>
     ${answers.length?answers.map(a=>{const au=user(a.by),near=a.d!=null&&a.d<=p.radius;return`<div class="ans ${a.best?'best':''}">
       <div class="who"><span class="who" data-act="profile" data-id="${esc(a.by)}">${av(a.by)}<b>${esc(au.n)}</b></span>${near?'<span class="near">Era lì</span>':''}${a.best?'<span class="near">Migliore</span>':''}</div>
@@ -1524,10 +1568,10 @@ const actions={
     if(await run(a.voted?sb.from('votes').delete().eq('answer_id',v).eq('user_id',myId):sb.from('votes').insert({answer_id:v,user_id:myId})))openThread(id)},
   best:async(id,v)=>{if(await run(sb.rpc('set_best_answer',{p_post_id:id,p_answer_id:v}),'Risposta migliore segnata: +15 punti a chi ha risposto'))openThread(id)},
   follow:async id=>{const p=db.posts.find(x=>x.id===id);if(!p)return;
-    if(p.mine){toast('Le risposte alle tue domande ti arrivano sempre');return}
-    const on=!FOLLOWS.has(id);
-    if(await run(on?sb.from('post_follows').insert({user_id:myId,post_id:id}):sb.from('post_follows').delete().eq('post_id',id).eq('user_id',myId),
-      on?'Ricevi un avviso per ogni nuova risposta, anche sugli altri telefoni':'Non segui più'))openThread(id)},
+    // V15: "Non seguire più" è una scelta salvata nel database, valida anche se hai scritto la domanda o hai già risposto
+    const st=!p.follow?'follow':p.part?'mute':'none';
+    if(await run(sb.rpc('set_post_follow',{p_post_id:id,p_state:st}),
+      st==='follow'?'Ricevi un avviso per ogni nuova risposta, anche sugli altri telefoni':st==='mute'?'Discussione silenziata: non ricevi più avvisi da qui':'Non segui più'))openThread(id)},
   flag:(type,tid)=>{const by=authorOf(type,tid);flagWhy=null;
     openModal(`<h3>Segnala ${type==='user'?esc(user(by).n):'questo contenuto'}</h3><div class="meta">${esc(TT[type]||'')}${by&&type!=='user'?' di '+esc(user(by).n):''}. La segnalazione arriva agli amministratori dell'app, che possono rimuovere il contenuto. Chi l'ha scritto non sa chi l'ha segnalato.</div>
       <label>Motivo</label>${REASONS.map(([k,l])=>`<div class="row flagwhy" data-act="flagWhy" data-id="${k}" style="cursor:pointer"><div>${l}</div><span class="meta"></span></div>`).join('')}
@@ -1559,7 +1603,9 @@ const actions={
   logout:()=>logoutAll(),
   avZoom:id=>{const a=safeImg(user(id).a);if(!a)return;const back=openId;
     openModal(`<img class="zoomimg" src="${esc(a)}" alt="Foto profilo di ${esc(user(id).n)}"><div class="btns"><button class="pri" data-act="profile" data-id="${esc(id)}">Indietro</button></div>`,'zoom')},
-  delAccount:()=>openModal(`<h3>Eliminare l'account?</h3><p class="meta">Cancelliamo per sempre profilo, domande, risposte, foto, gruppi che hai creato, amicizie e posizione. Per confermare scrivi ELIMINA.</p>
+  delAccount:()=>openModal(`<h3>Eliminare l'account?</h3><p class="meta">Cancelliamo per sempre profilo, domande e risposte (con le risposte degli altri alle tue domande), messaggi nei gruppi, foto, amicizie e posizione.</p>
+    <p class="meta">Gruppi che hai creato: se hanno altri membri restano aperti e l'amministratore diventa chi è nel gruppo da più tempo; quelli senza altri membri vengono eliminati.</p>
+    <p class="meta">Per confermare scrivi ELIMINA.</p>
     <input id="delConf" autocomplete="off" autocapitalize="characters" placeholder="ELIMINA">
     <div class="btns"><button class="sec" data-close>Annulla</button><button class="pri red" data-act="delAccountOk">Elimina per sempre</button></div>`),
   delAccountOk:async(_,__,btn)=>{if(($('#delConf').value||'').trim().toUpperCase()!=='ELIMINA'){toast('Scrivi ELIMINA per confermare');return}
@@ -1571,8 +1617,15 @@ const actions={
     await sb.auth.signOut().catch(()=>{});location.replace(APP_URL)},
   gNew:()=>openNewGroup(),
   gTopic:id=>openGPost(id),
+  gMoreTopics:async(id,_,btn)=>{if(btn){btn.disabled=true;btn.textContent='Carico…'}const sc=$('#mbox').scrollTop;if(await fetchTopics(id,true)&&modalKind==='group'&&openId===id){openGroup(id,true);$('#mbox').scrollTop=sc}},
+  gMoreReplies:async(id,_,btn)=>{if(btn){btn.disabled=true;btn.textContent='Carico…'}const sc=$('#mbox').scrollTop;if(await fetchReplies(id,true)&&modalKind==='gpost'&&openId===id){openGPost(id,true);$('#mbox').scrollTop=sc}},
   gJoin:async id=>{const g=GROUPS.find(x=>x.id===id);if(await run(sb.from('group_members').insert({group_id:id,user_id:myId}),'Ti sei unito a '+(g?g.name:'il gruppo')))(modalKind==='gpost'&&openId?openGPost(openId):openGroup(id))},
-  gLeave:async id=>{if(await run(sb.from('group_members').delete().eq('group_id',id).eq('user_id',myId),'Sei uscito dal gruppo'))openGroup(id)},
+  gLeave:async id=>{
+    if(amOwner(id)){const others=gMembers(id).filter(m=>m.user_id!==myId).length; // V15: l'amministratore può uscire, il ruolo passa a un altro membro
+      openModal(`<h3>Uscire dal gruppo?</h3><p class="meta">${others?'Sei l’amministratore: il ruolo passa a chi è nel gruppo da più tempo. Le discussioni restano.':'Sei l’unico membro: uscendo il gruppo viene eliminato con tutte le discussioni.'}</p>
+        <div class="btns"><button class="sec" data-act="group" data-id="${id}">Annulla</button><button class="pri ${others?'':'red'}" data-act="gLeaveOk" data-id="${id}">Esci</button></div>`);return}
+    return actions.gLeaveOk(id)},
+  gLeaveOk:async id=>{if(await run(sb.from('group_members').delete().eq('group_id',id).eq('user_id',myId),'Sei uscito dal gruppo'))openGroup(id)},
   gRemove:id=>{const g=GROUPS.find(x=>x.id===id);openModal(`<h3>Eliminare “${esc(g?g.name:'')}”?</h3><p class="meta">Spariscono il gruppo e tutte le discussioni, per tutti. Non si può annullare.</p>
     <div class="btns"><button class="sec" data-act="group" data-id="${id}">Annulla</button><button class="pri" style="background:var(--alert)" data-act="gRemoveOk" data-id="${id}">Elimina</button></div>`,'gdel')},
   gRemoveOk:async id=>{closeModal();await run(sb.from('groups').delete().eq('id',id),'Gruppo eliminato')},
@@ -1631,7 +1684,8 @@ const actions={
     watchUser($('#userIn'),$('#userMsg'));
     $('#nameForm').onsubmit=async e=>{e.preventDefault();const v=$('#nameIn').value.trim(),u=$('#userIn').value.trim().toLowerCase();if(!v)return;
       if(!(await checkUser(u,$('#userMsg'))))return;
-      if(await run(sb.from('profiles').update({display_name:v,username:u}).eq('id',myId),'Profilo salvato'))closeModal()};
+      if(await run(sb.from('profiles').update({display_name:v,username:u}).eq('id',myId),'Profilo salvato'))closeModal();
+      else if(lastErr&&dupKey(lastErr)==='profiles_username_uq'){const m=$('#userMsg');if(m){m.textContent='@'+u+' è appena stato preso, scegline un altro.';m.className='umsg err'}}};
     setTimeout(()=>$('#nameIn').select(),60)},
   profile:id=>openProfile(id),
   layers:()=>openLayers(),

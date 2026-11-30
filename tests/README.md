@@ -24,3 +24,10 @@ Ultimo risultato (29/11/2026): 29 ok, 0 no.
 Prove della rifinitura: foto e segni della mappa non ricreati ai piccoli spostamenti, doppio tocco, chiusura dei pannelli,
 permesso di posizione dopo l'accesso, foto profilo apribile. Con `--shots` salva le schermate (chiaro, scuro, computer) in /tmp/shots14.
 Ultimo risultato (29/11/2026): 13 ok, 0 no; test_v13 sulla V14: 29 ok, 0 no.
+
+## V15 – `tests/sql/v15_review_test.sql` e `tests/browser/test_v15.py`
+Correzioni dopo la review di V14: blocco su risposte, voti, conferme, Segui e risposte nei gruppi; silenzia una discussione;
+discussioni e risposte dei gruppi a pagine; passaggio del ruolo di amministratore quando chi ha creato il gruppo se ne va.
+Nel browser: duplicati (nome utente preso, richiesta di amicizia esistente, doppio tocco), Silenziata, "Mostra precedenti", testi di eliminazione account.
+Il test SQL V13 è stato aggiornato: "Segui" va messo prima del blocco, perché dopo il blocco ora è rifiutato.
+Ultimo risultato (30/11/2026): SQL V15 16 OK, SQL V13 20 OK; browser V15 21 ok, V13 29 ok, V14 12 ok.
