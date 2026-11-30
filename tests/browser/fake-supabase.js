@@ -30,14 +30,17 @@ window.__calls=[];window.__T=T;
 let session=null;const listeners=[];
 const emit=(ev,s)=>listeners.forEach(f=>f(ev,s));
 function q(table){const st={table,op:'select',filters:[]};const b={
-  select(){return b},or(){return b},gt(){return b},upsert(rows){st.op='insert';st.row=rows;return b},order(){return b},limit(){return b},in(k,v){st.filters.push([k,v,'in']);return b},eq(k,v){st.filters.push([k,v]);return b},update(row){st.op='update';st.row=row;return b},
+  select(){return b},or(){return b},gt(){return b},lt(k,v){st.filters.push([k,v,'lt']);return b},upsert(rows){st.op='insert';st.row=rows;return b},order(k,o){st.ord=[k,!(o&&o.ascending===false)];return b},limit(n){st.lim=n;return b},in(k,v){st.filters.push([k,v,'in']);return b},eq(k,v){st.filters.push([k,v]);return b},update(row){st.op='update';st.row=row;return b},
   insert(row){st.op='insert';st.row=row;return b},delete(){st.op='delete';return b},
   then(res,rej){__calls.push({...st});let data=null,error=null;
-    if(st.op==='select')data=JSON.parse(JSON.stringify(T[table])).filter(r=>table!=='content_reports'||r.status==='aperta');
+    if(window.__failNext&&st.op!=='select'){const e=window.__failNext;window.__failNext=null;return Promise.resolve({data:null,error:e}).then(res,rej)} // V15: simula un errore del database
+    if(st.op==='select'){data=JSON.parse(JSON.stringify(T[table])).filter(r=>table!=='content_reports'||r.status==='aperta');if(st.filters.length)data=data.filter(r=>st.filters.every(([k,v,op])=>op==='in'?v.map(String).includes(String(r[k])):op==='lt'?String(r[k])<String(v):String(r[k])===String(v)))}
+    if(st.op==='select'&&st.ord){const[k,asc]=st.ord;data.sort((x,y)=>(String(x[k])<String(y[k])?-1:String(x[k])>String(y[k])?1:0)*(asc?1:-1))}
+    if(st.op==='select'&&st.lim)data=data.slice(0,st.lim);
     if(st.op==='insert'&&Array.isArray(st.row)){st.row.forEach(x=>T[table].push({...x}))}
     else if(st.op==='insert'&&(table==='user_blocks'||table==='post_follows')){T[table].push({created_at:now(),...st.row})}
     else if(st.op==='insert'){T[table].push(table==='post_reactions'||table==='group_members'?{role:'member',...st.row}:table==='group_posts'||table==='followed_zones'?{id:table+T[table].length,created_at:now(),parent_id:null,...st.row}:table==='friendships'?{id:T[table].length+1,status:'pending',...st.row}:{...row(st.row)})}
-    const match=r=>st.filters.every(([k,v,op])=>op==='in'?v.map(String).includes(String(r[k])):String(r[k])===String(v));
+    const match=r=>st.filters.every(([k,v,op])=>op==='in'?v.map(String).includes(String(r[k])):op==='lt'?String(r[k])<String(v):String(r[k])===String(v));
     if(st.op==='delete'){T[table]=T[table].filter(r=>!match(r))}
     if(st.op==='update'){T[table].filter(match).forEach(r=>Object.assign(r,st.row))}
     if(st.op==='update'&&table==='profiles'&&st.row.share_location===false)T.locations=T.locations.filter(l=>l.user_id!==ME); // come il trigger del database
@@ -65,6 +68,13 @@ window.supabase={createClient(){return{
     if(name==='create_group'){const id='g-new-'+T.groups.length;T.groups.push({id,name:args.p_name,description:args.p_description,color:args.p_color,place_label:args.p_place_label,created_by:ME,created_at:now()});T.group_members.push({group_id:id,user_id:ME,role:'owner',joined_at:now()});return{data:id,error:null}}
     if(name==='add_answer'){const id='a-new-'+T.answers.length;T.answers.push({id,post_id:args.p_post_id,body:args.p_body,photo_url:args.p_photo_url||null,distance_m:args.p_lat?120:null,author_id:ME,demo_author:null,is_demo:false,demo_offset_min:null,base_votes:0,created_at:now()});return{data:id,error:null}}
     if(name==='set_best_answer'){const p=T.posts.find(x=>x.id===args.p_post_id);p.best_answer_id=args.p_answer_id;return{data:null,error:null}}
+    // V15: gruppi a pagine e "Segui"/silenzia
+    if(name==='group_overview'){const m={};T.group_posts.forEach(g=>{const o=m[g.group_id]||(m[g.group_id]={group_id:g.group_id,topics:0,last_at:g.created_at});if(!g.parent_id)o.topics++;if(g.created_at>o.last_at)o.last_at=g.created_at});return{data:Object.values(m),error:null}}
+    if(name==='group_topics'){const rows=T.group_posts.filter(t=>t.group_id===args.p_group&&!t.parent_id).map(t=>{const r=T.group_posts.filter(x=>x.parent_id===t.id);
+        return{...t,replies:r.length,last_at:r.reduce((m,x)=>x.created_at>m?x.created_at:m,t.created_at)}}).filter(t=>!args.p_before||t.last_at<args.p_before)
+        .sort((a,b)=>a.last_at<b.last_at?1:-1).slice(0,args.p_limit||20);return{data:rows,error:null}}
+    if(name==='set_post_follow'){T.post_follows=T.post_follows.filter(f=>!(f.user_id===ME&&f.post_id===args.p_post_id));
+      if(args.p_state!=='none')T.post_follows.push({user_id:ME,post_id:args.p_post_id,muted:args.p_state==='mute',created_at:now()});return{data:args.p_state,error:null}}
     if(name==='is_admin')return{data:!window.__notAdmin,error:null};
     if(name==='report_content'){if(!['spam','offensivo','falso','pericoloso','privacy','altro'].includes(args.p_reason))return{data:null,error:{message:'motivo'}};__calls.push({report:args});return{data:'r-new',error:null}}
     if(name==='moderate_report'){const r=T.content_reports.find(x=>x.id===args.p_id);if(r){if(args.p_action==='rimuovi'){T.posts=T.posts.filter(p=>p.id!==r.target_id);r.status='rimosso'}else r.status='ignorata'}return{data:null,error:null}}

@@ -2,7 +2,16 @@
 
 Prototipo web dell'app basata sulla posizione di Alessandro e Giovanni.
 
-**Ultima: V14 – rifinitura grafica** (contiene anche V13: basta unire il ramo v14-rifinitura)
+**Ultima: V15 – correzioni dopo la review di V14** (commit 20d267f; basta unire il ramo v15-correzioni-review; la parte nel database è già attiva)
+- Blocco anche nelle scritture: chi è bloccato (in un senso o nell'altro) non può rispondere, votare, confermare, seguire, rispondere in un gruppo o vedersi scegliere come risposta migliore, nemmeno conoscendo l'ID. Controlli nel database (trigger), quindi valgono per ogni strada.
+- Pulizia delle foto: prima di cancellare una foto dalla coda si controlla che nessun altro contenuto (post, risposta, gruppo, foto profilo) la usi ancora.
+- Errori "già esistente": innocui solo per i doppi tocchi (voto, conferma, Segui, blocco, iscrizione a un gruppo). Nome utente o nome del gruppo già presi e richieste di amicizia già esistenti danno un messaggio chiaro e il modulo resta aperto.
+- Gruppi a pagine: all'avvio solo un riepilogo (numero di discussioni e ultima attività); le discussioni si caricano 20 alla volta per gruppo e le risposte 50 alla volta per discussione, con "Mostra precedenti". Prima si leggevano gli ultimi 300 messaggi di tutti i gruppi e oltre quella soglia i più vecchi sparivano.
+- "Non seguire più" salvato nel database: si può silenziare una discussione anche se la si è scritta o ci si è già risposto (pulsante "Silenziata"); i trigger degli avvisi lo rispettano. Chi risponde segue la discussione in automatico.
+- Eliminazione account e gruppi: se l'amministratore se ne va (account eliminato o uscita), il ruolo passa a chi è nel gruppo da più tempo; un gruppo rimasto senza membri viene eliminato. L'amministratore ora può uscire dal gruppo. Il messaggio di "Elimina il mio account" spiega cosa succede.
+- Database: `supabase/13_v15_correzioni_review.sql`. Prove: `tests/sql/v15_review_test.sql` (16 OK), `tests/browser/test_v15.py` (21 OK); V13 e V14 ripassate.
+
+V14 – rifinitura grafica (contiene anche V13)
 - Niente più sfarfallio: le foto profilo, la lista e i segni sulla mappa si ridisegnano solo se cambiano (prima venivano ricreati a ogni aggiornamento del GPS, cosa notata da Giovanni nel test in auto).
 - In movimento la mappa si aggiorna solo dopo 25 m o 20 secondi, così resta leggibile.
 - Doppio tocco su Utile, Invia e simili: parte una sola richiesta e non compare più il messaggio tecnico del database.
@@ -22,7 +31,7 @@ V13 – sicurezza e privacy (dopo la review del commit 86b91a7; grafica e funzio
 - Gruppi: una risposta deve stare nello stesso gruppo del messaggio a cui risponde.
 - "Segui" una conversazione è nel database: avvisi per ogni nuova risposta, su tutti i telefoni.
 - "Esci" toglie anche questo telefono dalle notifiche push.
-- Meno dati caricati (risposte e voti degli ultimi 3 giorni, 60 avvisi, 300 messaggi dei gruppi; le posizioni degli amici si aggiornano da sole senza ricaricare tutto).
+- Meno dati caricati (risposte e voti degli ultimi 3 giorni, 60 avvisi, 300 messaggi dei gruppi, sostituiti in V15 dalle pagine per gruppo; le posizioni degli amici si aggiornano da sole senza ricaricare tutto).
 - Servizi esterni: "Perché?" distingue "nessun problema" da "fonte non disponibile"; webcam rinnovate ogni 8 minuti (i link Windy scadono); colonnine con l'ora dell'aggiornamento e rinnovo ogni 3 minuti.
 - Funzione `servizi` solo per i membri, con limite per persona (600 tessere del traffico e 60 richieste al minuto): protegge le quote gratuite di TomTom e Windy.
 - Prove: `tests/` (vedi `tests/README.md`).

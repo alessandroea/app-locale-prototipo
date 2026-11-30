@@ -1,7 +1,9 @@
 // App Locale – V13 – funzione "account": elimina il proprio account (richiesta da Apple e dal GDPR).
 // Chiamata dall'app con il proprio accesso (verify_jwt attivo): POST { "conferma": "ELIMINA" }
 // Cancella le foto dell'utente (profilo e post) e poi l'utente: tutto il resto (profilo, post, risposte,
-// amicizie, posizione, zone, gruppi, avvisi) si cancella a cascata nel database.
+// amicizie, posizione, zone, avvisi) si cancella a cascata nel database.
+// V15: nei gruppi creati dall'utente il ruolo di amministratore passa a chi è nel gruppo da più tempo;
+// i gruppi rimasti senza membri vengono eliminati (trigger group_members_owner_left nel database).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;

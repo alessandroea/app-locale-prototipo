@@ -138,7 +138,8 @@ async def main():
         await ev(page, "closeModal()")
 
         # 8. Segui nel database
-        await ev(page, "__T.post_follows=[];reloadSoon()"); await page.wait_for_timeout(1300)
+        # V15: chi ha già risposto segue già la discussione; per provare "Segui" tolgo le mie risposte di prova
+        await ev(page, "__T.post_follows=[];__T.answers=__T.answers.filter(a=>a.author_id!=='11111111-1111-1111-1111-111111111111'||a.post_id!=='p-gio');reloadSoon()"); await page.wait_for_timeout(1300)
         await ev(page, "openThread('p-gio')"); await page.wait_for_timeout(400)
         await page.click('.mbox [data-act="follow"]'); await page.wait_for_timeout(1300)
         check('8 "Segui" salvato nel database e letto dopo il ricaricamento', await ev(page, "__T.post_follows.some(f=>f.post_id==='p-gio')&&db.posts.find(p=>p.id==='p-gio').follow"))

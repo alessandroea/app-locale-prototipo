@@ -1,7 +1,7 @@
 -- Test V13 sicurezza e privacy. Si lancia nello SQL Editor di Supabase (o con execute_sql).
 -- Tutto avviene dentro un blocco che alla fine annulla ogni modifica: il database resta com'era.
 -- Il risultato è nel messaggio finale: ogni riga è OK o ERRORE.
--- Ultima esecuzione: 29/11/2026, 20 controlli su 20 OK.
+-- Ultima esecuzione: 30/11/2026 (con V15), 20 controlli su 20 OK.
 do $t$
 declare
   A uuid := (select id from public.profiles where display_name = 'Alessandro' limit 1);
@@ -58,6 +58,7 @@ begin
   set local role authenticated;
   select count(*) into n from public.locations where user_id = G;
   out := out || case when n = 1 then 'OK 3a: prima del blocco l''amico vede la posizione | ' else 'ERRORE 3a: amico non vede | ' end;
+  insert into public.post_follows (user_id, post_id) values (A, pid);         -- V15: Segui va messo prima del blocco (dopo è rifiutato)
   insert into public.user_blocks (blocked) values (G);
   select count(*) into n from public.locations where user_id = G;
   out := out || case when n = 0 then 'OK 3b: dopo il blocco la posizione non si vede | ' else 'ERRORE 3b: posizione ancora visibile | ' end;
@@ -68,8 +69,7 @@ begin
   reset role;
   select count(*) into n from public.friendships where (requester_id = A and addressee_id = G) or (requester_id = G and addressee_id = A);
   out := out || case when n = 0 then 'OK 3e: bloccando si chiude l''amicizia | ' else 'ERRORE 3e: amicizia rimasta | ' end;
-  -- anche se A segue la conversazione, non riceve avvisi da chi ha bloccato
-  insert into public.post_follows (user_id, post_id) values (A, pid);
+  -- anche se A segue la conversazione (da prima del blocco), non riceve avvisi da chi ha bloccato
   perform set_config('request.jwt.claims', json_build_object('sub',G,'role','authenticated','email',(select email from auth.users where id=G))::text, true);
   set local role authenticated;
   aid := public.add_answer(pid, 'altra risposta', null, null, null);
