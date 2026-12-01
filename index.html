@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1424" media="(prefers-color-scheme: dark)">
-<title>App Locale – V16</title>
+<title>App Locale – V17</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-v6-180.png">
 <link rel="icon" type="image/png" href="icon-v6-192.png">
@@ -144,6 +144,21 @@ label.consent.need{color:var(--alert)}
 @keyframes tap{40%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+/* V17: menzioni, suggerimenti mentre scrivi, invito a rispondere */
+.mention{color:var(--cobalt);font-weight:650;cursor:pointer;border-radius:6px;padding:0 1px}
+.mention:focus-visible{outline:2px solid var(--cobalt)}
+.mpop{margin:6px 0 2px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 30px -12px rgba(15,27,51,.35);overflow:hidden;animation:pop .16s ease-out}
+.mpop button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.mpop button:last-child{border-bottom:0}
+.mpop button:active,.mpop button:hover{background:var(--surface2)}
+.mpop b{display:block;font-size:15px}
+.mpop small{display:block;color:var(--mute);font-size:13px}
+.okline{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--calm) 12%,var(--surface));color:var(--ink);font-size:14px}
+.invite{margin:4px 0 8px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--cobalt) 9%,var(--surface));border:1.5px solid color-mix(in srgb,var(--cobalt) 35%,transparent);animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+.invite .inv-k{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--cobalt);margin-bottom:2px}
+.invite b{display:block;font-size:16px;line-height:1.3}
+.invite .acts{margin-top:8px}
+
 /* ---------- barra delle sezioni ---------- */
 .tabs{position:fixed;z-index:15;left:0;right:0;bottom:0;height:calc(var(--tab) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
 .tabs button{border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--mute);padding:0;position:relative}
@@ -228,6 +243,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .acts button{min-height:36px;padding:0 12px;font-size:13px;font-weight:600;border-radius:99px;background:var(--surface);border:1px solid var(--line)}
 .ans .acts button{background:var(--surface)}
+.acts button.pri{background:var(--cobalt);color:var(--on-cobalt);border-color:var(--cobalt)} /* V17: "Rispondi" nell'invito e "Riprova" nella scheda posizione erano bianchi su bianco */
 .acts button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .acts button.ok.on{background:var(--calm);border-color:var(--calm);color:#fff}
 .near{font-size:11px;font-weight:700;color:var(--calm);background:color-mix(in srgb,var(--calm) 13%,transparent);border-radius:99px;padding:2px 8px}
@@ -399,6 +415,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
   <section class="sheet min" id="sheet" aria-label="Cosa succede intorno a me">
     <button class="grab" data-act="sheet" aria-label="Riduci o espandi il pannello"></button>
     <button class="here" data-act="sheetUp"><span class="live" aria-hidden="true"></span><span style="flex:1;min-width:0"><small class="kicker">Cosa succede intorno a me</small><b id="placeName">Sto cercando dove sei…</b><small id="placeSub">Consenti l'accesso alla posizione</small></span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+    <div id="invite"></div>
     <div class="pulse" id="pulse"></div>
     <div id="geoCard"></div>
     <div class="h">Posti con stato live <span id="plCount"></span></div>
@@ -472,7 +489,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
       <button class="sec big" id="aOut" type="button">Esci</button>
     </div>
     <p class="amsg" id="aMsg" role="status"></p>
-    <p class="demo">Prototipo V16</p>
+    <p class="demo">Prototipo V17</p>
   </div>
 </div>
 
@@ -993,6 +1010,33 @@ const ini=n=>(String(n).match(/[\p{L}\p{N}]+/gu)||['?']).map(w=>w[0]).join('').s
 const av=(id,cls='')=>{const u=user(id),a=safeImg(u.a);return a?`<img class="av ${cls}" src="${esc(a)}" alt="" loading="lazy">`:`<span class="av ${cls}" style="background:${safeC(u.c)}">${esc(ini(u.n))}</span>`};
 const placeOf=p=>db.places.find(x=>x.id===p.placeId);
 const isFriend=by=>by==='me'||db.friends[by]==='friend'||FR.some(f=>f.status==='accepted'&&f.other===by);
+/* V17: menzioni con @nomeutente. Il database avvisa le persone taggate; qui: testo con i nomi evidenziati,
+   suggerimenti mentre scrivi (prima chi partecipa alla discussione, poi gli amici, i più vicini al posto per primi;
+   chiunque altro solo con il nome utente esatto) e "Rispondi a @nome". */
+const ERA_M=500; // V17: "Era lì" solo entro 500 m dal posto, qualunque sia il raggio della domanda (scelta del 01/12)
+const idByUser=u=>{u=String(u||'').toLowerCase().replace(/\.+$/,'');for(const[id,p]of Object.entries(PROF))if(p.u&&String(p.u).toLowerCase()===u)return id===myId?'me':id;return null};
+function fmtTxt(t,links=true){return esc(t).replace(/(^|[^a-z0-9._@&;])@([a-z0-9._]{3,21})/gi,(m,pre,u)=>{const id=idByUser(u);if(!id)return m;
+  const un=u.replace(/\.+$/,''),tail=u.slice(un.length);
+  return pre+(links?`<span class="mention" role="link" tabindex="0" data-act="profile" data-id="${esc(id)}">@${esc(un)}</span>`:`<span class="mention">@${esc(un)}</span>`)+tail})}
+function mentionCands(q,part,near){q=String(q||'').toLowerCase();const seen=new Set(),out=[];
+  const add=(id,why)=>{if(!id||id==='me'||id===myId||seen.has(id))return;const p=PROF[id];if(!p||!p.u)return;
+    const n=String(p.n||'').toLowerCase(),un=String(p.u).toLowerCase();if(q&&!un.startsWith(q)&&!n.split(/\s+/).some(w=>w.startsWith(q)))return;seen.add(id);out.push({id,why})};
+  (part||[]).forEach(id=>add(id,'nella discussione'));
+  const fr=FR.filter(f=>f.status==='accepted').map(f=>f.other);
+  if(near)fr.sort((a,b)=>{const la=LOC[a],lb=LOC[b],da=la?dist(la,near):9e9,db_=lb?dist(lb,near):9e9;return da-db_});
+  fr.forEach(id=>{const l=LOC[id];add(id,near&&l&&isLive(l)&&dist(l,near)<2000?'amico, vicino al posto':'amico')});
+  if(q.length>=3){const id=idByUser(q);if(id&&id!=='me')add(id,'nome utente')}
+  return out.slice(0,6)}
+function bindMentions(ta,ctx){if(!ta||ta._m)return;ta._m=true;const pop=document.createElement('div');pop.className='mpop hide';pop.setAttribute('role','listbox');ta.insertAdjacentElement('afterend',pop);
+  const tok=()=>{const v=ta.value.slice(0,ta.selectionStart);const m=v.match(/(^|[\s(])@([a-z0-9._]{0,20})$/i);return m?{q:m[2],start:ta.selectionStart-m[2].length-1}:null};
+  const draw=()=>{const t=tok();if(!t){pop.classList.add('hide');return}const c=ctx(),list=mentionCands(t.q,c.part,c.near);
+    if(!list.length){pop.classList.add('hide');return}
+    pop.innerHTML=list.map(x=>{const u=user(x.id);return`<button type="button" data-mu="${esc(u.u)}">${av(x.id)}<span><b>${esc(u.n)}</b><small>@${esc(u.u)} · ${x.why}</small></span></button>`}).join('');pop.classList.remove('hide')};
+  ta.addEventListener('input',draw);ta.addEventListener('click',draw);ta.addEventListener('blur',()=>setTimeout(()=>pop.classList.add('hide'),150));
+  pop.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-mu]');if(!b)return;e.preventDefault();const t=tok();if(!t)return;
+    const ins='@'+b.dataset.mu+' ';ta.value=ta.value.slice(0,t.start)+ins+ta.value.slice(ta.selectionStart);const c=t.start+ins.length;ta.setSelectionRange(c,c);pop.classList.add('hide');ta.dispatchEvent(new Event('input'));ta.focus()})}
+function mentionInto(ta,id){if(!ta)return;const u=user(id).u;if(!u){toast('Questa persona non ha ancora un nome utente da taggare');return}
+  const tag='@'+u+' ';if(!ta.value.includes('@'+u))ta.value=tag+ta.value;ta.focus();const c=ta.value.length;ta.setSelectionRange(c,c);ta.scrollIntoView({block:'center',behavior:'smooth'})}
 function status(pl){const r=pl.reports.filter(x=>now()-x.t<60*M);if(!r.length)return null;
   const c={};r.forEach(x=>c[x.type]=(c[x.type]||0)+1);const type=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];
   return{type,n:r.length,last:Math.max(...r.map(x=>x.t))}}
@@ -1125,7 +1169,7 @@ function setMe(lat,lng,acc,sim){
   if(!followed){followed=true;updatePad();ml.jumpTo({center:[lng,lat],zoom:Math.max(ml.getZoom(),15)});lastFollow={lat,lng}}
   // V16: la mappa segue la tua posizione (sopra il pannello) finché non la sposti a mano; ⊕ la fa ripartire
   else if(followMe&&tab==='map'&&(!lastFollow||dist(lastFollow,me)>6)){lastFollow={lat,lng};ml.easeTo({center:[lng,lat],duration:800})}
-  syncFollowBtn();if(!sim){geoState='ok';renderGeoCard();try{localStorage.setItem('applocale_lastpos',JSON.stringify({lat:+lat.toFixed(3),lng:+lng.toFixed(3)}))}catch(e){}}
+  syncFollowBtn();if(!sim){geoState='ok';renderGeoCard();checkInvite();try{localStorage.setItem('applocale_lastpos',JSON.stringify({lat:+lat.toFixed(3),lng:+lng.toFixed(3)}))}catch(e){}}
   lookup(lat,lng);
   // V14: in movimento il GPS aggiorna ogni pochi secondi; ridisegno solo dopo 25 m o 20 secondi
   if(sim||!lastUi||dist(lastUi,me)>25||now()-lastUi.t>20000){lastUi={lat,lng,t:now()};if(tab==='map')renderMapUi()}
@@ -1154,6 +1198,21 @@ let geoWatch=null;
 function retryGeo(){try{if(geoWatch!=null)navigator.geolocation.clearWatch(geoWatch)}catch(e){}geoOn=false;geoState='wait';renderGeoCard();startGeo()}
 if(!('geolocation' in navigator)){geoDenied=true;geoState='unsupported'}
 // V16: "posizione non disponibile" con le istruzioni giuste (permesso negato o GPS che non risponde) e un'alternativa
+/* V17: "Domande che aspettano te". Con l'app aperta, quando arrivi entro 500 m da una domanda a cui nessuno
+   sul posto ha ancora risposto, compare un invito nel pannello (una volta per domanda, al massimo ogni 10 minuti).
+   Con l'app chiusa servirebbe la posizione in background, che un'app web su iPhone non ha. */
+const INV=(()=>{try{return new Set(JSON.parse(localStorage.getItem('applocale_invited')||'[]'))}catch(e){return new Set()}})();
+let invAt=0,invPost=null;
+function checkInvite(){if(!me||simMode||!myId||now()-invAt<10*60e3)return;
+  const c=withD(alive()).filter(p=>p.type!=='n'&&p.by!=='me'&&!p.demo&&!p.resolved&&!p.muted&&p.d!=null&&p.d<=Math.min(p.radius,ERA_M)
+      &&!INV.has(p.id)&&!p.answers.some(a=>a.d!=null&&a.d<=ERA_M)).sort((a,b)=>a.d-b.d)[0];
+  if(!c)return;INV.add(c.id);try{localStorage.setItem('applocale_invited',JSON.stringify([...INV].slice(-200)))}catch(e){}
+  invAt=now();invPost=c.id;renderInvite();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+function renderInvite(){const el=$('#invite');if(!el)return;const p=invPost&&db.posts.find(x=>x.id===invPost);
+  if(!p||!alive().includes(p)||p.answers.some(a=>a.by==='me')){invPost=null;setHTML(el,'');sheetFit();return}
+  setHTML(el,`<div class="invite" role="status"><div class="inv-k">Sei qui: puoi rispondere tu</div>
+    <b>${esc(p.text.slice(0,90))}${p.text.length>90?'…':''}</b><div class="meta">${esc(user(p.by).n)} · a ${fmtD(dist(me,p))} da te · nessuno sul posto ha ancora risposto</div>
+    <div class="acts"><button class="pri small" data-act="thread" data-id="${esc(p.id)}">Rispondi</button><button class="sec small" data-act="invClose">Non ora</button></div></div>`);sheetFit()}
 function renderGeoCard(){const el=$('#geoCard');if(!el)return;
   if(geoState==='ok'||geoState==='wait'||simMode){setHTML(el,'');sheetFit();return}
   const ios=isIOS,steps=geoState==='denied'?(ios?(standalone?
@@ -1239,7 +1298,7 @@ function postCard(p,full){
   const u=user(p.by),n=p.answers.length;
   return`<button class="card ${p.resolved?'res':''}" data-act="thread" data-id="${esc(p.id)}">
     <div class="who"><span class="who" data-act="profile" data-id="${esc(p.by)}">${av(p.by)}<span class="wn"><b>${esc(u.n)}</b><span class="meta">${esc(p.place)}, ${ago(p.t)}</span></span></span></div>
-    <p class="ptxt">${esc(p.text)}</p>${p.photo?`<img class="pimg" src="${esc(p.photo)}" alt="Foto allegata" loading="lazy">`:''}
+    <p class="ptxt">${fmtTxt(p.text,false)}</p>${p.photo?`<img class="pimg" src="${esc(p.photo)}" alt="Foto allegata" loading="lazy">`:''}
     <div class="facts">${typeTags(p)}<span>${n} rispost${n===1?'a':'e'}</span>${p.confirms?`<span>${p.confirms===1?'1 conferma':p.confirms+' confermano'}</span>`:''}${p.votes?`<span>${p.votes===1?'1 utile':p.votes+' utili'}</span>`:''}${p.d!=null?`<span>a ${fmtD(p.d)} da te</span>`:''}${full&&!p.resolved?`<span>scade tra ${left(p.exp)}</span>`:''}</div></button>`;
 }
 function renderMapUi(){
@@ -1260,7 +1319,7 @@ function renderMapUi(){
       (last?`<button data-act="thread" data-id="${esc(last.id)}">Ultima: ${esc(last.text.slice(0,34))}${last.text.length>34?'…':''} · ${ago(last.t)}</button>`:'')+
       (nf?`<button data-act="mapF" data-id="friends"><i style="background:var(--calm)"></i>${nf} amic${nf===1?'o':'i'} live</button>`:'')
     :`<span class="calm">Qui intorno è tutto tranquillo: fai tu la prima domanda.</span>`);
-  sheetFit();
+  sheetFit();renderInvite();
   setHTML($('#list'),list.length?list.map(p=>postCard(p)).join('')+'<p class="demo">“Esempio” indica le conversazioni demo; le altre sono vostre.</p>':'<p class="empty">Qui intorno è tutto tranquillo. Fai tu la prima domanda.</p>');
 }
 
@@ -1346,7 +1405,7 @@ function renderGroups(){
 function topicHtml(x,full){
   const mine=x.author_id===myId,g=GROUPS.find(y=>y.id===x.group_id),m=TMETA[x.id],nr=m?m.replies:gReplies(x.id).length,lr=m?m.last:x.t;
   return`<div class="ans ${full?'':'gpost'}" ${full?'':`data-act="gTopic" data-id="${x.id}"`}><div class="who"><span class="who" data-act="profile" data-id="${esc(gby(x))}">${av(gby(x))}<b>${esc(user(gby(x)).n)}</b></span><span class="meta">${ago(x.t)}</span></div>
-    <p>${esc(x.body)}</p>${x.photo_url?`<img class="aimg" src="${esc(x.photo_url)}" alt="Foto" loading="lazy">`:''}
+    <p>${fmtTxt(x.body,full)}</p>${x.photo_url?`<img class="aimg" src="${esc(x.photo_url)}" alt="Foto" loading="lazy">`:''}
     ${full?`<div class="acts">${mine||(g&&amOwner(g.id))?`<button class="red" data-act="gDel" data-id="${x.id}">Elimina</button>`:''}${!mine?`<button data-act="flag" data-id="group_post" data-v="${x.id}">Segnala</button>`:''}</div>`:`<div class="meta">${nr?nr+' rispost'+(nr===1?'a':'e')+', ultima '+ago(lr):'Nessuna risposta, tocca per rispondere'}</div>`}</div>`;
 }
 function openGroup(id,cached){
@@ -1364,7 +1423,7 @@ function openGroup(id,cached){
     ${GT[id]&&GT[id].more?`<button class="sec" style="width:100%" data-act="gMoreTopics" data-id="${id}">Mostra discussioni precedenti</button>`:''}
     <div class="btns"><button class="sec" data-close>Chiudi</button></div>`,'group');
   if(openId!==id||modalKind!=='group')gPhoto=null;
-  openId=id;modalKind='group';if(inG)bindPhoto($('#gPick'),b=>gPhoto=b,gPhoto);
+  openId=id;modalKind='group';if(inG){bindPhoto($('#gPick'),b=>gPhoto=b,gPhoto);bindMentions($('#gText'),()=>({part:gMembers(id).map(m=>m.user_id)}))}
   if(!cached)gRefresh('group',id,()=>fetchTopics(id));
 }
 function openGPost(id,cached){
@@ -1377,13 +1436,13 @@ function openGPost(id,cached){
     ${topicHtml(x,true)}
     <label>${Math.max(r.length,TMETA[id]?TMETA[id].replies:0)} rispost${Math.max(r.length,TMETA[id]?TMETA[id].replies:0)===1?'a':'e'}</label>
     ${GR[id]&&GR[id].more?`<button class="sec" style="width:100%;margin-bottom:8px" data-act="gMoreReplies" data-id="${id}">Mostra risposte precedenti</button>`:''}
-    ${r.map(y=>`<div class="ans" style="margin-left:14px"><div class="who"><span class="who" data-act="profile" data-id="${esc(gby(y))}">${av(gby(y))}<b>${esc(user(gby(y)).n)}</b></span><span class="meta">${ago(y.t)}</span></div><p>${esc(y.body)}</p>${y.photo_url?`<img class="aimg" src="${esc(y.photo_url)}" alt="Foto" loading="lazy">`:''}
-      <div class="acts">${y.author_id===myId||own?`<button class="red" data-act="gDel" data-id="${y.id}">Elimina</button>`:''}${y.author_id!==myId?`<button data-act="flag" data-id="group_post" data-v="${y.id}">Segnala</button>`:''}</div></div>`).join('')}
+    ${r.map(y=>`<div class="ans" style="margin-left:14px"><div class="who"><span class="who" data-act="profile" data-id="${esc(gby(y))}">${av(gby(y))}<b>${esc(user(gby(y)).n)}</b></span><span class="meta">${ago(y.t)}</span></div><p>${fmtTxt(y.body)}</p>${y.photo_url?`<img class="aimg" src="${esc(y.photo_url)}" alt="Foto" loading="lazy">`:''}
+      <div class="acts">${inG&&y.author_id!==myId&&user(gby(y)).u?`<button data-act="replyTo" data-id="gText" data-v="${esc(gby(y))}">Rispondi a @${esc(user(gby(y)).u)}</button>`:''}${y.author_id===myId||own?`<button class="red" data-act="gDel" data-id="${y.id}">Elimina</button>`:''}${y.author_id!==myId?`<button data-act="flag" data-id="group_post" data-v="${y.id}">Segnala</button>`:''}</div></div>`).join('')}
     ${inG?`<div class="composer"><textarea id="gText" maxlength="500" placeholder="Rispondi">${esc(draft)}</textarea><div class="photo-pick" id="gPick"></div>
       <div class="btns"><button class="sec" data-act="group" data-id="${x.group_id}">Indietro</button><button class="pri" data-act="gReply" data-id="${id}">Rispondi</button></div></div>`
       :`<div class="btns"><button class="sec" data-act="group" data-id="${x.group_id}">Indietro</button><button class="pri" data-act="gJoin" data-id="${x.group_id}">Unisciti per rispondere</button></div>`}`,'gpost');
   if(openId!==id||modalKind!=='gpost')gPhoto=null;
-  openId=id;modalKind='gpost';if(inG)bindPhoto($('#gPick'),b=>gPhoto=b,gPhoto);
+  openId=id;modalKind='gpost';if(inG){bindPhoto($('#gPick'),b=>gPhoto=b,gPhoto);bindMentions($('#gText'),()=>({part:[x.author_id,...gReplies(id).map(y=>y.author_id),...gMembers(x.group_id).map(m=>m.user_id)]}))}
   if(!cached)gRefresh('gpost',id,()=>fetchReplies(id));
 }
 function openNewGroup(){
@@ -1493,7 +1552,7 @@ function renderMe(){
       <div class="row"><div><b>Elimina il mio account</b><div class="meta">Cancella profilo, domande, risposte, foto e posizione. Nei gruppi che hai creato l'amministratore diventa un altro membro. Non si può annullare.</div></div><button class="small sec red" data-act="delAccount">Elimina</button></div>
       <div class="row"><button class="small sec red" data-act="reset">Ripristina amici e impostazioni di esempio</button></div>
     </div>
-    <p class="demo">Prototipo V16. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
+    <p class="demo">Prototipo V17. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
 }
 
 /* ---------- profilo di una persona ---------- */
@@ -1567,7 +1626,7 @@ function openPlace(id){
 function openAsk(placeId,text,sp){
   const pl=placeId?db.places.find(x=>x.id===placeId):null;
   if(!pl&&!sp&&!me){toast('Serve la posizione: usa ⊕ e tocca la mappa, oppure cerca un posto con la lente');return}
-  const label=pl?pl.name:sp?sp.name:placeLabel,defR=sp&&AREA.includes(sp.type)?'5000':'1000';
+  const label=pl?pl.name:sp?sp.name:placeLabel,defR='5000'; // V17: 500 m · 2 km · 5 km (consigliato) · 20 km, proposta di Giovanni del 01/12
   openModal(`<h3>${pl||sp?'Chiedi a chi è lì':'Cosa succede qui?'}</h3><div class="meta">📍 ${esc(label)}${sp?' · '+esc(short(sp.addr)):''}</div>
     <form id="askForm">
     <div class="seg" data-name="type" style="margin-top:12px"><button type="button" class="on" data-v="q">Domanda</button><button type="button" data-v="n">Notizia</button><button type="button" data-v="sos">SOS</button></div>
@@ -1577,7 +1636,8 @@ function openAsk(placeId,text,sp){
     <label>Categoria <span class="meta" id="catHint" style="font-weight:400"></span></label>
     <div class="chips" data-name="cat" id="catChips" style="margin:0 -16px">${Object.entries(CATS).map(([k,l],i)=>`<button type="button" class="chip" data-v="${k}">${k==='emergenza'?'🔴 ':''}${l}</button>`).join('')}</div>
     <label>Chi può rispondere</label>
-    <div class="seg" data-name="radius">${[['300','300 m'],['1000','1 km'],['5000','5 km']].map(([v,l])=>`<button type="button" class="${v===defR?'on':''}" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="seg" data-name="radius">${[['500','500 m'],['2000','2 km'],['5000','5 km'],['20000','20 km']].map(([v,l])=>`<button type="button" class="${v===defR?'on':''}" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="meta" style="margin-top:6px">5 km è il consigliato per le domande generiche; in paese o per un posto preciso basta meno. Il bollino “Era lì” va a chi risponde entro 500 m.</div>
     <label>Scade dopo</label>
     <div class="seg" data-name="exp"><button type="button" data-v="1">1 ora</button><button type="button" class="on" data-v="3">3 ore</button><button type="button" data-v="24">24 ore</button><button type="button" data-v="48">48 ore</button></div>
     <div class="meta" style="margin-top:10px">Pubblichi come <b>${esc(meU().n)}</b> · cambia in Profilo</div>
@@ -1590,6 +1650,7 @@ function openAsk(placeId,text,sp){
     if(k&&k!==lastK){const c=f.querySelector(`[data-name="cat"] [data-v="${k}"]`);if(c)c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}lastK=k};
   $('#askText').addEventListener('input',()=>{if(!catTouched)propose(guessCat($('#askText').value))});
   if(text)propose(guessCat(text));
+  bindMentions($('#askText'),()=>({part:[],near:pl||(sp?{lat:sp.lat,lng:sp.lng}:me)})); // tag di amici, i più vicini al posto per primi
   f.querySelectorAll('[data-name="type"] button').forEach(b=>b.addEventListener('click',()=>{const sos=b.dataset.v==='sos';
     $('#sosHint').classList.toggle('hide',!sos);$('#askText').placeholder=sos?'Es. Cane smarrito: meticcio marrone, collare rosso, risponde a Rocky':'Es. Perché c\'è così tanta gente?';
     if(sos){const set=(n,v)=>f.querySelectorAll(`[data-name="${n}"] [data-v]`).forEach(x=>x.classList.toggle('on',x.dataset.v===v));set('cat','smarrito');catTouched=true;set('radius','5000');set('exp','48')}}));
@@ -1617,31 +1678,33 @@ function openAsk(placeId,text,sp){
 
 function openThread(id){
   const p=db.posts.find(x=>x.id===id);if(!p)return;
-  const u=user(p.by),d=me?dist(me,p):null,inside=d!=null&&d<=p.radius;
+  const u=user(p.by),d=me?dist(me,p):null,inside=d!=null&&d<=ERA_M;
   const answers=p.answers.slice().sort((a,b)=>(b.best-a.best)||(b.votes-a.votes)||(a.t-b.t));
   const draft=$('#ansText')&&openId===id?$('#ansText').value:'';
   openModal(`<div class="who" data-act="profile" data-id="${esc(p.by)}">${av(p.by)}<div><b>${esc(u.n)}</b><div class="meta">${ago(p.t)}, scade tra ${left(p.exp)}</div></div></div>
     <div class="facts" style="margin-top:12px">${typeTags(p)}</div>
-    <h3>${esc(p.text)}</h3>${p.photo?`<a href="${esc(p.photo)}" target="_blank" rel="noopener"><img class="timg" src="${esc(p.photo)}" alt="Foto allegata"></a>`:''}
+    <h3>${fmtTxt(p.text)}</h3>${p.photo?`<a href="${esc(p.photo)}" target="_blank" rel="noopener"><img class="timg" src="${esc(p.photo)}" alt="Foto allegata"></a>`:''}
     <div class="meta">📍 ${p.placeId?`<a href="#" data-act="place" data-id="${p.placeId}">${esc(p.place)}</a>`:esc(p.place)} · zona ${fmtD(p.radius)}</div>
     ${p.resolved?`<div class="resbar">✓ Risolto${p.resolves?`, lo dicono ${p.resolves} person${p.resolves===1?'a':'e'}`:''}</div>`:''}
     ${p.cat==='smarrito'&&!p.resolved?`<button class="pri sosbtn" data-act="poster" data-id="${p.id}">Crea il volantino con QR</button>`:''}
     <div class="acts" style="margin-top:10px"><button class="ok ${p.myConfirm?'on':''}" data-act="react" data-id="${p.id}" data-v="confirm">✓ Confermo${p.confirms?' '+p.confirms:''}</button><button class="ok ${p.myResolve?'on':''}" data-act="react" data-id="${p.id}" data-v="resolved">Risolto${p.resolves?' '+p.resolves:''}</button></div>
     <div class="acts"><button class="${p.voted?'on':''}" data-act="voteP" data-id="${p.id}">▲ Utile ${p.votes}</button><button class="${p.follow?'on':''}" data-act="follow" data-id="${p.id}" title="${p.follow?'Tocca per non ricevere più avvisi da questa discussione':'Tocca per ricevere un avviso a ogni risposta'}">${p.follow?'Segui ✓':p.muted?'Silenziata':'Segui'}</button><button data-act="share" data-id="${p.id}">Condividi</button><button data-act="whyPost" data-id="${p.id}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-3px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg>Perché?</button>${p.cat!=='smarrito'?`<button data-act="poster" data-id="${p.id}">Volantino QR</button>`:''}${p.by!=='me'?`<button data-act="flag" data-id="post" data-v="${p.id}">Segnala</button>`:`<button class="red" data-act="del" data-id="${p.id}">Elimina</button>`}</div>
     <label>${answers.length} rispost${answers.length===1?'a':'e'}</label>
-    ${answers.length?answers.map(a=>{const au=user(a.by),near=a.d!=null&&a.d<=p.radius;return`<div class="ans ${a.best?'best':''}">
+    ${answers.length?answers.map(a=>{const au=user(a.by),near=a.d!=null&&a.d<=ERA_M;return`<div class="ans ${a.best?'best':''}">
       <div class="who"><span class="who" data-act="profile" data-id="${esc(a.by)}">${av(a.by)}<b>${esc(au.n)}</b></span>${near?'<span class="near">Era lì</span>':''}${a.best?'<span class="near">Migliore</span>':''}</div>
-      <p>${esc(a.text)}</p>${a.photo?`<a href="${esc(a.photo)}" target="_blank" rel="noopener"><img class="aimg" src="${esc(a.photo)}" alt="Foto della risposta" loading="lazy"></a>`:''}<div class="meta">${a.d!=null?'da '+fmtD(a.d)+' dal posto':'distanza non nota'} · ${ago(a.t)}${a.demo?' · esempio':''}</div>
+      <p>${fmtTxt(a.text)}</p>${a.photo?`<a href="${esc(a.photo)}" target="_blank" rel="noopener"><img class="aimg" src="${esc(a.photo)}" alt="Foto della risposta" loading="lazy"></a>`:''}<div class="meta">${a.d!=null?'da '+fmtD(a.d)+' dal posto':'distanza non nota'} · ${ago(a.t)}${a.demo?' · esempio':''}</div>
       <div class="acts"><button class="${a.voted?'on':''}" data-act="voteA" data-id="${p.id}" data-v="${a.id}">▲ Utile ${a.votes}</button>
       ${p.by==='me'&&!a.best&&a.by!=='me'?`<button data-act="best" data-id="${p.id}" data-v="${a.id}">Segna migliore</button>`:''}
+      ${a.by!=='me'&&au.u?`<button data-act="replyTo" data-id="ansText" data-v="${esc(a.by)}">Rispondi a @${esc(au.u)}</button>`:''}
       ${a.by!=='me'?`<button data-act="flag" data-id="answer" data-v="${a.id}">Segnala</button>`:`<button class="red" data-act="delA" data-id="${p.id}" data-v="${a.id}">Elimina</button>`}</div></div>`}).join(''):'<p class="empty">Ancora nessuna risposta. Chi è in zona riceve un avviso.</p>'}
     <div class="composer">
-    ${inside?'':'<div class="warn" style="margin:0 0 8px">Sei fuori dalla zona: la tua risposta non avrà il bollino “Era lì”.</div>'}
+    ${inside?'<div class="okline">Sei a meno di 500 m: la tua risposta avrà il bollino “Era lì”.</div>':`<div class="warn" style="margin:0 0 8px">${d!=null?'Sei a '+fmtD(d)+' dal posto':'Posizione non nota'}: la tua risposta non avrà il bollino “Era lì” (serve essere entro 500 m).</div>`}
     <textarea id="ansText" maxlength="280" aria-label="Rispondi" placeholder="Rispondi${d!=null?' (sei a '+fmtD(d)+')':''}: cosa vedi da lì?">${esc(draft)}</textarea>
     <div class="photo-pick" id="ansPick"></div>
     <div class="btns"><button class="sec" data-close>Chiudi</button><button class="pri" data-act="sendAns" data-id="${p.id}">Invia risposta</button></div></div>`,'thread');
   if(openId!==id)ansPhoto=null;
   openId=id;bindPhoto($('#ansPick'),b=>ansPhoto=b,ansPhoto,'Aggiungi una foto da lì');
+  bindMentions($('#ansText'),()=>({part:[p.by,...p.answers.map(a=>a.by)].map(x=>x==='me'?myId:x),near:p}));
 }
 
 let geoRes=[],spot=null,spotMarker=null;
@@ -1716,6 +1779,8 @@ const actions={
   locate:()=>{if(!me){if(geoState!=='ok'){setTab('map');setSheet('min');renderGeoCard()}toast(geoState==='denied'?'Serve il permesso di posizione: guarda le istruzioni nel pannello':'Posizione non ancora trovata');return}
     followMe=true;syncFollowBtn();lastFollow={...me};ml.easeTo({center:[me.lng,me.lat],zoom:Math.max(ml.getZoom(),15.5),duration:700})},
   geoRetry:()=>retryGeo(),
+  replyTo:(ta,id)=>mentionInto($('#'+ta),id),
+  invClose:()=>{invPost=null;renderInvite()},
   pickHere:()=>{if(!simMode)actions.sim();setSheet('min')},
   sheetUp:()=>{const sh=$('#sheet');if(sh._drag&&now()-sh._drag<400)return;setSheet(sheetState()==='min'?'mid':'min')},
   sim:()=>{simMode=!simMode;$('#btnSim').classList.toggle('on',simMode);$('#simBadge').classList.toggle('hide',!simMode);renderGeoCard();
