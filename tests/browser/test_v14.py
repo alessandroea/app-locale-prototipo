@@ -61,7 +61,8 @@ async def main():
                 # foto profilo apribile
                 await ev(page, "openProfile('22222222-2222-2222-2222-222222222222')"); await page.wait_for_timeout(400)
                 await page.click('.mbox [data-act="avZoom"]'); await page.wait_for_timeout(300)
-                check('la foto profilo si apre grande', await page.locator('.mbox .zoomimg').count() == 1)
+                check('la foto profilo si apre (V16: in un cerchio sopra la scheda)', await page.locator('#lightbox:not(.hide) img').count() == 1)
+                await page.click('#lightbox'); await page.wait_for_timeout(300)
                 await ev(page, "closeModal()"); await page.wait_for_timeout(250)
                 # lo scheletro di caricamento non si allarga
                 anim = await page.evaluate("(()=>{const d=document.createElement('div');d.className='skel';document.body.appendChild(d);const a=getComputedStyle(d).animationName;d.remove();return a})()")

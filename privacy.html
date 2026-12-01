@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>App Locale – Informativa privacy</title>
+<meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1424" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="icon-v6-192.png">
+<style>
+:root{--ink:#0F1B33;--paper:#F3F5F9;--surface:#fff;--line:#E1E6EF;--mute:#5F6B85;--cobalt:#3150F5;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#E9EEF8;--paper:#0C1424;--surface:#141E33;--line:#26334F;--mute:#97A3BC;--cobalt:#6C84FF;color-scheme:dark}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 40px)}
+h1{font-size:30px;letter-spacing:-.02em;margin:0 0 4px}
+h2{font-size:19px;margin:28px 0 6px;letter-spacing:-.01em}
+p,li{color:var(--ink)}
+.meta{color:var(--mute);font-size:14px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:16px 0}
+a{color:var(--cobalt)}
+ul{padding-left:20px}
+.back{display:inline-block;margin-top:24px;padding:12px 18px;border-radius:14px;background:var(--cobalt);color:#fff;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Informativa privacy</h1>
+<p class="meta">App Locale, prototipo in prova · versione 2026-12-01</p>
+
+<div class="box"><b>In breve.</b> Usiamo i tuoi dati solo per far funzionare l'app: chiedere e rispondere a chi è vicino a un posto.
+La tua posizione esatta la vedono solo i tuoi amici e solo se la accendi tu; puoi spegnerla quando vuoi e viene cancellata subito.
+Non vendiamo dati e non mostriamo pubblicità. Puoi eliminare l'account dall'app in qualsiasi momento.</div>
+
+<h2>Chi gestisce i dati</h2>
+<p>App Locale è un prototipo non commerciale creato da Alessandro e Giovanni, che decidono come e perché i dati vengono trattati (titolari del trattamento).
+Per qualsiasi richiesta sulla privacy: <span id="contact">[contatto email da inserire prima di aprire l'app a persone esterne]</span>.</p>
+
+<h2>Quali dati trattiamo e perché</h2>
+<ul>
+<li><b>Account</b>: email (o account Google), nome, nome utente, colore e foto profilo. Servono per accedere e per mostrare chi chiede e chi risponde.</li>
+<li><b>Contenuti</b>: domande, notizie, risposte, foto, voti, conferme, messaggi nei gruppi, segnalazioni. Sono visibili agli altri utenti dell'app.</li>
+<li><b>Posizione per gli amici</b> (facoltativa): se la accendi, i tuoi amici ti vedono sulla mappa, in modo esatto o solo come zona (circa 1 km), a tua scelta.
+Base giuridica: il tuo consenso, che dai accendendo l'interruttore e ritiri spegnendolo. Spegnendolo la posizione viene cancellata subito.</li>
+<li><b>Zona per gli avvisi</b>: per avvisarti delle domande vicine salviamo una zona approssimata (circa 100 m), aggiornata quando ti sposti e mai mostrata a nessuno. Puoi spegnere gli avvisi vicino a te dal Profilo.</li>
+<li><b>Distanza dal posto</b>: quando rispondi salviamo a che distanza eri dal posto della domanda (per il bollino "Era lì"), non la tua posizione.</li>
+<li><b>Notifiche</b>: se le attivi, salviamo l'indirizzo tecnico del tuo telefono per mandarti gli avvisi. "Esci" lo cancella.</li>
+<li><b>Sicurezza</b>: blocchi, segnalazioni e un conteggio delle richieste per evitare abusi.</li>
+</ul>
+
+<h2>Per quanto tempo</h2>
+<ul>
+<li>Le domande e le notizie scadono dopo al massimo 48 ore e non sono più mostrate; restano nel database finché chi le ha scritte non le elimina o non elimina l'account.</li>
+<li>La posizione per gli amici viene sostituita a ogni aggiornamento e cancellata quando spegni l'interruttore o elimini l'account.</li>
+<li>Le foto dei contenuti cancellati vengono tolte entro 30 minuti; quelle caricate e mai usate entro 24 ore.</li>
+<li>Eliminando l'account cancelliamo profilo, contenuti, foto, amicizie e posizione.</li>
+</ul>
+
+<h2>Servizi esterni che usiamo</h2>
+<ul>
+<li><b>Supabase</b> (database, accesso e archivio foto), server a Francoforte (UE).</li>
+<li><b>GitHub Pages</b>: ospita la pagina dell'app.</li>
+<li><b>Google</b>: solo se scegli "Entra con Google".</li>
+<li><b>OpenFreeMap / OpenStreetMap</b>: mappa e nomi dei posti; ricevono la zona della mappa che stai guardando.</li>
+<li><b>TomTom, Windy, Open-Meteo, TfL</b>: ricerca dei posti, traffico, webcam, meteo e metro di Londra, solo quando usi quelle funzioni; ricevono le coordinate del posto cercato.</li>
+<li><b>Apple / Google</b>: recapitano le notifiche push sul telefono, se le attivi.</li>
+</ul>
+
+<h2>I tuoi diritti</h2>
+<p>Puoi chiedere di vedere, correggere, esportare o cancellare i tuoi dati, opporti al trattamento e ritirare il consenso in ogni momento
+(posizione: interruttore nel Profilo; account: Profilo → Elimina il mio account). Puoi anche presentare reclamo al Garante per la protezione dei dati personali
+(Italia) o all'Information Commissioner's Office (Regno Unito).</p>
+
+<h2>Regole per i contenuti</h2>
+<p>Non sono ammessi insulti, contenuti offensivi o discriminatori, informazioni false o pericolose e dati personali di altre persone.
+Un filtro blocca le parole offensive più comuni; chiunque può segnalare un contenuto o bloccare un utente, e gli amministratori possono rimuoverlo.</p>
+
+<p class="meta">Questa informativa è una bozza per la fase di prova e va verificata prima di aprire l'app al pubblico.</p>
+<a class="back" href="./">Torna all'app</a>
+</main>
+</body>
+</html>

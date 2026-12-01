@@ -10,7 +10,7 @@ const T={
         {id:'p-gio',kind:'n',category:'info',place_id:'green',place_label:'Richmond Green',lat:51.4613,lng:-0.3063,radius_m:1000,body:'Notizia vera di Giovanni',author_id:GIO,demo_author:null,is_demo:false,demo_offset_min:null,base_votes:0,best_answer_id:null,created_at:now(),expires_at:later(2)}],
  answers:[{id:'a-demo',post_id:'p-demo',body:'Evento di Natale',distance_m:60,author_id:null,demo_author:'tom',is_demo:true,demo_offset_min:19,base_votes:12,created_at:now()}],
  votes:[{user_id:GIO,post_id:'p-gio',answer_id:null}],
- profiles:[{id:ME,display_name:'Alessandro (test)',color:'#8E4EC6',avatar_url:null,username:null},{id:GIO,display_name:'Giovanni',color:'#1F9D63',avatar_url:ST+'avatars/'+GIO+'/gio.jpg',username:'giovanni'},
+ profiles:[{id:ME,display_name:'Alessandro (test)',color:'#8E4EC6',avatar_url:null,username:null},{id:GIO,display_name:'Giovanni',color:'#1F9D63',avatar_url:ST+'avatars/'+GIO+'/gio.jpg',username:'giovanni',share_location:true,location_consent_at:new Date().toISOString(),privacy_accepted_at:new Date().toISOString()},
    {id:EVIL,display_name:'Furbo',color:'red;"><img src=x onerror="window.__xss=1">',avatar_url:'javascript:window.__xss=2',username:'furbo'}],
  post_reactions:[{post_id:'p-gio',user_id:ME,kind:'confirm'}],
  locations:[{user_id:GIO,lat:51.4655,lng:-0.2990,accuracy_m:20,precision:'exact',share_until:null,updated_at:new Date(Date.now()-60000).toISOString()}],
@@ -44,6 +44,7 @@ function q(table){const st={table,op:'select',filters:[]};const b={
     if(st.op==='delete'){T[table]=T[table].filter(r=>!match(r))}
     if(st.op==='update'){T[table].filter(match).forEach(r=>Object.assign(r,st.row))}
     if(st.op==='update'&&table==='profiles'&&st.row.share_location===false)T.locations=T.locations.filter(l=>l.user_id!==ME); // come il trigger del database
+    if(st.op==='update'&&table==='profiles'&&'share_location' in st.row)T.profiles.filter(match).forEach(r=>r.location_consent_at=st.row.share_location?now():null); // V16: consenso
     return Promise.resolve({data,error}).then(res,rej)}};return b}
 function row(r){return Object.assign({user_id:ME,created_at:now(),is_demo:false},r)}
 window.supabase={createClient(){return{
@@ -75,6 +76,8 @@ window.supabase={createClient(){return{
         .sort((a,b)=>a.last_at<b.last_at?1:-1).slice(0,args.p_limit||20);return{data:rows,error:null}}
     if(name==='set_post_follow'){T.post_follows=T.post_follows.filter(f=>!(f.user_id===ME&&f.post_id===args.p_post_id));
       if(args.p_state!=='none')T.post_follows.push({user_id:ME,post_id:args.p_post_id,muted:args.p_state==='mute',created_at:now()});return{data:args.p_state,error:null}}
+    if(name==='accept_privacy'){const p=T.profiles.find(x=>x.id===ME);p.privacy_accepted_at=now();p.share_location=!!args.p_share_location;p.location_consent_at=args.p_share_location?now():null;
+      if(!args.p_share_location)T.locations=T.locations.filter(l=>l.user_id!==ME);return{data:null,error:null}} // V16
     if(name==='is_admin')return{data:!window.__notAdmin,error:null};
     if(name==='report_content'){if(!['spam','offensivo','falso','pericoloso','privacy','altro'].includes(args.p_reason))return{data:null,error:{message:'motivo'}};__calls.push({report:args});return{data:'r-new',error:null}}
     if(name==='moderate_report'){const r=T.content_reports.find(x=>x.id===args.p_id);if(r){if(args.p_action==='rimuovi'){T.posts=T.posts.filter(p=>p.id!==r.target_id);r.status='rimosso'}else r.status='ignorata'}return{data:null,error:null}}

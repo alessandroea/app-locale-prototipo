@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1424" media="(prefers-color-scheme: dark)">
-<title>App Locale – V15</title>
+<title>App Locale – V16</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-v6-180.png">
 <link rel="icon" type="image/png" href="icon-v6-192.png">
@@ -87,6 +87,62 @@ a{color:var(--cobalt)}
 .list{margin:0 -16px;padding:0 16px}
 .ask{position:sticky;bottom:0;box-shadow:0 -10px 20px -6px var(--surface);margin-top:10px;background:var(--cobalt);color:var(--on-cobalt);font-family:var(--display);font-weight:650;width:100%;min-height:54px;font-size:18px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:-.01em}
 .ask svg{width:20px;height:20px}
+
+/* V16: pannello che parte ridotto, si trascina, e mostra un riassunto di cosa succede qui */
+.sheet{transition:max-height .32s cubic-bezier(.2,.8,.2,1),box-shadow .2s;touch-action:pan-y;will-change:max-height}
+.sheet.min{max-height:var(--peek,236px);overflow:hidden}
+.sheet.dragging{transition:none}
+.here .kicker{display:block;font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--cobalt);margin-bottom:1px}
+.here .chev{flex:none;color:var(--mute);transition:transform .3s}
+.sheet:not(.min) .here .chev{transform:rotate(180deg)}
+.pulse{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 4px;padding:0 16px 4px;scrollbar-width:none}
+.pulse::-webkit-scrollbar{display:none}
+.pulse button{flex:none;min-height:34px;padding:0 12px;border-radius:17px;background:var(--surface2);font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.pulse button i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.pulse .calm{color:var(--mute);font-weight:500;background:none;padding:0 2px}
+.geocard{background:color-mix(in srgb,var(--warn) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:18px;padding:12px 14px;margin:6px 0 8px}
+.geocard b{display:block;margin-bottom:2px}
+.geocard ol{margin:6px 0 8px;padding-left:20px;font-size:14px;color:var(--ink)}
+.geocard .acts{margin-top:6px}
+.round.follow{color:var(--cobalt)}
+.round.follow svg{transform:scale(1.08)}
+.chips.need .chip{box-shadow:inset 0 0 0 2px var(--alert)}
+label.consent{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:14px;line-height:1.4;color:var(--ink);font-weight:400;text-transform:none;letter-spacing:0}
+label.consent input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--cobalt)}
+label.consent.need{color:var(--alert)}
+.btnlink{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+/* avvisi: nuovi e già visti */
+.nhead{display:flex;align-items:center;gap:8px;margin:18px 2px 8px}
+.nhead b{font-family:var(--display);font-size:17px}
+.nhead span{background:var(--cobalt);color:var(--on-cobalt);font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}
+.nhead .link{margin-left:auto;min-height:32px;padding:0 4px;color:var(--cobalt);font-size:14px;font-weight:600}
+.nrow{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;cursor:pointer;border-bottom:1px solid var(--line);transition:background .2s}
+.nrow:last-child{border-bottom:0}
+.nrow .ndot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:7px;background:transparent}
+.nrow.unread{background:color-mix(in srgb,var(--cobalt) 7%,var(--surface))}
+.nrow.unread .ndot{background:var(--cobalt);box-shadow:0 0 0 4px color-mix(in srgb,var(--cobalt) 18%,transparent)}
+.nrow.unread .nt{font-weight:600}
+.nrow .nnew{color:var(--cobalt);font-weight:650}
+.box2.seen .nt{color:var(--mute)}
+.pushcard{border:1.5px solid color-mix(in srgb,var(--cobalt) 40%,transparent)}
+/* foto profilo aperta: cerchio al centro, sfondo scuro */
+.lightbox{position:fixed;inset:0;z-index:40;background:rgba(6,10,20,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;animation:fadein .18s ease-out;cursor:zoom-out}
+.lightbox figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;animation:pop .26s cubic-bezier(.2,.9,.3,1.2)}
+.lightbox img{width:min(68vw,280px);height:min(68vw,280px);border-radius:50%;object-fit:cover;box-shadow:0 20px 60px -10px rgba(0,0,0,.7);border:4px solid rgba(255,255,255,.9);background:#222}
+.lightbox figcaption{color:#fff;font-family:var(--display);font-size:20px;font-weight:650}
+.lightbox.closing{animation:fadeout .18s ease-in forwards}
+@keyframes fadein{from{opacity:0}}
+@keyframes pop{from{transform:scale(.86);opacity:0}}
+/* comparsa morbida di sezioni, schede e pin nuovi */
+.view:not(.hide){animation:viewin .22s ease-out}
+@keyframes viewin{from{opacity:0;transform:translateY(6px)}}
+.q-pin.new{animation:pinin .5s cubic-bezier(.2,.9,.3,1.35)}
+@keyframes pinin{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+.card,.nrow,.pc,.fchip{transition:transform .12s ease,background .2s}
+.acts button{transition:background .18s,color .18s,transform .12s}
+.acts button.on{animation:tap .28s ease-out}
+@keyframes tap{40%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* ---------- barra delle sezioni ---------- */
 .tabs{position:fixed;z-index:15;left:0;right:0;bottom:0;height:calc(var(--tab) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
@@ -206,8 +262,6 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
 .eta .chip2 b{font-weight:700}
 .eta .late{color:var(--alert);font-weight:600}
 .open{color:var(--calm);font-weight:700}.closed{color:var(--alert);font-weight:700}
-.ev-pin{min-width:34px;height:28px;padding:0 7px;border-radius:14px;border:2px solid #fff;display:flex;align-items:center;gap:4px;justify-content:center;color:#fff;font:800 12px/1 -apple-system,system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.35)}
-.ev-pin.ok{background:#1F9D63}.ev-pin.full{background:#E5484D}.ev-pin.unk{background:#6b7280}
 .spot-info{margin-top:8px;display:grid;gap:4px}
 /* V11 */
 .q-pin.sos{font-size:11px;letter-spacing:-.02em}
@@ -333,7 +387,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
 <!-- MAPPA -->
 <div id="mapUi">
   <div class="top">
-    <button class="searchbar" data-act="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cerca un posto</span></button>
+    <button class="searchbar" data-act="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Cerca posti, domande ed eventi</span></button>
     <button class="round" data-act="locate" aria-label="Centra sulla mia posizione"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 3 10.5l7.5 2.6L13 21z"/></svg></button>
     <button class="round" data-act="layers" aria-label="Livelli della mappa: 3D, traffico, webcam, riavvolgi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></button>
     <button class="round hide" id="btnSim" data-act="sim" aria-label="Modalità prova: tocca la mappa per spostarti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="5"/></svg></button>
@@ -342,9 +396,11 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
   <div class="mapf" id="mapF" role="group" aria-label="Cosa mostrare sulla mappa"><button class="chip on" data-act="mapF" data-id="all">Tutto</button><button class="chip" data-act="mapF" data-id="urgent">Urgenti</button><button class="chip" data-act="mapF" data-id="friends">Amici</button></div>
   <div class="replay hide" id="replay"><button class="sec" id="rpPlay" aria-label="Riproduci le ultime 24 ore">▶</button><input type="range" id="rpRange" min="-1440" max="0" step="10" value="0" aria-label="Riavvolgi la mappa"><b id="rpLbl">Adesso</b><button class="sec" id="rpClose">Chiudi</button></div>
   <div class="sim hide" id="simBadge">Modalità prova: tocca la mappa per spostarti</div>
-  <section class="sheet" id="sheet" aria-label="Intorno a te">
+  <section class="sheet min" id="sheet" aria-label="Cosa succede intorno a me">
     <button class="grab" data-act="sheet" aria-label="Riduci o espandi il pannello"></button>
-    <button class="here" data-act="here"><span class="live" aria-hidden="true"></span><span style="flex:1;min-width:0"><b id="placeName">Sto cercando dove sei…</b><small id="placeSub">Consenti l'accesso alla posizione</small></span></button>
+    <button class="here" data-act="sheetUp"><span class="live" aria-hidden="true"></span><span style="flex:1;min-width:0"><small class="kicker">Cosa succede intorno a me</small><b id="placeName">Sto cercando dove sei…</b><small id="placeSub">Consenti l'accesso alla posizione</small></span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+    <div class="pulse" id="pulse"></div>
+    <div id="geoCard"></div>
     <div class="h">Posti con stato live <span id="plCount"></span></div>
     <div class="scroll-x" id="placesRow"></div>
     <div id="friendsBox" class="hide"><div class="h">Amici sulla mappa <span id="fCount"></span></div><div class="scroll-x" id="friendsRow"></div></div>
@@ -369,6 +425,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="lightbox hide" id="lightbox" role="dialog" aria-label="Foto profilo"></div>
 <div class="loading hide" id="loading">Aggiorno…</div>
 <input type="file" id="avFile" accept="image/*" class="hide">
 
@@ -400,7 +457,8 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
       <label for="sUser">Nome utente</label>
       <div class="at"><span>@</span><input id="sUser" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" required></div>
       <p class="umsg" id="sUserMsg">Da 3 a 20 caratteri: lettere minuscole, numeri, punto e trattino basso.</p>
-      <div class="row" style="margin-top:14px;border:0;padding:0"><div><b>Mostra la mia posizione agli amici</b><div class="meta">Solo i tuoi amici ti vedono sulla mappa. Puoi spegnerla quando vuoi.</div></div><button type="button" class="sw on" id="sShare" role="switch" aria-checked="true" aria-label="Mostra la mia posizione agli amici"></button></div>
+      <div class="row" style="margin-top:14px;border:0;padding:0"><div><b>Mostra la mia posizione agli amici</b><div class="meta">Facoltativo. Se la accendi, solo i tuoi amici ti vedono sulla mappa; la spegni quando vuoi e viene cancellata subito.</div></div><button type="button" class="sw" id="sShare" role="switch" aria-checked="false" aria-label="Mostra la mia posizione agli amici"></button></div>
+      <label class="consent"><input type="checkbox" id="sPrivacy"> <span>Ho letto l'<a href="privacy.html" target="_blank" rel="noopener">informativa privacy</a> e accetto le regole per i contenuti.</span></label>
       <button class="pri big" id="sSave">Entra nell'app</button>
     </form>
     <form id="aNewPass" class="hide">
@@ -414,7 +472,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
       <button class="sec big" id="aOut" type="button">Esci</button>
     </div>
     <p class="amsg" id="aMsg" role="status"></p>
-    <p class="demo">Prototipo V15</p>
+    <p class="demo">Prototipo V16</p>
   </div>
 </div>
 
@@ -446,6 +504,18 @@ const U={
 };
 const REP={tranquillo:{l:'Tranquillo',c:'#30a46c'},affollato:{l:'Affollato',c:'#f76b15'},coda:{l:'Coda',c:'#e5484d'},
   evento:{l:'Evento',c:'#8e4ec6'},ritardi:{l:'Ritardi',c:'#e5484d'},chiuso:{l:'Chiuso',c:'#6b7785'}};
+// V16: categoria proposta dal testo (parole chiave semplici; chi scrive può sempre cambiarla)
+const CAT_WORDS={eventi:/\b(fest[ae]|sagr[ae]|concert\w*|event[oi]|mercatin\w*|fiera|spettacol\w*|serata|musica|dj|carnevale|processione|santo|sant|patron\w*|natal\w*|capodanno|fuochi|teatro|mostra|party|gig|festival)\b/i,
+  traffico:/\b(traffico|cod[ae]|incident\w*|strada|autostrada|tangenziale|incrocio|semafor\w*|lavori|chius[ao]|deviazion\w*|parcheggi\w*|auto|traffic|road)\b/i,
+  trasporti:/\b(treno|treni|bus|autobus|tram|metro|stazione|fermata|sciopero|ritardo|ritardi|binario|corsa|tube|train|tfl)\b/i,
+  smarrito:/\b(smarrit\w*|pers[oa]|scappat\w*|ritrovat\w*|cane|gatto|chiavi|portafogli\w*|lost)\b/i,
+  emergenza:/\b(incendi\w*|fuoco|fumo|allagament\w*|alluvion\w*|terremoto|ambulanz\w*|polizia|carabinieri|vigili del fuoco|esplosion\w*|emergenz\w*)\b/i,
+  cibo:/\b(ristorant\w*|pizz\w*|bar|aperitiv\w*|cena|pranzo|colazione|gelat\w*|caff[eè]|pub|trattoria|osteria|mangiare|food)\b/i,
+  natura:/\b(parco|sentier\w*|montagna|lago|fiume|bosco|giardin\w*|neve|meteo|pioggia|passeggiata|park)\b/i,
+  sport:/\b(partit\w*|calcio|tennis|palestra|corsa|maratona|bici|ciclabile|stadio|campo|gara|match|padel)\b/i,
+  info:/\b(apert[oa]|orari\w*|farmacia|negozio|supermercato|posta|banca|ufficio|wifi|bagno|bancomat|open)\b/i};
+function guessCat(t){t=String(t||'');if(t.trim().length<4)return null;let best=null,n=0;
+  for(const[k,re]of Object.entries(CAT_WORDS)){const m=t.match(new RegExp(re.source,'gi'));if(m&&m.length>n){n=m.length;best=k}}return best}
 const CATS={smarrito:'SOS e smarriti',emergenza:'Emergenza',traffico:'Traffico',trasporti:'Trasporti',info:'Servizi e info',eventi:'Eventi',natura:'Natura',sport:'Sport',cibo:'Cibo'};
 /* urgenza (dal documento di Giovanni): rosso emergenza, giallo viabilità e servizi, verde vita locale */
 const URG={smarrito:'alert',emergenza:'alert',traffico:'warn',trasporti:'warn',info:'warn',eventi:'calm',natura:'calm',sport:'calm',cibo:'calm'};
@@ -495,8 +565,9 @@ save();
 
 /* ---------- lettura dal database ---------- */
 const iso=ms=>new Date(ms).toISOString();
+let loadT=null;
 async function load(){
-  $('#loading').classList.remove('hide');
+  clearTimeout(loadT);loadT=setTimeout(()=>$('#loading').classList.remove('hide'),700);
   const since=iso(now()-24*H);
   const old=iso(now()-72*H); // V13: le domande durano al massimo 48 ore, risposte e voti più vecchi non servono
   const [pl,rp,po,an,vo,pr,fr,nt,rx,lc,gr,gm,gp,zn,bl,pf]=await Promise.all([
@@ -505,7 +576,7 @@ async function load(){
     sb.from('posts').select('id,kind,category,place_id,place_label,lat,lng,radius_m,body,author_id,demo_author,is_demo,demo_offset_min,base_votes,base_confirms,best_answer_id,created_at,expires_at,photo_url').or(`is_demo.eq.true,expires_at.gt.${since}`),
     sb.from('answers').select('id,post_id,body,distance_m,author_id,demo_author,is_demo,demo_offset_min,base_votes,created_at,photo_url').or(`is_demo.eq.true,created_at.gt.${old}`),
     sb.from('votes').select('user_id,post_id,answer_id').gt('created_at',old),
-    sb.from('profiles').select('id,display_name,color,avatar_url,username,share_location,share_precision,alerts_nearby,alert_radius_m'),
+    sb.from('profiles').select('id,display_name,color,avatar_url,username,share_location,share_precision,alerts_nearby,alert_radius_m,privacy_accepted_at,location_consent_at'),
     sb.from('friendships').select('id,requester_id,addressee_id,status'),
     sb.from('notifications').select('id,kind,post_id,group_id,body,read_at,created_at').order('created_at',{ascending:false}).limit(60),
     sb.from('post_reactions').select('post_id,user_id,kind'),
@@ -517,10 +588,10 @@ async function load(){
     sb.from('user_blocks').select('blocked'),
     sb.from('post_follows').select('post_id,muted')
   ]);
-  $('#loading').classList.add('hide');
+  clearTimeout(loadT);$('#loading').classList.add('hide');lastLoad=now();
   const err=[pl,rp,po,an,vo,pr,fr,nt,rx,lc,gr,gm,gp,zn,bl,pf].find(r=>r.error);
   if(err){toast('Errore dal database: '+err.error.message);return false}
-  PROF={};pr.data.forEach(p=>PROF[p.id]={n:p.display_name,c:p.color,a:p.avatar_url,u:p.username,sh:p.share_location!==false,sp:p.share_precision||'exact',al:p.alerts_nearby!==false,ar:p.alert_radius_m||1000});
+  PROF={};pr.data.forEach(p=>PROF[p.id]={n:p.display_name,c:p.color,a:p.avatar_url,u:p.username,sh:!!p.share_location&&!!p.location_consent_at,pv:!!p.privacy_accepted_at,sp:p.share_precision||'exact',al:p.alerts_nearby!==false,ar:p.alert_radius_m||1000});
   GROUPS=gr.data;GMEM=gm.data;GSUM={};(gp.data||[]).forEach(x=>GSUM[x.group_id]={topics:x.topics,last:Date.parse(x.last_at)});ZONES=zn.data;
   if(PROF[myId]){db.me.name=PROF[myId].n}
   BLOCKS=bl.data.map(b=>b.blocked);FOLLOWS=new Set(pf.data.filter(f=>!f.muted).map(f=>f.post_id));MUTED=new Set(pf.data.filter(f=>f.muted).map(f=>f.post_id));
@@ -542,7 +613,7 @@ async function load(){
     return{id:p.id,type:p.kind,cat:p.category,placeId:p.place_id,lat:p.lat,lng:p.lng,place:p.place_label,by:who(p),mine:p.author_id===myId,
       text:p.body,photo:p.photo_url,t,exp:p.is_demo?t+dur:Date.parse(p.expires_at),radius:p.radius_m,
       confirms:(p.base_confirms||0)+x.confirm.size,myConfirm:x.confirm.has(myId),resolves:x.resolved.size,myResolve:x.resolved.has(myId),
-      resolved:(p.author_id&&x.resolved.has(p.author_id))||x.resolved.size>=2,
+      resolved:(p.author_id&&x.resolved.has(p.author_id))||x.resolved.size>=2,authRes:!!(p.author_id&&x.resolved.has(p.author_id)),
       votes:p.base_votes+(vP[p.id]||0),voted:myP.has(p.id),follow:!MUTED.has(p.id)&&(FOLLOWS.has(p.id)||p.author_id===myId||myAns.has(p.id)),muted:MUTED.has(p.id),part:p.author_id===myId||myAns.has(p.id),demo:p.is_demo,
       answers:an.data.filter(a=>a.post_id===p.id&&!blocked.has(who(a))).map(a=>({id:a.id,by:who(a),text:a.body,photo:a.photo_url,t:T(a),d:a.distance_m,
         votes:a.base_votes+(vA[a.id]||0),voted:myA.has(a.id),best:a.id===p.best_answer_id,demo:a.is_demo}))}})
@@ -576,7 +647,8 @@ function authorOf(type,id){if(type==='user')return id;
   if(type==='post'){const p=db.posts.find(x=>x.id===id);return p&&p.by}
   if(type==='answer'){for(const p of db.posts){const a=p.answers.find(x=>x.id===id);if(a)return a.by}return null}
   if(type==='group_post'){const x=GPOSTS.find(y=>y.id===id);return x&&x.author_id}return null}
-function refreshModal(){
+function refreshModal(){keepScroll=true;try{refreshModal0()}finally{keepScroll=false}}
+function refreshModal0(){
   if(modalKind==='thread'&&openId){const ta=$('#ansText');if((!ta||!ta.value)&&!ansPhoto)openThread(openId)}
   if((modalKind==='group'||modalKind==='gpost')&&openId){const ta=$('#gText');if((!ta||!ta.value)&&!gPhoto)(modalKind==='group'?openGroup:openGPost)(openId)}
   if(modalKind==='place'&&openId)openPlace(openId);
@@ -600,14 +672,33 @@ async function run(promise,okMsg){
   await load();render();return data??true;
 }
 
+// V16: Utile, Confermo, Risolto e Segui cambiano subito sullo schermo; la richiesta parte in background
+// e, se il database rifiuta, il pulsante torna com'era con un messaggio. Niente più ricarico di tutta la pagina.
+async function quick(mut,req,okMsg){const undo=mut();paintOpen();const{error}=await req;lastErr=error||null;
+  if(error&&!(error.code==='23505'&&DUP_OK.includes(dupKey(error)))){undo();paintOpen();toast('Non salvato: '+error.message);return false}
+  if(okMsg)toast(okMsg);return true}
+function paintOpen(){keepScroll=true;try{render();if(modalKind==='thread'&&openId)openThread(openId)}finally{keepScroll=false}}
+const snap=(o,keys)=>{const v={};keys.forEach(k=>v[k]=o[k]);return()=>Object.assign(o,v)};
 /* ---------- tempo reale: le novità arrivano subito; gli avvisi li crea il database ---------- */
 function subscribe(){
   const ch=sb.channel('app-locale-live');
   ['posts','answers','votes','place_reports','friendships','post_reactions','profiles','groups','group_members','group_posts'].forEach(t=>ch.on('postgres_changes',{event:'*',schema:'public',table:t},()=>reloadSoon()));
   ch.on('postgres_changes',{event:'*',schema:'public',table:'locations'},()=>reloadLocSoon());
   ch.on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+myId},e=>{toast(String(e.new.body||'Nuovo avviso').slice(0,90));reloadSoon()});
-  ch.subscribe();
+  // V16: su iPhone, con l'app in secondo piano, la connessione in tempo reale si ferma e le novità arrivate
+  // nel frattempo non vengono riinviate (test #44: il pin compariva solo dopo Esci e Accedi).
+  // Quando la connessione riparte ricarico tutto una volta.
+  let joined=false;
+  ch.subscribe(st=>{if(st==='SUBSCRIBED'){if(joined)reloadSoon();joined=true}});
 }
+// V16: quando l'app torna in primo piano (o la rete torna) ricarico se l'ultimo aggiornamento è vecchio;
+// in più un controllo leggero ogni 2 minuti con l'app aperta, nel caso il tempo reale si sia perso qualcosa.
+let lastLoad=0;
+const staleReload=ms=>{if(myId&&!document.hidden&&now()-lastLoad>ms)reloadSoon()};
+document.addEventListener('visibilitychange',()=>staleReload(15e3));
+addEventListener('online',()=>staleReload(0));
+addEventListener('pageshow',e=>{if(e.persisted)staleReload(0)});
+setInterval(()=>staleReload(110e3),120e3);
 
 /* ---------- notifiche push sul telefono ---------- */
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -626,10 +717,17 @@ async function initPush(){
 async function refreshPush(){
   if(!PUSH_OK||!swReg){pushState=isIOS&&!standalone?'ios-home':'unsupported';return}
   if(Notification.permission==='denied'){pushState='denied';return}
-  const sub=await swReg.pushManager.getSubscription();
+  let sub=await swReg.pushManager.getSubscription();
+  // V16: dopo "Esci" e un nuovo accesso le notifiche restavano spente senza dirlo. Se il telefono ha già dato
+  // il permesso e la persona non le ha spente lei dal Profilo, le riattivo da sola.
+  if(!sub&&Notification.permission==='granted'&&myId&&!pushOffByUser()){
+    try{const{data:key}=await sb.rpc('push_public_key');if(key)sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})}catch(e){}}
   pushState=sub&&Notification.permission==='granted'?'on':'off';
   if(pushState==='on')saveSub(sub); // tiene aggiornato il telefono nel database
 }
+const pushOffKey=()=>'applocale_push_off_'+myId;
+const pushOffByUser=()=>{try{return localStorage.getItem(pushOffKey())==='1'}catch(e){return false}};
+const setPushOffByUser=on=>{try{on?localStorage.setItem(pushOffKey(),'1'):localStorage.removeItem(pushOffKey())}catch(e){}};
 const pushTxt=()=>({on:'Attive su questo telefono: ricevi un avviso anche ad app chiusa',
   off:'Ricevi un avviso quando qualcuno risponde o ti scrive, anche ad app chiusa',
   'ios-home':'Su iPhone: tocca Condividi → “Aggiungi alla schermata Home”, apri App Locale dall’icona, accedi e torna qui',
@@ -641,7 +739,7 @@ async function dropPush(){try{const reg=swReg||(navigator.serviceWorker&&await n
 async function logoutAll(){await dropPush();await sb.auth.signOut().catch(()=>{});location.replace(APP_URL)}
 function clearBadge(){try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}}
 
-/* ---------- posizione per gli amici: attiva di default, si spegne dal Profilo ---------- */
+/* ---------- posizione per gli amici: dalla V16 spenta finché la persona non la accende (consenso esplicito) ---------- */
 let myAcc=null,lastShare=null,geoDenied=false;
 const wantShare=()=>!!myId&&(PROF[myId]||{}).sh!==false;
 const mySharing=()=>{const l=LOC[myId];return wantShare()&&!!(l&&(!l.until||l.until>now()))};
@@ -719,12 +817,11 @@ function openLayers(){
     ${row('cams',PREF.cams,'Webcam','Immagini delle webcam pubbliche nella zona che stai guardando (Windy).')}
     ${row('reach',PREF.reach,'Dove arrivo in '+(PREF.reachMin||15)+' minuti','L\'area che raggiungi in auto da dove sei, col traffico di adesso (TomTom).')}
     ${PREF.reach?`<div class="row" style="display:block"><div class="seg">${[10,15,30].map(m=>`<button class="${(PREF.reachMin||15)===m?'on':''}" data-act="reachMin" data-id="${m}">${m} min</button>`).join('')}</div></div>`:''}
-    ${row('ev',PREF.ev,'Colonnine elettriche','Colonnine di ricarica nella zona, con le prese libere adesso: verde libera, rossa occupata (TomTom).')}
     ${row('sim',simMode,'Modalità prova','Sposta la tua posizione toccando la mappa, per provare l\'app da un altro posto.')}
     <div class="row" data-act="layer" data-id="replay"><div><b>Riavvolgi 24 ore</b><div class="meta">Rivedi cosa è successo in zona: domande e notizie compaiono e si spengono nel tempo.</div></div><span class="meta">›</span></div>
     </div><div class="btns"><button class="pri" data-close>Fatto</button></div>`,'layers');
 }
-/* ---------- V12: servizi TomTom (ricerca, quanto ci metto, dove arrivo, colonnine) ---------- */
+/* ---------- V12: servizi TomTom (ricerca, quanto ci metto, dove arrivo; colonnine tolte in V16) ---------- */
 const svc=q=>fetch(`${SB_URL}/functions/v1/servizi?${q}`,{headers:{Authorization:'Bearer '+jwt,apikey:SB_KEY}}).then(async r=>{
   const j=await r.json().catch(()=>({}));if(r.ok)return j;
   const e=new Error(r.status===429?'Troppe richieste: riprova tra un minuto':r.status===403?'Servizio riservato ai membri':'Servizio non disponibile adesso');e.status=r.status;throw e});
@@ -760,29 +857,6 @@ async function setReach(on){PREF.reach=!!on;savePref();
     if(r.attiva===false){toast('Da attivare: serve la chiave TomTom');PREF.reach=false;savePref();return}
     REACH=r.area||[];drawReach();if(REACH.length){const la=REACH.map(p=>p[0]),lo=REACH.map(p=>p[1]);map.fitBounds([[Math.min(...la),Math.min(...lo)],[Math.max(...la),Math.max(...lo)]])}
     toast(`In blu: dove arrivi in ${PREF.reachMin||15} minuti in auto, col traffico di adesso`)}catch(e){toast('Non riesco a calcolarlo adesso')}}
-/* colonnine di ricarica */
-let EVS=[],evTimer=null,evAt=null;
-async function loadEv(force){
-  if(!PREF.ev){evLayer.clearLayers();EVS=[];return}
-  const c=ml.getCenter(),b=ml.getBounds(),r=Math.min(10,Math.max(1,dist({lat:b.getNorth(),lng:b.getWest()},{lat:b.getSouth(),lng:b.getEast()})/2000));
-  if(!force&&evAt&&dist(evAt,{lat:c.lat,lng:c.lng})<r*300)return;evAt={lat:c.lat,lng:c.lng};
-  try{const j=await svc(`a=colonnine&lat=${c.lat.toFixed(4)}&lng=${c.lng.toFixed(4)}&r=${r.toFixed(1)}`);
-    if(j.attiva===false){toast('Colonnine da attivare: serve la chiave TomTom');PREF.ev=false;savePref();return}
-    if(j.errore)throw new Error(j.errore);
-    EVS=j.colonnine||[];evOra=j.ora?Date.parse(j.ora):now();evLayer.clearLayers();
-    EVS.forEach(e=>{const cls=!e.noto?'unk':e.lib>0?'ok':'full';
-      L.marker([e.lat,e.lng],{icon:L.divIcon({html:`<div class="ev-pin ${cls}">⚡${e.noto?e.lib+'/'+e.tot:''}</div>`,iconSize:[0,0],iconAnchor:[0,0]}),zIndexOffset:400}).on('click',()=>openEv(e.id)).addTo(evLayer)});
-    if(force&&!EVS.length)toast('Nessuna colonnina in questa zona')}catch(e){if(force||e.status===429)toast(e.status?e.message:'Colonnine non disponibili adesso: riprovo tra poco')}}
-let evOra=null;
-setInterval(()=>{if(PREF.ev&&!document.hidden)loadEv(true)},3*60e3); // V13: la disponibilità cambia, la riaggiorno ogni 3 minuti
-function openEv(id){const e=EVS.find(x=>x.id===id);if(!e)return;
-  if(evOra&&now()-evOra>3*M)loadEv(true).then(()=>{if(modalKind==='ev'&&EVS.some(x=>x.id===id))openEv(id)});
-  openModal(`<span class="tag cat">Colonnina di ricarica</span><h3>${esc(e.nome)}</h3><div class="meta">${esc(e.ind)}</div>
-    <div class="why"><div class="hint ${e.noto&&!e.lib?'hot':''}"><b>${e.noto?(e.lib?`${e.lib} su ${e.tot} prese libere adesso`:`Tutte le ${e.tot} prese occupate adesso`):'Disponibilità non nota'}</b>${e.kw?`<div class="meta" style="margin-top:4px">Fino a ${Math.round(e.kw)} kW</div>`:''}</div></div>
-    <div class="eta" id="evEta"></div>
-    <p class="meta" style="margin-top:10px">Dati TomTom, aggiornati alle ${evOra?hm(new Date(evOra)):'—'}${evOra&&now()-evOra>5*M?' (potrebbero non essere più validi)':''}.</p>
-    <div class="btns"><button class="sec" data-close>Chiudi</button><button class="pri" data-act="whyAsk" data-v="${e.lat},${e.lng}" data-id="${esc(e.nome)}">Chiedi a chi è lì</button></div>`,'ev');
-  fillEta($('#evEta'),e)}
 /* ---------- Perché? Possibili motivi in un posto (traffico, scioperi, meteo, metro di Londra, webcam, community) ---------- */
 let WHYCAMS=[];
 const inLdn=(lat,lng)=>lat>51.28&&lat<51.70&&lng>-0.52&&lng<0.34;
@@ -869,12 +943,12 @@ async function openPoster(id){
     w.document.write(`<title>Volantino</title><style>@page{size:A4;margin:0}body{margin:0}img{width:100%}</style><img src="${url}" onload="setTimeout(()=>print(),200)">`);w.document.close()};
 }
 /* ---------- foto profilo: ritaglio quadrato 320 px, JPEG, nella cartella dell'utente ---------- */
-async function squareJpeg(file,size=320){
+async function squareJpeg(file,size=640){ // V16: 640 px (prima 320) per una foto profilo più nitida
   const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(file)});
   const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=size;
   c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,size,size);
   URL.revokeObjectURL(img.src);
-  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.86));
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));
 }
 $('#avFile').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f||!myId)return;
@@ -934,7 +1008,8 @@ if(PREF.d3===undefined)PREF.d3=true;
 const darkQ=matchMedia('(prefers-color-scheme: dark)');
 const STYLE_URL=()=>'https://tiles.openfreemap.org/styles/'+(darkQ.matches?'dark':'liberty');
 const RASTER_STYLE={version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© OpenStreetMap'}},layers:[{id:'osm',type:'raster',source:'osm'}]};
-const ml=new maplibregl.Map({container:'map',style:STYLE_URL(),center:[-0.3063,51.4613],zoom:13,pitch:PREF.d3?50:0,maxPitch:70,
+const LASTPOS=(()=>{try{return JSON.parse(localStorage.getItem('applocale_lastpos')||'null')}catch(e){return null}})(); // V16
+const ml=new maplibregl.Map({container:'map',style:STYLE_URL(),center:LASTPOS?[LASTPOS.lng,LASTPOS.lat]:[-0.3063,51.4613],zoom:LASTPOS?14:13,pitch:PREF.d3?50:0,maxPitch:70,
   attributionControl:{compact:true},
   transformRequest:url=>url.startsWith(SB_URL+'/functions/v1/servizi')?{url,headers:{Authorization:'Bearer '+jwt,apikey:SB_KEY}}:{url}});
 let styleFails=0;
@@ -980,16 +1055,15 @@ const L={
       setRadius(r){c.r=r;markCircles();return w},_rm(){CIRC.delete(id);markCircles()},remove(){w._rm()}};return w},
 };
 const map={
-  setView(ll,z,o){ml.jumpTo({center:[ll[1],ll[0]],...(z!=null?{zoom:ZL(z)}:{})});return map},
+  setView(ll,z,o){followMe=false;syncFollowBtn();ml.easeTo({center:[ll[1],ll[0]],...(z!=null?{zoom:ZL(z)}:{}),duration:o&&o.animate===false?0:650});return map},
   panBy(xy){ml.panBy(xy,{duration:0});return map},
   panTo(ll){ml.easeTo({center:[ll[1],ll[0]]});return map},
-  fitBounds(b,o={}){ml.fitBounds([[b[0][1],b[0][0]],[b[1][1],b[1][0]]],{padding:40,maxZoom:o.maxZoom?ZL(o.maxZoom):17,duration:600});return map},
+  fitBounds(b,o={}){followMe=false;syncFollowBtn();ml.fitBounds([[b[0][1],b[0][0]],[b[1][1],b[1][0]]],{padding:40,maxZoom:o.maxZoom?ZL(o.maxZoom):17,duration:600});return map},
   removeLayer(x){x&&x.remove&&x.remove();return map},
   on(ev,fn){if(ev==='click')ml.on('click',e=>fn({latlng:{lat:e.lngLat.lat,lng:e.lngLat.lng}}));return map},
 };
-const layer=L.layerGroup().addTo(map),camLayer=L.layerGroup().addTo(map),evLayer=L.layerGroup().addTo(map);
-ml.on('moveend',()=>{if(PREF.ev){clearTimeout(evTimer);evTimer=setTimeout(()=>loadEv(false),700)}});
-ml.on('load',()=>{if(PREF.ev)loadEv(true);if(PREF.reach)setTimeout(()=>{if(me)setReach(true)},2500)});
+const layer=L.layerGroup().addTo(map),camLayer=L.layerGroup().addTo(map);
+ml.on('load',()=>{if(PREF.reach)setTimeout(()=>{if(me)setReach(true)},2500)});
 function set3D(on){PREF.d3=on;savePref();ml.easeTo({pitch:on?50:0,duration:700})}
 /* traffico dal vivo (TomTom, tramite la funzione "servizi" che tiene la chiave sul server) */
 function setTraffic(on,quiet){PREF.traffic=!!on;savePref();
@@ -1040,6 +1114,7 @@ $('#rpPlay').onclick=()=>{if(rpAnim){clearInterval(rpAnim);rpAnim=null;$('#rpPla
   rpAnim=setInterval(()=>{m+=20;if(m>=0){clearInterval(rpAnim);rpAnim=null;$('#rpPlay').textContent='▶';m=0}setReplay(m)},90)};
 $('#rpClose').onclick=()=>{clearInterval(rpAnim);rpAnim=null;$('#rpPlay').textContent='▶';$('#replay').classList.add('hide');setReplay(0)};
 const meIcon=L.divIcon({className:'',html:'<div class="me-pin"></div>',iconSize:[18,18],iconAnchor:[9,9]});
+let followMe=true,lastFollow=null,geoState='wait';
 let me=null,meMarker=null,accCircle=null,simMode=false,gpsPos=null,followed=false,placeLabel='Posizione attuale',lastLook=null;
 
 function setMe(lat,lng,acc,sim){
@@ -1047,10 +1122,10 @@ function setMe(lat,lng,acc,sim){
   if(!meMarker){meMarker=L.marker([lat,lng],{icon:meIcon,zIndexOffset:1000}).addTo(map);accCircle=L.circle([lat,lng],{radius:acc||30,color:'#1677ff',weight:1,fillOpacity:.08,interactive:false}).addTo(map)}
   else{meMarker.setLatLng([lat,lng]);accCircle.setLatLng([lat,lng])}
   accCircle.setRadius(sim?15:Math.min(acc||30,300));
-  if(!followed){followed=true;
-    const far=dist(me,{lat:51.4613,lng:-0.3063})>20000;
-    if(far)toast('Sei lontano da Richmond: i dati di esempio sono lì (usa la lente)');
-    map.setView([lat,lng],far?15:14);map.panBy([0,150],{animate:false})}
+  if(!followed){followed=true;updatePad();ml.jumpTo({center:[lng,lat],zoom:Math.max(ml.getZoom(),15)});lastFollow={lat,lng}}
+  // V16: la mappa segue la tua posizione (sopra il pannello) finché non la sposti a mano; ⊕ la fa ripartire
+  else if(followMe&&tab==='map'&&(!lastFollow||dist(lastFollow,me)>6)){lastFollow={lat,lng};ml.easeTo({center:[lng,lat],duration:800})}
+  syncFollowBtn();if(!sim){geoState='ok';renderGeoCard();try{localStorage.setItem('applocale_lastpos',JSON.stringify({lat:+lat.toFixed(3),lng:+lng.toFixed(3)}))}catch(e){}}
   lookup(lat,lng);
   // V14: in movimento il GPS aggiorna ogni pochi secondi; ridisegno solo dopo 25 m o 20 secondi
   if(sim||!lastUi||dist(lastUi,me)>25||now()-lastUi.t>20000){lastUi={lat,lng,t:now()};if(tab==='map')renderMapUi()}
@@ -1069,11 +1144,54 @@ async function lookup(lat,lng){
 // V14: il permesso di posizione si chiede dopo l'accesso (prima veniva chiesto anche sulla schermata di accesso)
 let geoOn=false;
 function startGeo(){if(geoOn||!('geolocation' in navigator))return;geoOn=true;
-  navigator.geolocation.watchPosition(p=>{geoDenied=false;gpsPos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};if(!simMode)setMe(gpsPos.lat,gpsPos.lng,gpsPos.acc)},
-    ()=>{geoDenied=true;$('#placeName').textContent='Posizione non disponibile';$('#placeSub').textContent='Usa ⊕ e tocca la mappa per scegliere dove sei'},
+  geoWatch=navigator.geolocation.watchPosition(p=>{geoDenied=false;gpsPos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};if(!simMode)setMe(gpsPos.lat,gpsPos.lng,gpsPos.acc)},
+    e=>{if(me&&!simMode&&e.code!==1)return; // un singolo errore mentre la posizione c'è già: aspetto il prossimo aggiornamento
+      geoDenied=true;geoState=e.code===1?'denied':e.code===3?'timeout':'unavailable';
+      $('#placeName').textContent='Posizione non disponibile';$('#placeSub').textContent=geoState==='denied'?'Permesso non concesso':'Il GPS non risponde';renderGeoCard()},
     {enableHighAccuracy:true,maximumAge:10000,timeout:15000});
 }
-if(!('geolocation' in navigator)){geoDenied=true}
+let geoWatch=null;
+function retryGeo(){try{if(geoWatch!=null)navigator.geolocation.clearWatch(geoWatch)}catch(e){}geoOn=false;geoState='wait';renderGeoCard();startGeo()}
+if(!('geolocation' in navigator)){geoDenied=true;geoState='unsupported'}
+// V16: "posizione non disponibile" con le istruzioni giuste (permesso negato o GPS che non risponde) e un'alternativa
+function renderGeoCard(){const el=$('#geoCard');if(!el)return;
+  if(geoState==='ok'||geoState==='wait'||simMode){setHTML(el,'');sheetFit();return}
+  const ios=isIOS,steps=geoState==='denied'?(ios?(standalone?
+      '<li>Apri <b>Impostazioni</b> → <b>Privacy e sicurezza</b> → <b>Localizzazione</b> e controlla che sia attiva</li><li>Scorri fino a <b>Siti web di Safari</b> e scegli <b>Mentre usi l’app</b></li><li>Torna qui e tocca <b>Riprova</b></li>'
+      :'<li>In Safari tocca <b>aA</b> accanto all’indirizzo → <b>Impostazioni sito web</b> → <b>Posizione</b> → <b>Consenti</b></li><li>Tocca <b>Riprova</b></li>')
+      :'<li>Tocca il lucchetto accanto all’indirizzo → <b>Autorizzazioni</b> → <b>Posizione</b> → <b>Consenti</b></li><li>Controlla che la posizione del telefono sia attiva, poi tocca <b>Riprova</b></li>')
+    :geoState==='unsupported'?'':'<li>Controlla che la posizione del telefono sia attiva</li><li>All’aperto o con il Wi-Fi acceso il GPS trova prima dove sei</li>';
+  setHTML(el,`<div class="geocard" role="status"><b>${geoState==='denied'?'L’app non ha il permesso di sapere dove sei':geoState==='unsupported'?'Questo browser non dà la posizione':'Il GPS non trova dove sei'}</b>
+    <div class="meta">Senza posizione puoi comunque spostare la mappa, cercare un posto o scegliere dove sei toccando la mappa.${geoState==='denied'?' La posizione per gli amici è un’altra cosa: la gestisci dal Profilo.':''}</div>
+    ${steps?`<ol>${steps}</ol>`:''}
+    <div class="acts">${geoState!=='unsupported'?'<button class="pri small" data-act="geoRetry">Riprova</button>':''}<button class="sec small" data-act="pickHere">Scegli sulla mappa</button><button class="sec small" data-act="search">Cerca un posto</button></div></div>`);
+  if(sheetState()==='min')setSheet(steps&&geoState==='denied'?'max':'mid');else sheetFit()} // con un problema di posizione il pannello si apre, così le istruzioni si leggono
+/* V16: pannello ridotto all'avvio, trascinabile; la mappa lascia spazio al pannello (padding) così il tuo
+   puntatore resta visibile sopra il pannello invece che sotto (test #56/#58) */
+function sheetState(){const sh=$('#sheet');return sh.classList.contains('min')?'min':sh.classList.contains('max')?'max':'mid'}
+function setSheet(st){const sh=$('#sheet');sh.classList.toggle('min',st==='min');sh.classList.toggle('max',st==='max');
+  if(st!=='min')sh.scrollTop=0;sheetFit();updatePad();setTimeout(()=>{updatePad();if(followMe&&me)ml.easeTo({center:[me.lng,me.lat],duration:450})},340)}
+function sheetFit(){const sh=$('#sheet');if(!sh)return;let h=12;
+  for(const c of sh.children){if(c.offsetParent===null&&getComputedStyle(c).position!=='sticky')continue;
+    if(c.matches('.scroll-x,.list,.h,#friendsBox'))continue;h+=c.offsetHeight+parseFloat(getComputedStyle(c).marginTop||0)+parseFloat(getComputedStyle(c).marginBottom||0)}
+  sh.style.setProperty('--peek',Math.min(h,innerHeight*.5)+'px')}
+function updatePad(){if(tab!=='map'){return}const sh=$('#sheet').getBoundingClientRect(),top=$('.top').getBoundingClientRect().bottom+8,side=innerWidth>=640&&sheetState()!=='min',
+  rail=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail'))||0;
+  // telefono e pannello ridotto: spazio sotto; tablet e computer con il pannello aperto: spazio a sinistra
+  try{ml.setPadding({top,bottom:side?0:Math.max(0,innerHeight-sh.top),left:side?sh.right:rail,right:0})}catch(e){}}
+function syncFollowBtn(){const b=document.querySelector('[data-act="locate"]');if(b)b.classList.toggle('follow',followMe&&!!me)}
+ml.on('dragstart',e=>{if(e.originalEvent){followMe=false;syncFollowBtn()}});
+addEventListener('resize',()=>{sheetFit();updatePad()});
+(()=>{const sh=$('#sheet');let y0=null,moved=false,h0=0;
+  const start=e=>{if(!e.target.closest('.grab,.here,.pulse'))return;y0=(e.touches?e.touches[0]:e).clientY;h0=sh.getBoundingClientRect().height;moved=false};
+  const move=e=>{if(y0==null)return;const dy=(e.touches?e.touches[0]:e).clientY-y0;if(Math.abs(dy)>8){moved=true;sh.classList.add('dragging');
+    sh.style.maxHeight=Math.max(120,Math.min(innerHeight*.86,h0-dy))+'px'}};
+  const end=e=>{if(y0==null)return;const dy=((e.changedTouches?e.changedTouches[0]:e).clientY)-y0;y0=null;sh.classList.remove('dragging');sh.style.maxHeight='';
+    if(!moved)return;sh._drag=now();const st=sheetState();
+    setSheet(dy<-40?(st==='min'?(dy<-260?'max':'mid'):'max'):dy>40?(st==='max'?(dy>260?'min':'mid'):'min'):st)};
+  sh.addEventListener('touchstart',start,{passive:true});sh.addEventListener('touchmove',move,{passive:true});sh.addEventListener('touchend',end);
+  sh.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')start(e)});addEventListener('pointermove',e=>{if(e.pointerType==='mouse')move(e)});addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end(e)});
+})();
 map.on('click',e=>{if(simMode)setMe(e.latlng.lat,e.latlng.lng,15,true)});
 
 let mapF='all';
@@ -1084,6 +1202,7 @@ function keepMk(key,ll,ic,z,onClick){mkSeen.add(key);const old=MK.get(key);
   if(old&&old.html===ic.html){if(old.lat!==ll[0]||old.lng!==ll[1]){old.w.setLatLng(ll);old.lat=ll[0];old.lng=ll[1]}return}
   if(old)old.w.remove();
   const w=L.marker(ll,{icon:ic,zIndexOffset:z||0}).on('click',onClick).addTo(null);MK.set(key,{w,html:ic.html,lat:ll[0],lng:ll[1]})}
+let pinSeen=null;
 function renderMap(){
   layer.clearLayers();mkSeen=new Set();
   document.querySelectorAll('#mapF .chip').forEach(c=>c.classList.toggle('on',c.dataset.id===mapF));
@@ -1093,11 +1212,13 @@ function renderMap(){
     const ic=L.divIcon({className:'',html:`<div class="pl"><i style="background:${s?REP[s.type].c:'#9aa4af'}"></i>${esc(pl.name.split(' – ')[0])}${n?`<b>${n}</b>`:''}</div>`,iconSize:[0,0]});
     keepMk('pl:'+pl.id,[pl.lat,pl.lng],ic,0,()=>openPlace(pl.id));
   });
+  const firstPins=!pinSeen;if(firstPins)pinSeen=new Set();
   live.filter(p=>!p.placeId).forEach(p=>{
     const u=urgOf(p),col={alert:'#E5484D',warn:'#E08A00',calm:'#1F9D63'}[u];
+    const isNew=!firstPins&&!pinSeen.has(p.id);pinSeen.add(p.id); // V16: un pin appena arrivato compare con un piccolo rimbalzo
     if(!p.resolved)L.circle([p.lat,p.lng],{radius:p.radius,color:col,weight:1,fillOpacity:.05,interactive:false}).addTo(layer);
     const fresh=!p.resolved&&T-p.t<30*M,age=Math.min(1,Math.max(0,(T-p.t)/Math.max(1,p.exp-p.t))),op=p.resolved?.6:(1-.5*age).toFixed(2);
-    const ic=L.divIcon({className:'',html:`<div class="q-pin u-${u} ${fresh?'fresh':''} ${!p.resolved&&age<.5?'glow':''} ${p.cat==='smarrito'?'sos':''} ${p.resolved?'res':''}" style="opacity:${op}">${p.resolved?'✓':p.cat==='smarrito'?'SOS':p.type==='n'?'!':'?'}</div>`,iconSize:[36,36],iconAnchor:[18,18]});
+    const ic=L.divIcon({className:'',html:`<div class="q-pin u-${u} ${isNew?'new':''} ${fresh?'fresh':''} ${!p.resolved&&age<.5?'glow':''} ${p.cat==='smarrito'?'sos':''} ${p.resolved?'res':''}" style="opacity:${op}">${p.resolved?'✓':p.cat==='smarrito'?'SOS':p.type==='n'?'!':'?'}</div>`,iconSize:[36,36],iconAnchor:[18,18]});
     keepMk('p:'+p.id,[p.lat,p.lng],ic,0,()=>openThread(p.id));
   });
   if(mapF==='all')ZONES.forEach(z=>L.circle([z.lat,z.lng],{radius:z.radius_m,color:'#2f6fe4',weight:1.5,dashArray:'6 6',fill:false,interactive:false}).addTo(layer));
@@ -1119,7 +1240,7 @@ function postCard(p,full){
   return`<button class="card ${p.resolved?'res':''}" data-act="thread" data-id="${esc(p.id)}">
     <div class="who"><span class="who" data-act="profile" data-id="${esc(p.by)}">${av(p.by)}<span class="wn"><b>${esc(u.n)}</b><span class="meta">${esc(p.place)}, ${ago(p.t)}</span></span></span></div>
     <p class="ptxt">${esc(p.text)}</p>${p.photo?`<img class="pimg" src="${esc(p.photo)}" alt="Foto allegata" loading="lazy">`:''}
-    <div class="facts">${typeTags(p)}<span>${n} rispost${n===1?'a':'e'}</span>${p.confirms?`<span>${p.confirms===1?'1 conferma':p.confirms+' confermano'}</span>`:''}${p.votes?`<span>${p.votes===1?'1 utile':p.votes+' utili'}</span>`:''}${p.d!=null?`<span>a ${fmtD(p.d)}</span>`:''}${full&&!p.resolved?`<span>scade tra ${left(p.exp)}</span>`:''}</div></button>`;
+    <div class="facts">${typeTags(p)}<span>${n} rispost${n===1?'a':'e'}</span>${p.confirms?`<span>${p.confirms===1?'1 conferma':p.confirms+' confermano'}</span>`:''}${p.votes?`<span>${p.votes===1?'1 utile':p.votes+' utili'}</span>`:''}${p.d!=null?`<span>a ${fmtD(p.d)} da te</span>`:''}${full&&!p.resolved?`<span>scade tra ${left(p.exp)}</span>`:''}</div></button>`;
 }
 function renderMapUi(){
   renderMap();
@@ -1132,12 +1253,20 @@ function renderMapUi(){
   setHTML($('#friendsRow'),fl.map(f=>`<button class="fchip" data-act="showFriend" data-id="${f.id}">${av(f.id)}<span><b>${esc(user(f.id).n)}</b><small>${f.d!=null?fmtD(f.d)+', ':''}${isLive(f)?'live':ago(f.t)}</small></span></button>`).join(''));
   const list=withD(alive().filter(mapPass)).sort((a,b)=>(a.d??0)-(b.d??0));
   $('#count').textContent=list.length+' attive';
+  // V16: riassunto sempre visibile nel pannello ridotto: quante cose succedono qui intorno, le urgenti, l'ultima arrivata
+  const near=list.filter(p=>p.d==null||p.d<=3000),urg=near.filter(p=>!p.resolved&&urgOf(p)!=='calm'),last=near.filter(p=>now()-p.t<3*H).sort((a,b)=>b.t-a.t)[0],nf=fl.filter(isLive).length;
+  setHTML($('#pulse'),near.length?`<button data-act="sheetUp"><i style="background:var(--cobalt)"></i>${near.length} ${near.length===1?'cosa':'cose'} qui intorno</button>`+
+      (urg.length?`<button data-act="mapF" data-id="urgent"><i style="background:var(--alert)"></i>${urg.length} urgent${urg.length===1?'e':'i'}</button>`:'')+
+      (last?`<button data-act="thread" data-id="${esc(last.id)}">Ultima: ${esc(last.text.slice(0,34))}${last.text.length>34?'…':''} · ${ago(last.t)}</button>`:'')+
+      (nf?`<button data-act="mapF" data-id="friends"><i style="background:var(--calm)"></i>${nf} amic${nf===1?'o':'i'} live</button>`:'')
+    :`<span class="calm">Qui intorno è tutto tranquillo: fai tu la prima domanda.</span>`);
+  sheetFit();
   setHTML($('#list'),list.length?list.map(p=>postCard(p)).join('')+'<p class="demo">“Esempio” indica le conversazioni demo; le altre sono vostre.</p>':'<p class="empty">Qui intorno è tutto tranquillo. Fai tu la prima domanda.</p>');
 }
 
 /* ---------- viste ---------- */
 let tab='map',feedF='near',feedCat='';
-function setTab(t){tab=t;
+function setTab(t){tab=t;if(t==='map')requestAnimationFrame(()=>{sheetFit();updatePad()});
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   $('#mapUi').classList.toggle('hide',t!=='map');
   ['feed','groups','act','me'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==t));
@@ -1284,13 +1413,20 @@ function openZoneNew(c){ // c = {name,lat,lng}
     if(await run(sb.from('followed_zones').insert({name:n,lat:+c.lat.toFixed(5),lng:+c.lng.toFixed(5),radius_m:rad}),'Segui '+n+' ✓'))closeModal()};
 }
 const allN=()=>[...NOTIFS,...db.notifs];
+// V16: avvisi divisi in "Nuovi" e "Già visti": i nuovi hanno il pallino blu e lo sfondo evidenziato, quelli già visti
+// nessun pallino (prima entrambi avevano un pallino, grigio o blu, e non era chiaro). Per le domande, accanto
+// alla distanza scritta nell'avviso (da dove eri in quel momento) c'è la distanza di adesso, la stessa della mappa.
+function nRow(n){const p=n.post&&db.posts.find(x=>x.id===n.post),dNow=p&&me?' · ora sei a '+fmtD(dist(me,p)):'';
+  return`<div class="nrow ${n.read?'':'unread'}" data-n="${n.id}" ${n.post?`data-act="thread" data-id="${n.post}"`:n.group?`data-act="group" data-id="${n.group}"`:n.tab?`data-act="tab" data-id="${n.tab}"`:''}>
+    <span class="ndot" aria-hidden="true"></span><div class="ntx"><div class="nt">${esc(n.text)}</div><div class="meta">${ago(n.t)}${dNow}${n.read?'':' · <b class="nnew">nuovo</b>'}</div></div></div>`}
 function renderAct(){
   clearBadge();
+  const all=allN().sort((a,b)=>b.t-a.t),nu=all.filter(n=>!n.read),old=all.filter(n=>n.read);
   setHTML($('#v-act'),`<h1>Attività</h1><p class="sub">Domande vicino a te e nelle tue zone, risposte, gruppi e amici</p>
-    ${pushState!=='on'?`<button class="card" data-act="tab" data-id="me"><b>Attiva le notifiche sul telefono</b><div class="meta">${esc(pushTxt())}</div></button>`:''}
-    <div class="box2">${allN().sort((a,b)=>b.t-a.t).map(n=>`<div class="row" data-n="${n.id}" ${n.post?`data-act="thread" data-id="${n.post}"`:n.group?`data-act="group" data-id="${n.group}"`:n.tab?`data-act="tab" data-id="${n.tab}"`:''} style="cursor:pointer">
-      <span class="st"><i style="background:${n.read?'#c3cad2':'var(--acc)'}"></i></span><div><div style="font-weight:${n.read?400:600}">${esc(n.text)}</div><div class="meta">${ago(n.t)}</div></div></div>`).join('')}</div>
-    <div class="btns"><button class="sec" data-act="readAll">Segna tutte come lette</button></div>`);
+    ${pushState!=='on'?`<button class="card pushcard" data-act="${pushState==='off'?'pushOn':'tab'}" data-id="me"><b>${pushState==='off'?'Attiva le notifiche su questo telefono':'Notifiche sul telefono'}</b><div class="meta">${esc(pushTxt())}</div></button>`:''}
+    ${!all.length?'<p class="empty">Ancora nessun avviso. Quando qualcuno chiede vicino a te o ti risponde, lo trovi qui.</p>':''}
+    ${nu.length?`<div class="nhead"><b>Nuovi</b><span>${nu.length}</span><button class="link" data-act="readAll">Segna tutti come letti</button></div><div class="box2">${nu.map(nRow).join('')}</div>`:''}
+    ${old.length?`<div class="nhead"><b>Già visti</b></div><div class="box2 seen">${old.slice(0,40).map(nRow).join('')}</div>`:''}`);
 }
 function bindPeopleSearch(){const q=$('#peopleQ');if(!q)return;q.oninput=()=>{const v=q.value.trim().toLowerCase().replace(/^@/,'');
   document.querySelectorAll('#peopleBox .row').forEach(r=>r.classList.toggle('hide',!!v&&!r.dataset.q.includes(v)))}}
@@ -1353,10 +1489,11 @@ function renderMe(){
       <div class="row"><div><b>${esc(myEmail)}</b><div class="meta">Accesso attivo · domande e risposte nel database condiviso</div></div><button class="small sec" data-act="logout">Esci</button></div>
       <div class="row"><div><b>Accedi con Apple</b><div class="meta">Nell'app iPhone: niente password, email nascosta</div></div><span class="phase">Fase 2</span></div>
       <div class="row" data-act="blockedList" style="cursor:pointer"><div><b>Utenti bloccati</b><div class="meta">${BLOCKS.length+db.blocked.length} bloccat${BLOCKS.length+db.blocked.length===1?'o':'i'} · non vedono dove sei e non vedi i loro contenuti</div></div><span class="meta">›</span></div>
+      <div class="row"><div><b>Privacy</b><div class="meta">Cosa salviamo, per quanto tempo e i tuoi diritti</div></div><a class="small sec btnlink" href="privacy.html" target="_blank" rel="noopener">Informativa</a></div>
       <div class="row"><div><b>Elimina il mio account</b><div class="meta">Cancella profilo, domande, risposte, foto e posizione. Nei gruppi che hai creato l'amministratore diventa un altro membro. Non si può annullare.</div></div><button class="small sec red" data-act="delAccount">Elimina</button></div>
       <div class="row"><button class="small sec red" data-act="reset">Ripristina amici e impostazioni di esempio</button></div>
     </div>
-    <p class="demo">Prototipo V15. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
+    <p class="demo">Prototipo V16. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
 }
 
 /* ---------- profilo di una persona ---------- */
@@ -1395,8 +1532,14 @@ async function openProfile(id){
 /* ---------- modale ---------- */
 let openId=null,modalKind=null;
 let closeT=null;
-function openModal(html,kind){clearTimeout(closeT);$('#modal').classList.remove('closing');$('#mbox').innerHTML=html;$('#modal').classList.remove('hide');modalKind=kind||null;$('#mbox').scrollTop=0}
-function closeModal(){openId=null;modalKind=null;const m=$('#modal');if(m.classList.contains('hide'))return;
+// V16: se la finestra è già aperta con lo stesso contenuto non la ridisegno (niente lampeggi quando arrivano
+// aggiornamenti) e, quando si aggiorna la stessa finestra, resto alla stessa altezza di scorrimento.
+let keepScroll=false;
+function openModal(html,kind){clearTimeout(closeT);const m=$('#modal'),b=$('#mbox'),vis=!m.classList.contains('hide')&&!m.classList.contains('closing'),
+  same=vis&&b._h===html,stay=vis&&keepScroll&&modalKind===(kind||null),sc=b.scrollTop;
+  m.classList.remove('closing');if(!same){b.innerHTML=html;b._h=html}m.classList.remove('hide');
+  modalKind=kind||null;b.scrollTop=same||stay?sc:0}
+function closeModal(){openId=null;modalKind=null;$('#mbox')._h=null;const m=$('#modal');if(m.classList.contains('hide'))return;
   m.classList.add('closing');clearTimeout(closeT);closeT=setTimeout(()=>{m.classList.add('hide');m.classList.remove('closing')},160)}
 
 function openPlace(id){
@@ -1431,25 +1574,33 @@ function openAsk(placeId,text,sp){
     <p class="meta hide" id="sosHint" style="margin:8px 0 0">SOS per animali smarriti, oggetti persi o chi cerca aiuto: avvisa chi è entro 5 km per 48 ore e crea un volantino con QR da stampare o condividere.</p>
     <textarea id="askText" maxlength="280" placeholder="Es. Perché c'è così tanta gente?" style="margin-top:10px" required>${esc(text||'')}</textarea>
     <div class="photo-pick" id="photoPick"><label for="askPhoto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Aggiungi una foto</label><input type="file" id="askPhoto" accept="image/*" class="hide"></div>
-    <label>Categoria</label>
-    <div class="chips" data-name="cat" style="margin:0 -16px">${Object.entries(CATS).map(([k,l],i)=>`<button type="button" class="chip ${k==='info'?'on':''}" data-v="${k}">${k==='emergenza'?'🔴 ':''}${l}</button>`).join('')}</div>
+    <label>Categoria <span class="meta" id="catHint" style="font-weight:400"></span></label>
+    <div class="chips" data-name="cat" id="catChips" style="margin:0 -16px">${Object.entries(CATS).map(([k,l],i)=>`<button type="button" class="chip" data-v="${k}">${k==='emergenza'?'🔴 ':''}${l}</button>`).join('')}</div>
     <label>Chi può rispondere</label>
     <div class="seg" data-name="radius">${[['300','300 m'],['1000','1 km'],['5000','5 km']].map(([v,l])=>`<button type="button" class="${v===defR?'on':''}" data-v="${v}">${l}</button>`).join('')}</div>
     <label>Scade dopo</label>
     <div class="seg" data-name="exp"><button type="button" data-v="1">1 ora</button><button type="button" class="on" data-v="3">3 ore</button><button type="button" data-v="24">24 ore</button><button type="button" data-v="48">48 ore</button></div>
     <div class="meta" style="margin-top:10px">Pubblichi come <b>${esc(meU().n)}</b> · cambia in Profilo</div>
     <div class="btns"><button type="button" class="sec" data-close>Annulla</button><button class="pri">Pubblica</button></div></form>`,'ask');
-  const f=$('#askForm');let photo=null;
+  const f=$('#askForm');let photo=null,catTouched=false;
+  // V16: nessuna categoria già scelta (prima partiva da "Servizi e info": test #48); propongo quella che il testo suggerisce
+  const setCat=k=>f.querySelectorAll('[data-name="cat"] [data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===k));
+  $('#catChips').addEventListener('click',e=>{if(e.target.closest('[data-v]')){catTouched=true;$('#catHint').textContent='';$('#catChips').classList.remove('need')}});
+  let lastK=null;const propose=k=>{setCat(k||'');$('#catHint').textContent=k?'· proposta: '+CATS[k]+' (tocca per cambiarla)':'';
+    if(k&&k!==lastK){const c=f.querySelector(`[data-name="cat"] [data-v="${k}"]`);if(c)c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}lastK=k};
+  $('#askText').addEventListener('input',()=>{if(!catTouched)propose(guessCat($('#askText').value))});
+  if(text)propose(guessCat(text));
   f.querySelectorAll('[data-name="type"] button').forEach(b=>b.addEventListener('click',()=>{const sos=b.dataset.v==='sos';
     $('#sosHint').classList.toggle('hide',!sos);$('#askText').placeholder=sos?'Es. Cane smarrito: meticcio marrone, collare rosso, risponde a Rocky':'Es. Perché c\'è così tanta gente?';
-    if(sos){const set=(n,v)=>f.querySelectorAll(`[data-name="${n}"] [data-v]`).forEach(x=>x.classList.toggle('on',x.dataset.v===v));set('cat','smarrito');set('radius','5000');set('exp','48')}}));
+    if(sos){const set=(n,v)=>f.querySelectorAll(`[data-name="${n}"] [data-v]`).forEach(x=>x.classList.toggle('on',x.dataset.v===v));set('cat','smarrito');catTouched=true;set('radius','5000');set('exp','48')}}));
   const drawPick=()=>{$('#photoPick').innerHTML=photo?`<img src="${URL.createObjectURL(photo)}" alt="Anteprima"><span class="meta">Foto pronta</span><button type="button" id="photoDel">Togli</button>`
       :'<label for="askPhoto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Aggiungi una foto</label>';
     $('#photoPick').appendChild(inp);const d=$('#photoDel');if(d)d.onclick=()=>{photo=null;drawPick()}};
   const inp=$('#askPhoto');
   inp.onchange=async()=>{const file=inp.files[0];inp.value='';if(!file)return;try{photo=await fitJpeg(file,1280);drawPick()}catch(e){toast('Questa immagine non si apre, provane un\'altra')}};
   f.onsubmit=async e=>{e.preventDefault();const t=$('#askText').value.trim();if(!t)return;
-    const v=n=>f.querySelector(`[data-name="${n}"] .on`).dataset.v;
+    const v=n=>{const o=f.querySelector(`[data-name="${n}"] .on`);return o?o.dataset.v:null};
+    if(v('type')!=='sos'&&!v('cat')){$('#catChips').classList.add('need');$('#catChips').scrollIntoView({block:'center',behavior:'smooth'});toast('Scegli una categoria: aiuta gli altri a trovare la tua domanda');return}
     const base=pl||sp||me,btn=f.querySelector('.pri');btn.disabled=true;btn.textContent=photo?'Carico la foto…':'Salvo…';
     let photoUrl=null;
     if(photo){const path=`${myId}/${Date.now()}.jpg`,up=await sb.storage.from('post-photos').upload(path,photo,{contentType:'image/jpeg',cacheControl:'31536000'});
@@ -1496,11 +1647,21 @@ function openThread(id){
 let geoRes=[],spot=null,spotMarker=null;
 const AREA=['city','town','village','municipality','hamlet','suburb','county','state','region','province','country','city_district','borough','quarter','neighbourhood'];
 const short=a=>String(a||'').split(',').slice(1,4).join(',').trim();
+// V16: ricerca nelle domande e notizie attive, senza accenti e con tutte le parole (es. "sant andrea", "eventi gorlago")
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function searchPosts(q){const w=norm(q).split(' ').filter(x=>x.length>1).map(x=>x.length>4?x.replace(/[aeiou]$/,''):x);if(!w.length)return[]; // evento/eventi, festa/feste
+  return withD(alive()).map(p=>{const hay=' '+norm([p.text,p.place,CATS[p.cat]||'',p.cat,p.type==='n'?'notizia notizie':'domanda domande',user(p.by).n].join(' '))+' ';
+      if(!w.every(x=>hay.includes(' '+x)))return null;
+      const score=(p.d!=null?Math.min(p.d,50000)/1000:10)+(now()-p.t)/H-(norm(p.text).includes(w.join(' '))?5:0)-p.votes-p.confirms;
+      return{...p,score}}).filter(Boolean).sort((a,b)=>a.score-b.score)}
 function openSearch(){
-  openModal(`<h3>Cerca un posto</h3>
-    <form id="qf" style="display:flex;gap:8px;margin-top:8px"><input id="q" type="search" enterkeyhint="search" placeholder="Es. Bergamo, Trescore Balneario, Kew" autocomplete="off"><button class="pri" style="flex:none">Cerca</button></form>
-    <div id="qloc"></div><div id="qgeo"></div><div class="btns"><button class="sec" data-close>Chiudi</button></div>`,'search');
+  openModal(`<h3>Cerca</h3>
+    <form id="qf" style="display:flex;gap:8px;margin-top:8px"><input id="q" type="search" enterkeyhint="search" placeholder="Es. Sant'Andrea, eventi, Trescore, coda" autocomplete="off"><button class="pri" style="flex:none">Cerca</button></form>
+    <div id="qposts"></div><div id="qloc"></div><div id="qgeo"></div><div class="btns"><button class="sec" data-close>Chiudi</button></div>`,'search');
   const draw=()=>{const q=$('#q').value.trim().toLowerCase();
+    // V16: la ricerca guarda anche dentro domande e notizie (testo, posto, categoria), non solo i posti
+    const ps=searchPosts(q);
+    $('#qposts').innerHTML=q.length>=2?(ps.length?`<label>Domande e notizie (${ps.length})</label>`+ps.slice(0,12).map(p=>postCard(p)).join(''):'<p class="meta" style="margin-top:12px">Nessuna domanda o notizia attiva con queste parole.</p>'):'';
     const r=withD(db.places).filter(p=>!q||(p.name+' '+p.cat).toLowerCase().includes(q)).sort((a,b)=>(a.d??0)-(b.d??0));
     $('#qloc').innerHTML=r.length?'<label>Posti nell’app</label>'+r.map(p=>`<div class="row" data-act="place" data-id="${p.id}" style="cursor:pointer"><div><b>${esc(p.name)}</b><div class="meta">${esc(p.cat)}${p.d!=null?' · '+fmtD(p.d):''}</div></div>${stHtml(p)}</div>`).join(''):'';
     if(!$('#qgeo').dataset.done)$('#qgeo').innerHTML=q.length>=2?'<p class="meta" style="margin-top:12px">Tocca Cerca per trovarlo in tutto il mondo.</p>':''};
@@ -1552,26 +1713,32 @@ const actions={
   ask:()=>openAsk(null),askPlace:(id,v)=>openAsk(id,v),search:()=>openSearch(),
   here:()=>{if(!me){toast('Posizione non ancora trovata');return}
     const n=withD(db.places).sort((a,b)=>a.d-b.d)[0];if(n&&n.d<400)openPlace(n.id);else openAsk(null)},
-  locate:()=>{if(me)map.setView([me.lat,me.lng],16);else toast('Posizione non ancora trovata')},
-  sim:()=>{simMode=!simMode;$('#btnSim').classList.toggle('on',simMode);$('#simBadge').classList.toggle('hide',!simMode);
+  locate:()=>{if(!me){if(geoState!=='ok'){setTab('map');setSheet('min');renderGeoCard()}toast(geoState==='denied'?'Serve il permesso di posizione: guarda le istruzioni nel pannello':'Posizione non ancora trovata');return}
+    followMe=true;syncFollowBtn();lastFollow={...me};ml.easeTo({center:[me.lng,me.lat],zoom:Math.max(ml.getZoom(),15.5),duration:700})},
+  geoRetry:()=>retryGeo(),
+  pickHere:()=>{if(!simMode)actions.sim();setSheet('min')},
+  sheetUp:()=>{const sh=$('#sheet');if(sh._drag&&now()-sh._drag<400)return;setSheet(sheetState()==='min'?'mid':'min')},
+  sim:()=>{simMode=!simMode;$('#btnSim').classList.toggle('on',simMode);$('#simBadge').classList.toggle('hide',!simMode);renderGeoCard();
     if(!simMode&&gpsPos){setMe(gpsPos.lat,gpsPos.lng,gpsPos.acc);maybeShare(true)}
     toast(simMode?'Tocca la mappa per spostarti: amici e avvisi continuano a vedere la tua posizione vera':'Torno al GPS')},
-  sheet:()=>{const sh=$('#sheet');if(sh.classList.contains('min'))sh.classList.remove('min');else if(sh.classList.contains('max')){sh.classList.remove('max');sh.classList.add('min')}else sh.classList.add('max')},
+  sheet:()=>{const sh=$('#sheet');if(sh._drag&&now()-sh._drag<400)return;const st=sheetState();setSheet(st==='min'?'mid':st==='mid'?'max':'min')},
   tab:id=>{closeModal();setTab(id)},
   feedF:id=>{feedF=id;render()},feedCat:id=>{feedCat=id;render()},
-  readAll:async()=>{db.notifs.forEach(n=>n.read=true);save();const ids=NOTIFS.filter(n=>!n.read).map(n=>n.dbId);clearBadge();
-    if(ids.length)await run(sb.from('notifications').update({read_at:iso(now())}).in('id',ids));else render()},
+  readAll:async()=>{db.notifs.forEach(n=>n.read=true);save();const un=NOTIFS.filter(n=>!n.read),ids=un.map(n=>n.dbId);clearBadge();
+    if(ids.length)await quick(()=>{un.forEach(n=>n.read=true);return()=>un.forEach(n=>n.read=false)},sb.from('notifications').update({read_at:iso(now())}).in('id',ids));else render()},
   report:async(id,v)=>{if(await run(sb.from('place_reports').insert({place_id:id,status:v,author_id:myId}),'Grazie! Segnalazione “'+REP[v].l+'” salvata'))openPlace(id)},
-  voteP:async id=>{const p=db.posts.find(x=>x.id===id);
-    if(await run(p.voted?sb.from('votes').delete().eq('post_id',id).eq('user_id',myId):sb.from('votes').insert({post_id:id,user_id:myId})))openThread(id)},
-  voteA:async(id,v)=>{const p=db.posts.find(x=>x.id===id),a=p.answers.find(x=>x.id===v);
-    if(await run(a.voted?sb.from('votes').delete().eq('answer_id',v).eq('user_id',myId):sb.from('votes').insert({answer_id:v,user_id:myId})))openThread(id)},
+  voteP:async id=>{const p=db.posts.find(x=>x.id===id);if(!p)return;const was=p.voted;
+    await quick(()=>{const u=snap(p,['voted','votes']);p.voted=!was;p.votes+=was?-1:1;return u},
+      was?sb.from('votes').delete().eq('post_id',id).eq('user_id',myId):sb.from('votes').insert({post_id:id,user_id:myId}))},
+  voteA:async(id,v)=>{const p=db.posts.find(x=>x.id===id),a=p&&p.answers.find(x=>x.id===v);if(!a)return;const was=a.voted;
+    await quick(()=>{const u=snap(a,['voted','votes']);a.voted=!was;a.votes+=was?-1:1;return u},
+      was?sb.from('votes').delete().eq('answer_id',v).eq('user_id',myId):sb.from('votes').insert({answer_id:v,user_id:myId}))},
   best:async(id,v)=>{if(await run(sb.rpc('set_best_answer',{p_post_id:id,p_answer_id:v}),'Risposta migliore segnata: +15 punti a chi ha risposto'))openThread(id)},
   follow:async id=>{const p=db.posts.find(x=>x.id===id);if(!p)return;
     // V15: "Non seguire più" è una scelta salvata nel database, valida anche se hai scritto la domanda o hai già risposto
     const st=!p.follow?'follow':p.part?'mute':'none';
-    if(await run(sb.rpc('set_post_follow',{p_post_id:id,p_state:st}),
-      st==='follow'?'Ricevi un avviso per ogni nuova risposta, anche sugli altri telefoni':st==='mute'?'Discussione silenziata: non ricevi più avvisi da qui':'Non segui più'))openThread(id)},
+    await quick(()=>{const u=snap(p,['follow','muted']);p.follow=st==='follow';p.muted=st==='mute';return u},sb.rpc('set_post_follow',{p_post_id:id,p_state:st}),
+      st==='follow'?'Ricevi un avviso per ogni nuova risposta, anche sugli altri telefoni':st==='mute'?'Discussione silenziata: non ricevi più avvisi da qui':'Non segui più')},
   flag:(type,tid)=>{const by=authorOf(type,tid);flagWhy=null;
     openModal(`<h3>Segnala ${type==='user'?esc(user(by).n):'questo contenuto'}</h3><div class="meta">${esc(TT[type]||'')}${by&&type!=='user'?' di '+esc(user(by).n):''}. La segnalazione arriva agli amministratori dell'app, che possono rimuovere il contenuto. Chi l'ha scritto non sa chi l'ha segnalato.</div>
       <label>Motivo</label>${REASONS.map(([k,l])=>`<div class="row flagwhy" data-act="flagWhy" data-id="${k}" style="cursor:pointer"><div>${l}</div><span class="meta"></span></div>`).join('')}
@@ -1601,8 +1768,10 @@ const actions={
     const ok=await run(sb.rpc('add_answer',{p_post_id:id,p_body:t,p_lat:realPos()?realPos().lat:null,p_lng:realPos()?realPos().lng:null,p_photo_url:url}),'Risposta salvata: +10 punti');
     if(ok){ta.value='';ansPhoto=null;openThread(id)}else if(btn){btn.disabled=false;btn.textContent='Invia risposta'}},
   logout:()=>logoutAll(),
-  avZoom:id=>{const a=safeImg(user(id).a);if(!a)return;const back=openId;
-    openModal(`<img class="zoomimg" src="${esc(a)}" alt="Foto profilo di ${esc(user(id).n)}"><div class="btns"><button class="pri" data-act="profile" data-id="${esc(id)}">Indietro</button></div>`,'zoom')},
+  // V16: foto profilo aperta in un cerchio, più piccola, sopra la scheda (tocca ovunque per chiudere)
+  avZoom:id=>{const a=safeImg(user(id).a);if(!a)return;const lb=$('#lightbox');
+    lb.innerHTML=`<figure><img src="${esc(a)}" alt="Foto profilo di ${esc(user(id).n)}"><figcaption>${esc(user(id).n)}</figcaption></figure>`;
+    lb.classList.remove('hide','closing');lb.onclick=()=>{lb.classList.add('closing');setTimeout(()=>lb.classList.add('hide'),180)}},
   delAccount:()=>openModal(`<h3>Eliminare l'account?</h3><p class="meta">Cancelliamo per sempre profilo, domande e risposte (con le risposte degli altri alle tue domande), messaggi nei gruppi, foto, amicizie e posizione.</p>
     <p class="meta">Gruppi che hai creato: se hanno altri membri restano aperti e l'amministratore diventa chi è nel gruppo da più tempo; quelli senza altri membri vengono eliminati.</p>
     <p class="meta">Per confermare scrivi ELIMINA.</p>
@@ -1656,7 +1825,7 @@ const actions={
   pushOn:async()=>{
     if(isIOS&&!standalone){toast('Prima aggiungi l’app alla schermata Home');return}
     if(!PUSH_OK||!swReg){toast('Notifiche non supportate qui');return}
-    const perm=await Notification.requestPermission();
+    setPushOffByUser(false);const perm=await Notification.requestPermission();
     if(perm!=='granted'){await refreshPush();render();toast('Permesso non concesso');return}
     const{data:key,error}=await sb.rpc('push_public_key');if(error||!key){toast('Chiave push non disponibile');return}
     try{const sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
@@ -1664,7 +1833,7 @@ const actions={
       pushState='on';render();toast('Notifiche attive su questo telefono ✓')}catch(e){toast('Errore: '+e.message)}},
   pushOff:async()=>{const sub=swReg&&await swReg.pushManager.getSubscription();
     if(sub){await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}
-    pushState='off';render();toast('Notifiche disattivate su questo telefono')},
+    setPushOffByUser(true);pushState='off';render();toast('Notifiche disattivate su questo telefono')},
   geo:i=>{const r=geoRes[+i];if(!r)return;spot=r;closeModal();showSpot()},
   spot:()=>openSpot(),
   askSpot:(_,v)=>openAsk(null,v,spot),
@@ -1674,8 +1843,11 @@ const actions={
   fAdd:k=>{db.friends[k]='sent';save();toast('Richiesta inviata a '+U[k].n);render();
     setTimeout(()=>{if(db.friends[k]==='sent'){db.friends[k]='friend';db.notifs.push({id:uid(),text:U[k].n+' ha accettato la tua richiesta di amicizia',t:now(),read:false,tab:'me'});save();render()}},7000)},
   react:async(id,kind)=>{const p=db.posts.find(x=>x.id===id);if(!p)return;const on=kind==='confirm'?p.myConfirm:p.myResolve;
-    const ok=await run(on?sb.from('post_reactions').delete().eq('post_id',id).eq('user_id',myId).eq('kind',kind):sb.from('post_reactions').insert({post_id:id,user_id:myId,kind}),
-      on?null:kind==='confirm'?'Confermato ✓':'Segnato come risolto');if(ok)openThread(id)},
+    await quick(()=>{const u=snap(p,['myConfirm','confirms','myResolve','resolves','resolved']);
+        if(kind==='confirm'){p.myConfirm=!on;p.confirms+=on?-1:1}else{p.myResolve=!on;p.resolves+=on?-1:1}
+        p.resolved=(p.mine?p.myResolve:p.authRes)||p.resolves>=2;return u},
+      on?sb.from('post_reactions').delete().eq('post_id',id).eq('user_id',myId).eq('kind',kind):sb.from('post_reactions').insert({post_id:id,user_id:myId,kind}),
+      on?null:kind==='confirm'?'Confermato ✓':'Segnato come risolto')},
   editName:()=>{const me=PROF[myId]||{};openModal(`<h3>Nome e nome utente</h3><p class="meta">Il nome compare accanto alle tue domande e risposte; il nome utente è unico.</p>
     <form id="nameForm" novalidate><label for="nameIn">Nome</label><input id="nameIn" maxlength="40" required value="${esc(db.me.name||'')}">
     <label for="userIn">Nome utente</label><div class="at"><span>@</span><input id="userIn" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(me.u||'')}"></div>
@@ -1695,7 +1867,6 @@ const actions={
     if(k==='cams'){PREF.cams=!PREF.cams;savePref();if(PREF.cams)loadCams(true);else{camLayer.clearLayers();CAMS=[]}}
     if(k==='sim'){actions.sim();closeModal();return}
     if(k==='reach'){await setReach(!PREF.reach)}
-    if(k==='ev'){PREF.ev=!PREF.ev;savePref();if(PREF.ev)loadEv(true);else{evLayer.clearLayers();EVS=[]}}
     if(k==='replay'){closeModal();setTab('map');$('#replay').classList.remove('hide');setReplay(-180);return}
     openLayers()},
   whyAt:(v,label)=>{const [a,b]=(label||'').split(',').map(Number);const [lat,lng]=v&&v.includes(',')?v.split(',').map(Number):[a,b];openWhy(lat,lng,v&&v.includes(',')?label:'')},
@@ -1710,7 +1881,10 @@ const actions={
     try{if(navigator.share){await navigator.share({title:'App Locale',text,url});return}
       await navigator.clipboard.writeText(text+'\n'+url);toast('Link copiato: incollalo dove vuoi')}catch(e){if(e&&e.name!=='AbortError')toast('Non riesco a condividere da qui')}},
   showFriend:id=>{const l=LOC[id];if(!l)return;closeModal();setTab('map');map.setView([l.lat,l.lng],l.area?14:16)},
-  shareToggle:async()=>{const on=!wantShare();
+  shareToggle:async(_,v)=>{const on=!wantShare();
+    if(on&&v!=='ok'){openModal(`<h3>Mostrare la tua posizione agli amici?</h3><p class="meta">I tuoi amici ti vedranno sulla mappa (in modo esatto o solo la zona, a tua scelta). Gli altri utenti no. Puoi spegnerla quando vuoi e viene cancellata subito. <a href="privacy.html" target="_blank" rel="noopener">Informativa privacy</a></p>
+      <div class="btns"><button class="sec" data-close>Annulla</button><button class="pri" data-act="shareToggle" data-v="ok">Accendi</button></div>`,'shareAsk');return}
+    if(modalKind==='shareAsk')closeModal();
     if(!(await run(sb.from('profiles').update({share_location:on}).eq('id',myId),on?'Posizione visibile agli amici':'Posizione spenta: gli amici non la vedono più')))return;
     lastShare=null;if(on)maybeShare(true)},
   sharePrec:async v=>{if(await run(sb.from('profiles').update({share_precision:v}).eq('id',myId),v==='area'?'Gli amici vedono solo la zona':'Gli amici vedono la posizione esatta')){lastShare=null;maybeShare(true)}},
@@ -1725,7 +1899,7 @@ const actions={
 const BUSY=new Set();
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]');if(tb){setTab(tb.dataset.tab);return}
-  if(e.target.closest('[data-close]')||e.target.id==='modal'){closeModal();return}
+  if(e.target.closest('[data-close]')||(e.target.id==='modal'&&modalKind!=='consent')){closeModal();return}
   const sg=e.target.closest('[data-name] [data-v]');if(sg&&sg.type==='button'){sg.parentElement.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===sg));return}
   const nr=e.target.closest('[data-n]');if(nr){const n=allN().find(x=>x.id===nr.dataset.n);if(n&&!n.read){n.read=true;
     if(n.dbId)sb.from('notifications').update({read_at:iso(now())}).eq('id',n.dbId).then(()=>{});else save();render()}}
@@ -1735,7 +1909,7 @@ document.addEventListener('click',e=>{
   const r=a.dataset.act==='whyAt'?f(a.dataset.v,a.dataset.id):a.dataset.act==='whyAsk'?f(a.dataset.id,a.dataset.v):f(a.dataset.id,a.dataset.v,a);
   if(r&&typeof r.then==='function'){BUSY.add(bk);r.finally(()=>BUSY.delete(bk))}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalKind!=='consent')closeModal()});
 
 setInterval(()=>{if(!myId)return;render();if(modalKind==='thread'&&openId&&!$('#ansText').value)openThread(openId)},60000);
 render();
@@ -1758,11 +1932,20 @@ async function enter(session){
 async function openApp(){
   $('#auth').classList.add('hide');startGeo();
   subscribe();render();toast('Ciao '+(db.me.name||'')+'!');maybeShare(true);await initPush();render();routeHash();
-  const k='applocale_share_notice_'+myId;
-  if(wantShare()&&!localStorage.getItem(k)){try{localStorage.setItem(k,'1')}catch(e){}
-    openModal(`<h3>La tua posizione è visibile ai tuoi amici</h3><p class="meta">App Locale funziona intorno a dove sei: i tuoi amici ti vedono sulla mappa, gli altri no. Puoi spegnerla quando vuoi da Profilo → Posizione per gli amici.</p>
-      <div class="btns"><button class="sec" data-act="shareToggle">Spegnila</button><button class="pri" data-close>Va bene</button></div>`,'notice')}
+  if(!(PROF[myId]||{}).pv)openConsent();
 }
+// V16: chi era già iscritto conferma una volta l'informativa e sceglie se mostrare la posizione agli amici
+// (prima era accesa di default: per il GDPR serve un gesto esplicito). La finestra non si chiude senza scelta.
+const PRIVACY_V='2026-12-01';
+function openConsent(){let on=false;
+  openModal(`<h3>Privacy e posizione</h3>
+    <p class="meta">App Locale funziona intorno a dove sei. Prima di continuare leggi l'<a href="privacy.html" target="_blank" rel="noopener">informativa privacy</a>: in breve, i tuoi contenuti li vedono gli altri utenti, la tua posizione esatta solo i tuoi amici e solo se la accendi tu.</p>
+    <div class="row" style="margin-top:6px"><div><b>Mostra la mia posizione agli amici</b><div class="meta">Facoltativo. La spegni quando vuoi dal Profilo e viene cancellata subito.</div></div><button type="button" class="sw" id="cShare" role="switch" aria-checked="false" aria-label="Mostra la mia posizione agli amici"></button></div>
+    <div class="btns"><button class="pri" id="cOk" style="flex:1">Accetto e continuo</button></div>`,'consent');
+  $('#cShare').onclick=()=>{on=!on;$('#cShare').classList.toggle('on',on);$('#cShare').setAttribute('aria-checked',on)};
+  $('#cOk').onclick=async()=>{$('#cOk').disabled=true;const{error}=await sb.rpc('accept_privacy',{p_version:PRIVACY_V,p_share_location:on});
+    if(error){$('#cOk').disabled=false;toast('Non salvato: '+error.message);return}
+    closeModal();await load();render();lastShare=null;if(on)maybeShare(true);toast(on?'Posizione visibile ai tuoi amici':'Posizione spenta: puoi accenderla dal Profilo')}}
 function drawSetupAv(){$('#sAv').innerHTML=av('me','lg')+'<label for="avFile" aria-label="Aggiungi una foto profilo"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></svg></label>'}
 let setupWatched=false;
 function showSetup(){
@@ -1777,10 +1960,12 @@ $('#sShare').onclick=()=>{const b=$('#sShare');b.classList.toggle('on');b.setAtt
 $('#aSetup').onsubmit=async e=>{e.preventDefault();
   const n=$('#sName').value.trim(),u=$('#sUser').value.trim().toLowerCase(),b=$('#sSave');
   if(!n){aMsg('Scrivi il tuo nome.','err');return}
+  if(!$('#sPrivacy').checked){aMsg('Per entrare serve accettare l’informativa privacy.','err');$('#sPrivacy').closest('label').classList.add('need');return}
   b.disabled=true;
   if(!(await checkUser(u,$('#sUserMsg')))){b.disabled=false;return}
   const shareOn=$('#sShare').classList.contains('on');
-  const{error}=await sb.from('profiles').update({display_name:n,username:u,onboarded_at:iso(now()),share_location:shareOn}).eq('id',myId);
+  const{error}=await sb.from('profiles').update({display_name:n,username:u,onboarded_at:iso(now())}).eq('id',myId);
+  if(!error)await sb.rpc('accept_privacy',{p_version:PRIVACY_V,p_share_location:shareOn}); // V16: consenso esplicito, con data
   try{localStorage.setItem('applocale_share_notice_'+myId,'1')}catch(e){}
   b.disabled=false;
   if(error){aMsg(/duplicate|unique/i.test(error.message)?'@'+u+' è appena stato preso, scegline un altro.':'Non salvato: '+error.message,'err');return}
