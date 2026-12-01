@@ -2,15 +2,24 @@
 
 Prototipo web dell'app basata sulla posizione di Alessandro e Giovanni.
 
-**Ultima: V15 – correzioni dopo la review di V14** (commit 20d267f; basta unire il ramo v15-correzioni-review; la parte nel database è già attiva)
-- Blocco anche nelle scritture: chi è bloccato (in un senso o nell'altro) non può rispondere, votare, confermare, seguire, rispondere in un gruppo o vedersi scegliere come risposta migliore, nemmeno conoscendo l'ID. Controlli nel database (trigger), quindi valgono per ogni strada.
-- Pulizia delle foto: prima di cancellare una foto dalla coda si controlla che nessun altro contenuto (post, risposta, gruppo, foto profilo) la usi ancora.
-- Errori "già esistente": innocui solo per i doppi tocchi (voto, conferma, Segui, blocco, iscrizione a un gruppo). Nome utente o nome del gruppo già presi e richieste di amicizia già esistenti danno un messaggio chiaro e il modulo resta aperto.
-- Gruppi a pagine: all'avvio solo un riepilogo (numero di discussioni e ultima attività); le discussioni si caricano 20 alla volta per gruppo e le risposte 50 alla volta per discussione, con "Mostra precedenti". Prima si leggevano gli ultimi 300 messaggi di tutti i gruppi e oltre quella soglia i più vecchi sparivano.
-- "Non seguire più" salvato nel database: si può silenziare una discussione anche se la si è scritta o ci si è già risposto (pulsante "Silenziata"); i trigger degli avvisi lo rispettano. Chi risponde segue la discussione in automatico.
-- Eliminazione account e gruppi: se l'amministratore se ne va (account eliminato o uscita), il ruolo passa a chi è nel gruppo da più tempo; un gruppo rimasto senza membri viene eliminato. L'amministratore ora può uscire dal gruppo. Il messaggio di "Elimina il mio account" spiega cosa succede.
-- Database: `supabase/13_v15_correzioni_review.sql`. Prove: `tests/sql/v15_review_test.sql` (16 OK), `tests/browser/test_v15.py` (21 OK); V13 e V14 ripassate.
+**Ultima: V16 – correzioni dopo le prove a Gorlago, pilota e grafica più fluida** (basta unire il ramo v16-correzioni-pilota; la parte nel database è già attiva)
+- Notifiche: dopo "Esci" e un nuovo accesso si riattivano da sole se il telefono ha già dato il permesso (non se le hai spente tu dal Profilo).
+- Pin che non comparivano (test #44): su iPhone, con l'app in secondo piano, il tempo reale si ferma. Ora l'app ricarica le novità quando torna in primo piano, quando torna la rete e quando la connessione in tempo reale riparte, più un controllo ogni 2 minuti. I pin nuovi compaiono con un piccolo rimbalzo.
+- Categoria: nessuna scelta di partenza (prima "Servizi e info"); l'app ne propone una dal testo ("festa" → Eventi) e chiede di sceglierla.
+- Distanze: l'avviso dice "a circa X m da dove eri" (posizione per gli avvisi, arrotondata); in Attività accanto c'è "ora sei a X m", lo stesso numero della mappa.
+- Colonnine elettriche tolte (decisione del 29/11).
+- Ricerca dentro domande e notizie (testo, posto, categoria; senza accenti né apostrofi: "sant andrea", "evento gorlago").
+- Utile, Confermo, Risolto, Segui e "Segna tutti come letti" cambiano subito sullo schermo senza ricaricare la pagina; se il database rifiuta tornano com'erano. Le finestre non lampeggiano e non tornano in cima quando arrivano aggiornamenti; "Aggiorno…" compare solo se il caricamento è lento.
+- Privacy: informativa (privacy.html, bozza da verificare, manca l'email di contatto); consenso all'iscrizione; chi era già iscritto conferma una volta. La posizione per gli amici parte spenta e si accende solo con un gesto (GDPR); il database salva la data del consenso e non salva posizioni senza consenso.
+- Filtro delle parole nel database (post, risposte, gruppi, nomi): elenco modificabile nella tabella banned_words.
+- Schermata iniziale: pannello ridotto con "Cosa succede intorno a me" e un riassunto (cose qui intorno, urgenti, ultima arrivata, amici live); si apre toccandolo o trascinandolo. La mappa segue la tua posizione sopra il pannello finché non la sposti; ⊕ la fa ripartire.
+- Posizione non disponibile: scheda con istruzioni diverse per permesso negato e GPS che non risponde, più Riprova, Scegli sulla mappa e Cerca un posto; la mappa parte dall'ultima posizione nota.
+- Attività: avvisi "Nuovi" (pallino blu, sfondo evidenziato) e "Già visti" (senza pallino).
+- Foto profilo aperta in un cerchio sopra la scheda; nuove foto profilo a 640 px.
+- Grafica: transizioni morbide tra le sezioni, spostamenti della mappa animati, animazioni ridotte se il telefono lo chiede.
+- Database: `supabase/14_v16_privacy_filtro_distanze.sql`. Prove: `tests/sql/v16_test.sql` (10 OK), `tests/browser/test_v16.py` (34 OK); V13, V14, V15 ripassate. V15 archiviata in /v15/.
 
+V15 – correzioni dopo la review di V14 (commit 20d267f)
 V14 – rifinitura grafica (contiene anche V13)
 - Niente più sfarfallio: le foto profilo, la lista e i segni sulla mappa si ridisegnano solo se cambiano (prima venivano ricreati a ogni aggiornamento del GPS, cosa notata da Giovanni nel test in auto).
 - In movimento la mappa si aggiorna solo dopo 25 m o 20 secondi, così resta leggibile.

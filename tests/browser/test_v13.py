@@ -63,7 +63,10 @@ async def login(page):
     await page.goto(BASE); await page.wait_for_timeout(900)
     await page.fill('#aEmail', 'alessandro@example.com'); await page.fill('#aPass', 'segreta1'); await page.click('#aSubmit'); await page.wait_for_timeout(1500)
     if await page.is_visible('#sName'):
-        await page.fill('#sName', 'Ale'); await page.wait_for_timeout(600); await page.click('#sSave'); await page.wait_for_timeout(2200)
+        await page.fill('#sName', 'Ale'); await page.wait_for_timeout(600)
+        if await page.is_visible('#sPrivacy'):  # V16: informativa da accettare e posizione da accendere a mano
+            await page.check('#sPrivacy'); await page.click('#sShare')
+        await page.click('#sSave'); await page.wait_for_timeout(2200)
     for _ in range(2):
         if await page.is_visible('#modal'):
             await page.click('.mbox [data-close], .mbox button:has-text("Va bene")'); await page.wait_for_timeout(300)
@@ -165,10 +168,10 @@ async def main():
         await ev(page, "closeModal()")
         await ev(page, "PREF.cams=true;loadCams(true)"); await page.wait_for_timeout(800)
         check('11 webcam in errore: avviso, non "nessuna webcam"', 'non disponibili' in (await page.text_content('#toast')), await page.text_content('#toast'))
-        await ev(page, "PREF.cams=false;PREF.ev=true;loadEv(true)"); await page.wait_for_timeout(800)
-        await ev(page, "openEv('e1')"); await page.wait_for_timeout(300)
-        check('11 colonnine: ora dell\'aggiornamento visibile', 'aggiornati alle' in (await page.text_content('.mbox')))
-        await ev(page, "closeModal();PREF.ev=false;loadEv()")
+        # V16: colonnine elettriche tolte (decisione del 29/11): lo strato non c'è più
+        await ev(page, "PREF.cams=false;openLayers()"); await page.wait_for_timeout(300)
+        check('11 colonnine tolte dai livelli della mappa', 'Colonnine' not in (await page.text_content('.mbox')))
+        await ev(page, "closeModal()")
 
         # 9. uscendo il telefono smette di ricevere le notifiche
         await ev(page, """PushManager.prototype.getSubscription=async()=>({endpoint:'https://push.example/abc',unsubscribe:async()=>{window.__unsub=1;return true}})""")

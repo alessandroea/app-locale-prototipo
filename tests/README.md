@@ -31,3 +31,10 @@ discussioni e risposte dei gruppi a pagine; passaggio del ruolo di amministrator
 Nel browser: duplicati (nome utente preso, richiesta di amicizia esistente, doppio tocco), Silenziata, "Mostra precedenti", testi di eliminazione account.
 Il test SQL V13 è stato aggiornato: "Segui" va messo prima del blocco, perché dopo il blocco ora è rifiutato.
 Ultimo risultato (30/11/2026): SQL V15 16 OK, SQL V13 20 OK; browser V15 21 ok, V13 29 ok, V14 12 ok.
+
+## V16 – `tests/sql/v16_test.sql` e `tests/browser/test_v16.py`
+Consenso alla posizione e informativa, filtro delle parole, distanza negli avvisi; nel browser: notifiche riattivate dopo l'accesso,
+ricarico al ritorno in primo piano con il pin nuovo, categoria proposta dal testo, ricerca nei post, pulsanti che cambiano subito,
+avvisi nuovi/già visti, pannello ridotto e mappa che segue la posizione, scheda "posizione non disponibile", foto profilo in un cerchio.
+Aggiornati: test_v13 (colonnine tolte, accesso con informativa), test_v14 (foto profilo nel cerchio). Finto Supabase: accept_privacy e consenso.
+Ultimo risultato (01/12/2026): SQL V16 10 OK, SQL V15 14 OK; browser V16 34 ok, V15 21 ok, V14 12 ok, V13 29 ok.
