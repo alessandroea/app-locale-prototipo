@@ -38,3 +38,8 @@ ricarico al ritorno in primo piano con il pin nuovo, categoria proposta dal test
 avvisi nuovi/già visti, pannello ridotto e mappa che segue la posizione, scheda "posizione non disponibile", foto profilo in un cerchio.
 Aggiornati: test_v13 (colonnine tolte, accesso con informativa), test_v14 (foto profilo nel cerchio). Finto Supabase: accept_privacy e consenso.
 Ultimo risultato (01/12/2026): SQL V16 10 OK, SQL V15 14 OK; browser V16 34 ok, V15 21 ok, V14 12 ok, V13 29 ok.
+
+## V17 – `tests/sql/v17_menzioni_test.sql` e `tests/browser/test_v17.py`
+Menzioni @ (riconoscimento, avviso unico, blocchi, gruppi solo membri), suggerimenti mentre scrivi, "Rispondi a @nome",
+raggi 500 m / 2 / 5 / 20 km, "Era lì" entro 500 m, invito "Sei qui: puoi rispondere tu".
+Ultimo risultato (01/12/2026): SQL V17 7 OK; browser V17 17 ok, V16 34 ok, V15 21 ok, V14 12 ok, V13 29 ok.

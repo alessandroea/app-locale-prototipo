@@ -2,7 +2,15 @@
 
 Prototipo web dell'app basata sulla posizione di Alessandro e Giovanni.
 
-**Ultima: V16 – correzioni dopo le prove a Gorlago, pilota e grafica più fluida** (basta unire il ramo v16-correzioni-pilota; la parte nel database è già attiva)
+**Ultima: V17 – menzioni, raggi nuovi, "Era lì" a 500 m, domande che aspettano te** (basta unire il ramo v17-menzioni-raggi; la parte nel database è già attiva)
+- Menzioni con @nomeutente in domande, notizie, risposte e messaggi dei gruppi. Mentre scrivi "@" l'app suggerisce chi partecipa alla discussione e gli amici (i più vicini al posto per primi); chiunque altro solo scrivendo il nome utente esatto. Sotto le risposte c'è "Rispondi a @nome". I nomi taggati sono evidenziati e aprono il profilo.
+- Il database avvisa chi è taggato ("ti ha menzionato"), anche se ha silenziato la discussione; al massimo 5 menzioni per messaggio; niente avvisi tra persone bloccate; nei gruppi solo ai membri; un solo avviso per persona e messaggio.
+- Raggio della domanda: 500 m, 2 km, 5 km (consigliato, scelto in partenza), 20 km (proposta provvisoria di Giovanni del 01/12).
+- Bollino "Era lì" solo entro 500 m dal posto, qualunque sia il raggio; chi risponde vede prima se avrà il bollino.
+- "Sei qui: puoi rispondere tu": con l'app aperta, arrivando entro 500 m da una domanda a cui nessuno sul posto ha ancora risposto compare un invito nel pannello (una volta per domanda).
+- Database: `supabase/15_v17_menzioni.sql`. Prove: `tests/sql/v17_menzioni_test.sql` (7 OK), `tests/browser/test_v17.py` (17 OK); V13-V16 ripassate. V16 archiviata in /v16/.
+
+V16 – correzioni dopo le prove a Gorlago, pilota e grafica più fluida** (basta unire il ramo v16-correzioni-pilota; la parte nel database è già attiva)
 - Notifiche: dopo "Esci" e un nuovo accesso si riattivano da sole se il telefono ha già dato il permesso (non se le hai spente tu dal Profilo).
 - Pin che non comparivano (test #44): su iPhone, con l'app in secondo piano, il tempo reale si ferma. Ora l'app ricarica le novità quando torna in primo piano, quando torna la rete e quando la connessione in tempo reale riparte, più un controllo ogni 2 minuti. I pin nuovi compaiono con un piccolo rimbalzo.
 - Categoria: nessuna scelta di partenza (prima "Servizi e info"); l'app ne propone una dal testo ("festa" → Eventi) e chiede di sceglierla.
