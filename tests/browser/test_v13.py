@@ -120,6 +120,7 @@ async def main():
 
         # 4. segnalazione vera
         await ev(page, "openThread('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')"); await page.wait_for_timeout(500)
+        await page.click('.mbox [data-act="moreT"]'); await page.wait_for_timeout(150)  # V18: Segnala è nel menu ⋯
         await page.click('.mbox [data-act="flag"][data-id="post"]'); await page.wait_for_timeout(300)
         await page.click('[data-act="flagSend"]'); await page.wait_for_timeout(200)
         check('4 senza motivo non parte', not await calls(page, "c=>c.rpc==='report_content'"))
@@ -133,7 +134,7 @@ async def main():
         ins = await ev(page, "__T.user_blocks")
         hidden = await ev(page, "!db.posts.some(p=>p.id==='p-gio')")
         check('3 blocco salvato nel database e contenuti nascosti', len(ins) == 1 and ins[0]['blocked'].startswith('2222') and hidden, (ins, hidden))
-        await ev(page, "closeModal();setTab('me')"); await page.wait_for_timeout(400)
+        await ev(page, "closeModal();setTab('me');actions.meView('settings')"); await page.wait_for_timeout(400)  # V18: in Impostazioni
         await page.click('[data-act="blockedList"]'); await page.wait_for_timeout(300)
         check('3 elenco utenti bloccati con Sblocca', await page.locator('.mbox [data-act="unblock"]').count() == 1)
         await page.click('.mbox [data-act="unblock"]'); await page.wait_for_timeout(1300)
@@ -149,7 +150,7 @@ async def main():
         await ev(page, "closeModal()")
 
         # 4. moderazione per gli amministratori
-        await ev(page, "setTab('me')"); await page.wait_for_timeout(500)
+        await ev(page, "setTab('me');actions.meView('settings')"); await page.wait_for_timeout(500)
         check('4 sezione Moderazione con la segnalazione aperta', await page.locator('[data-act="modRemove"]').count() >= 1)
         await page.click('[data-act="modRemove"]'); await page.wait_for_timeout(1300)
         mr = await calls(page, "c=>c.rpc==='moderate_report'")
@@ -193,7 +194,7 @@ async def main():
         await login(page2)
 
         # 6. elimina account
-        await ev(page2, "setTab('me')"); await page2.wait_for_timeout(400)
+        await ev(page2, "setTab('me');actions.meView('settings')"); await page2.wait_for_timeout(400)
         await page2.click('[data-act="delAccount"]'); await page2.wait_for_timeout(300)
         await page2.fill('#delConf', 'no'); await page2.click('[data-act="delAccountOk"]'); await page2.wait_for_timeout(300)
         check('6 senza scrivere ELIMINA non elimina', not ACCOUNT)

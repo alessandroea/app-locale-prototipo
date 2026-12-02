@@ -43,3 +43,8 @@ Ultimo risultato (01/12/2026): SQL V16 10 OK, SQL V15 14 OK; browser V16 34 ok, 
 Menzioni @ (riconoscimento, avviso unico, blocchi, gruppi solo membri), suggerimenti mentre scrivi, "Rispondi a @nome",
 raggi 500 m / 2 / 5 / 20 km, "Era lì" entro 500 m, invito "Sei qui: puoi rispondere tu".
 Ultimo risultato (01/12/2026): SQL V17 7 OK; browser V17 17 ok, V16 34 ok, V15 21 ok, V14 12 ok, V13 29 ok.
+
+## V18 – `tests/browser/test_v18.py`
+Pin fermi con lo zoom, tocco sull'amico, "Chiedi" senza GPS (scelta del posto e tocco sulla mappa), Impostazioni "In arrivo", contenuti di esempio nascosti e modalità dimostrativa, nessuna istruzione tecnica, menu ⋯, Profilo + Impostazioni, scheda del posto, ricerca unica (TomTom solo dopo una pausa), storico in sola lettura.
+`test_v13.py` e `test_v16.py` aprono ora Impostazioni prima di blocchi, moderazione, account e privacy; `test_v13.py` apre il menu ⋯ prima di Segnala. Il finto Supabase accetta `gte` e `ilike`.
+Ultimo risultato (02/12/2026): browser V18 39 ok, V17 17 ok, V16 34 ok, V15 21 ok, V14 13 ok, V13 29 ok.
