@@ -155,7 +155,7 @@ async def main():
         await ev(page, "setTab('map')"); await page.wait_for_timeout(300)
 
         # ---------- profilo: informativa e accensione della posizione con spiegazione
-        await ev(page, "setTab('me')"); await page.wait_for_timeout(400)
+        await ev(page, "setTab('me');actions.meView('settings')"); await page.wait_for_timeout(400)  # V18: privacy e posizione sono in Impostazioni
         check('nel Profilo c\'è il link all\'informativa privacy', await page.locator('#v-me a[href="privacy.html"]').count() >= 1)
         await ev(page, "setTab('map')"); await page.wait_for_timeout(300)
 

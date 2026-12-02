@@ -30,7 +30,7 @@ window.__calls=[];window.__T=T;
 let session=null;const listeners=[];
 const emit=(ev,s)=>listeners.forEach(f=>f(ev,s));
 function q(table){const st={table,op:'select',filters:[]};const b={
-  select(){return b},or(){return b},gt(){return b},lt(k,v){st.filters.push([k,v,'lt']);return b},upsert(rows){st.op='insert';st.row=rows;return b},order(k,o){st.ord=[k,!(o&&o.ascending===false)];return b},limit(n){st.lim=n;return b},in(k,v){st.filters.push([k,v,'in']);return b},eq(k,v){st.filters.push([k,v]);return b},update(row){st.op='update';st.row=row;return b},
+  select(){return b},or(){return b},gt(){return b},gte(){return b},ilike(){return b},lt(k,v){st.filters.push([k,v,'lt']);return b},upsert(rows){st.op='insert';st.row=rows;return b},order(k,o){st.ord=[k,!(o&&o.ascending===false)];return b},limit(n){st.lim=n;return b},in(k,v){st.filters.push([k,v,'in']);return b},eq(k,v){st.filters.push([k,v]);return b},update(row){st.op='update';st.row=row;return b},
   insert(row){st.op='insert';st.row=row;return b},delete(){st.op='delete';return b},
   then(res,rej){__calls.push({...st});let data=null,error=null;
     if(window.__failNext&&st.op!=='select'){const e=window.__failNext;window.__failNext=null;return Promise.resolve({data:null,error:e}).then(res,rej)} // V15: simula un errore del database

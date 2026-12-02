@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1424" media="(prefers-color-scheme: dark)">
-<title>App Locale – V17</title>
+<title>App Locale – V18</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-v6-180.png">
 <link rel="icon" type="image/png" href="icon-v6-192.png">
@@ -144,6 +144,30 @@ label.consent.need{color:var(--alert)}
 @keyframes tap{40%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+/* V18: impostazioni separate dal profilo, interruttori "in arrivo", menu ⋯, scheda del posto, ricerca unica, storico */
+.backlink{min-height:40px;padding:0 2px;color:var(--cobalt);font-weight:650;font-size:16px;margin:0 0 2px}
+#v-me .setcard{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;text-align:left;width:100%}
+#v-me .setcard > span{font-size:22px;flex:none}
+.setcard b{font-size:17px}
+.row.soon b,.row.soon .meta{opacity:.75}
+.sw:disabled{opacity:.45;cursor:not-allowed}
+.more-menu{display:grid;gap:8px;margin-top:6px}
+.more-menu button{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:14px;background:var(--surface2);font-weight:600;text-align:left}
+.more-menu button.red{color:var(--alert)}
+.spot-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.spot-acts button{min-height:48px;border-radius:14px;font-weight:650}
+.sres{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.sres:last-child{border-bottom:0}
+.sres .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);flex:none;font-size:16px}
+.sres .tx{flex:1;min-width:0}
+.sres .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.histrow .ic{background:var(--surface2);color:var(--mute)}
+.tag.hist{background:var(--surface2);color:var(--mute)}
+.sres .when{font-size:12px;color:var(--mute);flex:none}
+.pickbar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:60;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pickbar b{flex:1;font-weight:650}
+.pickbar button{background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;font-weight:650}
+
 /* V17: menzioni, suggerimenti mentre scrivi, invito a rispondere */
 .mention{color:var(--cobalt);font-weight:650;cursor:pointer;border-radius:6px;padding:0 1px}
 .mention:focus-visible{outline:2px solid var(--cobalt)}
@@ -271,7 +295,11 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
 .spot-pin{width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--ink);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .maplibregl-ctrl-attrib{font-size:10px}
 .maplibregl-ctrl-bottom-right{bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 6px)}
-.mk{position:relative;overflow:visible;cursor:pointer}
+.mk{overflow:visible;cursor:pointer}
+/* V18: prima qui c'era position:relative, che vinceva su quello di MapLibre (position:absolute): ogni pin veniva
+   spinto in basso dell'altezza dei pin disegnati prima di lui. Lo scarto era fisso in pixel, quindi allontanando
+   lo zoom diventava di decine o centinaia di km (Giovanni a Milano che appariva in Emilia-Romagna, 01/12). */
+.maplibregl-marker.mk{position:absolute;top:0;left:0}
 /* V12 */
 .eta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .eta .chip2{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border-radius:12px;padding:8px 12px;font-size:14px}
@@ -489,7 +517,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
       <button class="sec big" id="aOut" type="button">Esci</button>
     </div>
     <p class="amsg" id="aMsg" role="status"></p>
-    <p class="demo">Prototipo V17</p>
+    <p class="demo">Prototipo V18</p>
   </div>
 </div>
 
@@ -622,18 +650,18 @@ async function load(){
   vo.data.forEach(v=>{if(v.post_id){vP[v.post_id]=(vP[v.post_id]||0)+1;if(v.user_id===myId)myP.add(v.post_id)}
     if(v.answer_id){vA[v.answer_id]=(vA[v.answer_id]||0)+1;if(v.user_id===myId)myA.add(v.answer_id)}});
   db.places=pl.data.map(p=>({id:p.id,name:p.name,cat:p.category,lat:p.lat,lng:p.lng,info:p.info||[],
-    reports:rp.data.filter(r=>r.place_id===p.id).map(r=>({type:r.status,t:T(r),demo:r.is_demo}))}));
+    reports:rp.data.filter(r=>r.place_id===p.id&&(showDemo()||!r.is_demo)).map(r=>({type:r.status,t:T(r),demo:r.is_demo}))}));
   const blocked=new Set([...db.blocked,...BLOCKS]); // db.blocked: solo gli utenti di esempio
   const RX={};rx.data.forEach(r=>{const o=RX[r.post_id]||(RX[r.post_id]={confirm:new Set(),resolved:new Set()});o[r.kind].add(r.user_id)});
   const myAns=new Set(an.data.filter(a=>a.author_id===myId).map(a=>a.post_id)); // V15: chi ha risposto riceve gli avvisi finché non silenzia
-  db.posts=po.data.map(p=>{const t=T(p),dur=Date.parse(p.expires_at)-Date.parse(p.created_at),x=RX[p.id]||{confirm:new Set(),resolved:new Set()};
+  db.posts=po.data.filter(p=>showDemo()||!p.is_demo).map(p=>{const t=T(p),dur=Date.parse(p.expires_at)-Date.parse(p.created_at),x=RX[p.id]||{confirm:new Set(),resolved:new Set()};
     return{id:p.id,type:p.kind,cat:p.category,placeId:p.place_id,lat:p.lat,lng:p.lng,place:p.place_label,by:who(p),mine:p.author_id===myId,
       text:p.body,photo:p.photo_url,t,exp:p.is_demo?t+dur:Date.parse(p.expires_at),radius:p.radius_m,
       confirms:(p.base_confirms||0)+x.confirm.size,myConfirm:x.confirm.has(myId),resolves:x.resolved.size,myResolve:x.resolved.has(myId),
       resolved:(p.author_id&&x.resolved.has(p.author_id))||x.resolved.size>=2,authRes:!!(p.author_id&&x.resolved.has(p.author_id)),
       votes:p.base_votes+(vP[p.id]||0),voted:myP.has(p.id),follow:!MUTED.has(p.id)&&(FOLLOWS.has(p.id)||p.author_id===myId||myAns.has(p.id)),muted:MUTED.has(p.id),part:p.author_id===myId||myAns.has(p.id),demo:p.is_demo,
       answers:an.data.filter(a=>a.post_id===p.id&&!blocked.has(who(a))).map(a=>({id:a.id,by:who(a),text:a.body,photo:a.photo_url,t:T(a),d:a.distance_m,
-        votes:a.base_votes+(vA[a.id]||0),voted:myA.has(a.id),best:a.id===p.best_answer_id,demo:a.is_demo}))}})
+        votes:a.base_votes+(vA[a.id]||0),voted:myA.has(a.id),best:a.id===p.best_answer_id,demo:a.is_demo})).filter(a=>showDemo()||!a.demo)}})
     .filter(p=>!blocked.has(p.by));
   migrateLocal(); // V13: blocchi e "Segui" salvati sul telefono passano nel database, una volta sola
   return true;
@@ -871,7 +899,7 @@ async function setReach(on){PREF.reach=!!on;savePref();
   if(!me){toast('Serve la tua posizione per calcolare dove arrivi');PREF.reach=false;savePref();return}
   toast('Calcolo dove arrivi in '+(PREF.reachMin||15)+' minuti…');
   try{const r=await svc(`a=raggio&lat=${me.lat.toFixed(5)}&lng=${me.lng.toFixed(5)}&min=${PREF.reachMin||15}`);
-    if(r.attiva===false){toast('Da attivare: serve la chiave TomTom');PREF.reach=false;savePref();return}
+    if(r.attiva===false){toast('“Dove arrivo” non è disponibile al momento');PREF.reach=false;savePref();return}
     REACH=r.area||[];drawReach();if(REACH.length){const la=REACH.map(p=>p[0]),lo=REACH.map(p=>p[1]);map.fitBounds([[Math.min(...la),Math.min(...lo)],[Math.max(...la),Math.max(...lo)]])}
     toast(`In blu: dove arrivi in ${PREF.reachMin||15} minuti in auto, col traffico di adesso`)}catch(e){toast('Non riesco a calcolarlo adesso')}}
 /* ---------- Perché? Possibili motivi in un posto (traffico, scioperi, meteo, metro di Londra, webcam, community) ---------- */
@@ -904,7 +932,7 @@ async function openWhy(lat,lng,label){
       ${fail?`<div class="meta" style="margin-top:6px">${esc(fail)}.</div>`:(d.errori||[]).length?`<div class="meta" style="margin-top:6px">Alcune fonti non rispondono adesso: ${(d.errori||[]).map(n=>({traffico:'traffico',webcam:'webcam',meteo:'meteo',scioperi:'scioperi',tfl:'TfL'})[n]||esc(n)).join(', ')}.</div>`:''}</div>
     <h4>Quanto ci metti adesso</h4><div class="eta" id="whyEta"></div>
     ${cams.length?`<h4>Guarda adesso</h4><img class="camimg" src="${esc(cams[0].img)}" alt="Webcam" data-act="camWhy" data-id="${cams[0].id}"><div class="meta">${esc(cams[0].title||'')} · a ${fmtD(cams[0].d)} · <a href="${esc(cams[0].url)}" target="_blank" rel="noopener">Windy.com</a>${cams.length>1?` · <a href="#" data-act="camsHere" data-v="${lat},${lng}">altre ${cams.length-1} sulla mappa</a>`:''}</div>`:''}
-    <h4>Traffico e strade</h4>${ko('traffico')?off('Non disponibile adesso: il servizio del traffico non risponde.'):d.traffico&&d.traffico.attiva===false?off('Da attivare: serve la chiave gratuita di TomTom (Profilo → Servizi della mappa).'):inc.length?inc.map(i=>`<div class="item"><b>${esc(i.tipo)}${i.strada?' · '+esc(i.strada):''}</b><span class="meta">${i.testo?esc(i.testo)+'. ':''}${i.da?esc(i.da)+(i.a?' → '+esc(i.a):'')+'. ':''}${i.ritardo_s>=60?Math.round(i.ritardo_s/60)+' min di ritardo · ':''}a ${fmtD(i.d)}</span></div>`).join(''):d.traffico?off('Nessun incidente o coda segnalati entro 4–5 km.'):off('Non disponibile adesso.')}
+    <h4>Traffico e strade</h4>${ko('traffico')?off('Non disponibile adesso: il servizio del traffico non risponde.'):d.traffico&&d.traffico.attiva===false?off('Il traffico non è disponibile al momento.'):inc.length?inc.map(i=>`<div class="item"><b>${esc(i.tipo)}${i.strada?' · '+esc(i.strada):''}</b><span class="meta">${i.testo?esc(i.testo)+'. ':''}${i.da?esc(i.da)+(i.a?' → '+esc(i.a):'')+'. ':''}${i.ritardo_s>=60?Math.round(i.ritardo_s/60)+' min di ritardo · ':''}a ${fmtD(i.d)}</span></div>`).join(''):d.traffico?off('Nessun incidente o coda segnalati entro 4–5 km.'):off('Non disponibile adesso.')}
     ${cc==='it'?`<h4>Scioperi dei trasporti (oggi e prossimi 2 giorni)</h4>${ko('scioperi')?off('Non disponibile adesso: non riesco a leggere il calendario degli scioperi.'):sc.length?sc.map(x=>`<div class="item"><b>${x.oggi?'Oggi':esc(x.quando)} · ${esc(x.settore)}${x.qui>=2?' · in zona':''}</b><span class="meta">${esc(x.chi)}. ${esc(x.modalita||'')}${x.zona&&x.zona!=='Italia'?' ('+esc(x.zona)+')':''}</span></div>`).join(''):off('Nessuno sciopero dei trasporti in programma qui.')}`:''}
     ${ko('tfl')&&inLdn(lat,lng)?`<h4>Metro e treni di Londra</h4>${off('Non disponibile adesso: TfL non risponde.')}`:tf.length?`<h4>Metro e treni di Londra</h4>${tf.map(x=>`<div class="item"><b>${esc(x.linea)} · ${esc(x.stato)}</b>${x.motivo?`<span class="meta">${esc(x.motivo)}</span>`:''}</div>`).join('')}`:d.tfl?`<h4>Metro e treni di Londra</h4>${off('Servizio regolare su tutte le linee.')}`:''}
     ${ko('meteo')?`<h4>Meteo adesso</h4>${off('Non disponibile adesso.')}`:mt?`<h4>Meteo adesso</h4><div class="item ${mt.forte?'hot':''}"><b>${esc(mt.cielo)}, ${mt.temp}°</b><span class="meta">Vento ${mt.vento} km/h, raffiche ${mt.raffiche} km/h${mt.pioggia_mm?' · pioggia '+mt.pioggia_mm+' mm':''}</span></div>`:''}
@@ -1099,7 +1127,9 @@ const L={
       setRadius(r){c.r=r;markCircles();return w},_rm(){CIRC.delete(id);markCircles()},remove(){w._rm()}};return w},
 };
 const map={
-  setView(ll,z,o){followMe=false;syncFollowBtn();ml.easeTo({center:[ll[1],ll[0]],...(z!=null?{zoom:ZL(z)}:{}),duration:o&&o.animate===false?0:650});return map},
+  // V18: il movimento parte al fotogramma dopo, quando il pannello ha già aggiornato lo spazio della mappa;
+  // prima l'aggiornamento dello spazio (setPadding) arrivava subito dopo e fermava il movimento (tocco su un amico)
+  setView(ll,z,o){followMe=false;syncFollowBtn();requestAnimationFrame(()=>{updatePad();ml.easeTo({center:[ll[1],ll[0]],...(z!=null?{zoom:ZL(z)}:{}),duration:o&&o.animate===false?0:650})});return map},
   panBy(xy){ml.panBy(xy,{duration:0});return map},
   panTo(ll){ml.easeTo({center:[ll[1],ll[0]]});return map},
   fitBounds(b,o={}){followMe=false;syncFollowBtn();ml.fitBounds([[b[0][1],b[0][0]],[b[1][1],b[1][0]]],{padding:40,maxZoom:o.maxZoom?ZL(o.maxZoom):17,duration:600});return map},
@@ -1117,7 +1147,7 @@ function setTraffic(on,quiet){PREF.traffic=!!on;savePref();
     ml.addLayer({id:'traffic',type:'raster',source:'traffic',paint:{'raster-opacity':.85}},ml.getLayer('circ-fill')?'circ-fill':undefined)}
   if(!on&&ml.getLayer('traffic')){ml.removeLayer('traffic');ml.removeSource('traffic')}
   if(on&&!quiet)fetch(SB_URL+'/functions/v1/servizi?a=tile&z=10&x=511&y=340',{headers:{Authorization:'Bearer '+jwt,apikey:SB_KEY}})
-    .then(r=>{if(r.status===204)toast('Traffico da attivare: serve la chiave gratuita di TomTom (vedi Profilo → Servizi della mappa)')}).catch(()=>{});
+    .then(r=>{if(r.status===204)toast('Il traffico non è disponibile al momento')}).catch(()=>{});
 }
 /* webcam vicine (Windy) */
 let CAMS=[],camTimer=null,camAt=null,camOra=null;
@@ -1130,7 +1160,7 @@ async function loadCams(force){
   camAt={lat:c.lat,lng:c.lng};
   try{const res=await fetch(`${SB_URL}/functions/v1/servizi?a=webcams&lat=${c.lat.toFixed(4)}&lng=${c.lng.toFixed(4)}&r=${Math.round(r)}`,{headers:{Authorization:'Bearer '+jwt,apikey:SB_KEY}});
     const j=await res.json();
-    if(j.attiva===false){toast('Webcam da attivare: serve la chiave gratuita di Windy (vedi Profilo → Servizi della mappa)');PREF.cams=false;savePref();return}
+    if(j.attiva===false){toast('Le webcam non sono disponibili al momento');PREF.cams=false;savePref();return}
     if(!res.ok||j.errore){if(force)toast(res.status===429?'Troppe richieste: riprova tra un minuto':'Webcam non disponibili adesso: riprovo tra poco');return}
     CAMS=j.webcams||[];camOra=j.ora?Date.parse(j.ora):now();drawCams();if(force&&!CAMS.length)toast('Nessuna webcam pubblica qui: prova ad allargare la mappa')}
   catch(e){if(force)toast('Webcam non disponibili adesso: riprovo tra poco')}
@@ -1209,7 +1239,7 @@ function checkInvite(){if(!me||simMode||!myId||now()-invAt<10*60e3)return;
   if(!c)return;INV.add(c.id);try{localStorage.setItem('applocale_invited',JSON.stringify([...INV].slice(-200)))}catch(e){}
   invAt=now();invPost=c.id;renderInvite();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
 function renderInvite(){const el=$('#invite');if(!el)return;const p=invPost&&db.posts.find(x=>x.id===invPost);
-  if(!p||!alive().includes(p)||p.answers.some(a=>a.by==='me')){invPost=null;setHTML(el,'');sheetFit();return}
+  if(!p||!me||!alive().includes(p)||p.answers.some(a=>a.by==='me')){invPost=null;setHTML(el,'');sheetFit();return}
   setHTML(el,`<div class="invite" role="status"><div class="inv-k">Sei qui: puoi rispondere tu</div>
     <b>${esc(p.text.slice(0,90))}${p.text.length>90?'…':''}</b><div class="meta">${esc(user(p.by).n)} · a ${fmtD(dist(me,p))} da te · nessuno sul posto ha ancora risposto</div>
     <div class="acts"><button class="pri small" data-act="thread" data-id="${esc(p.id)}">Rispondi</button><button class="sec small" data-act="invClose">Non ora</button></div></div>`);sheetFit()}
@@ -1237,7 +1267,8 @@ function sheetFit(){const sh=$('#sheet');if(!sh)return;let h=12;
 function updatePad(){if(tab!=='map'){return}const sh=$('#sheet').getBoundingClientRect(),top=$('.top').getBoundingClientRect().bottom+8,side=innerWidth>=640&&sheetState()!=='min',
   rail=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail'))||0;
   // telefono e pannello ridotto: spazio sotto; tablet e computer con il pannello aperto: spazio a sinistra
-  try{ml.setPadding({top,bottom:side?0:Math.max(0,innerHeight-sh.top),left:side?sh.right:rail,right:0})}catch(e){}}
+  const pd={top:Math.round(top),bottom:Math.round(side?0:Math.max(0,innerHeight-sh.top)),left:Math.round(side?sh.right:rail),right:0},cur=ml.getPadding();
+  if(['top','bottom','left','right'].some(k=>Math.abs((cur[k]||0)-pd[k])>1))try{ml.setPadding(pd)}catch(e){}} // solo se cambia: setPadding ferma i movimenti in corso
 function syncFollowBtn(){const b=document.querySelector('[data-act="locate"]');if(b)b.classList.toggle('follow',followMe&&!!me)}
 ml.on('dragstart',e=>{if(e.originalEvent){followMe=false;syncFollowBtn()}});
 addEventListener('resize',()=>{sheetFit();updatePad()});
@@ -1251,7 +1282,7 @@ addEventListener('resize',()=>{sheetFit();updatePad()});
   sh.addEventListener('touchstart',start,{passive:true});sh.addEventListener('touchmove',move,{passive:true});sh.addEventListener('touchend',end);
   sh.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')start(e)});addEventListener('pointermove',e=>{if(e.pointerType==='mouse')move(e)});addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end(e)});
 })();
-map.on('click',e=>{if(simMode)setMe(e.latlng.lat,e.latlng.lng,15,true)});
+map.on('click',e=>{if(pickMode){pickAt(e.latlng.lat,e.latlng.lng);return}if(simMode)setMe(e.latlng.lat,e.latlng.lng,15,true)});
 
 let mapF='all';
 const mapPass=p=>mapF==='all'||(mapF==='urgent'?(!p.resolved&&urgOf(p)!=='calm'):(p.by!=='me'&&isFriend(p.by)));
@@ -1350,13 +1381,17 @@ function renderFeed(){
   if(feedF==='follow')list=list.filter(p=>p.follow);
   if(feedF==='zones')list=list.filter(inZones).sort((a,b)=>b.t-a.t);
   if(feedCat)list=list.filter(p=>p.cat===feedCat);
-  const F=[['near','Vicino a me'],['zones','Le mie zone'],['urgent','Urgenti'],['new','Più recenti'],['hot','Popolari'],['friends','Amici'],['follow','Seguiti']];
+  const F=[['near','Vicino a me'],['zones','Le mie zone'],['urgent','Urgenti'],['new','Più recenti'],['hot','Popolari'],['friends','Amici'],['follow','Seguiti'],['hist','Storico']];
   setHTML($('#v-feed'),`<h1>Feed</h1><p class="sub">${ZONES.length?'Cosa succede vicino a te e in '+esc(ZONES.map(z=>z.name).join(', ')):'Cosa succede adesso vicino a te. Segui le tue zone da Profilo.'}</p>
     <div class="chips">${F.map(([k,l])=>`<button class="chip ${feedF===k?'on':''}" data-act="feedF" data-id="${k}">${l}</button>`).join('')}</div>
     <div class="chips"><button class="chip ${!feedCat?'on':''}" data-act="feedCat" data-id="">Tutte</button>${Object.entries(CATS).map(([k,l])=>`<button class="chip ${feedCat===k?'on':''}" data-act="feedCat" data-id="${k}">${l}</button>`).join('')}</div>
-    ${list.length?list.map(p=>postCard(p,true)).join(''):feedF==='zones'&&!ZONES.length?'<p class="empty">Non segui ancora nessuna zona. <a href="#" data-act="zoneNew">Segui la zona dove sei</a></p>':'<p class="empty">Niente qui per ora. Prova un altro filtro.</p>'}
-    <p class="demo">“Esempio” indica le conversazioni demo; le altre sono vostre.</p>`);
+    ${feedF==='hist'?histHtml():list.length?list.map(p=>postCard(p,true)).join(''):feedF==='zones'&&!ZONES.length?'<p class="empty">Non segui ancora nessuna zona. <a href="#" data-act="zoneNew">Segui la zona dove sei</a></p>':'<p class="empty">Niente qui per ora. Prova un altro filtro.</p>'}
+    ${showDemo()?'<p class="demo">“Esempio” indica le conversazioni demo; le altre sono vostre.</p>':''}`);
 }
+function histHtml(){if(HIST==null)return'<p class="meta" style="margin-top:12px">Carico lo storico…</p>';
+  if(HIST==='err')return'<p class="empty">Storico non disponibile ora. <a href="#" data-act="feedF" data-id="hist">Riprova</a></p>';
+  const l=HIST.filter(p=>!feedCat||p.cat===feedCat);
+  return`<p class="meta" style="margin:10px 0 4px">Domande e notizie chiuse o scadute negli ultimi 30 giorni. Si possono leggere, non più commentare.</p>`+(l.length?`<div class="card" style="padding:4px 12px">${l.map(histRow).join('')}</div>`:'<p class="empty">Ancora niente nello storico.</p>')}
 const GCOL=['#2f6fe4','#30a46c','#e5484d','#f76b15','#8e4ec6','#12a594'];
 const gMembers=id=>GMEM.filter(m=>m.group_id===id);
 const amIn=id=>GMEM.some(m=>m.group_id===id&&m.user_id===myId);
@@ -1471,7 +1506,9 @@ function openZoneNew(c){ // c = {name,lat,lng}
   $('#zForm').onsubmit=async e=>{e.preventDefault();const n=$('#zName').value.trim();if(!n)return;
     if(await run(sb.from('followed_zones').insert({name:n,lat:+c.lat.toFixed(5),lng:+c.lng.toFixed(5),radius_m:rad}),'Segui '+n+' ✓'))closeModal()};
 }
-const allN=()=>[...NOTIFS,...db.notifs];
+const allN=()=>[...NOTIFS,...(showDemo()?db.notifs:[])];
+// V18: i contenuti "Esempio" (post, risposte, stato dei posti, amici e avvisi dimostrativi) si vedono solo in modalità dimostrativa
+const showDemo=()=>!!(db.me&&db.me.demo);
 // V16: avvisi divisi in "Nuovi" e "Già visti": i nuovi hanno il pallino blu e lo sfondo evidenziato, quelli già visti
 // nessun pallino (prima entrambi avevano un pallino, grigio o blu, e non era chiaro). Per le domande, accanto
 // alla distanza scritta nell'avviso (da dove eri in quel momento) c'è la distanza di adesso, la stessa della mappa.
@@ -1490,10 +1527,11 @@ function renderAct(){
 function bindPeopleSearch(){const q=$('#peopleQ');if(!q)return;q.oninput=()=>{const v=q.value.trim().toLowerCase().replace(/^@/,'');
   document.querySelectorAll('#peopleBox .row').forEach(r=>r.classList.toggle('hide',!!v&&!r.dataset.q.includes(v)))}}
 function renderMe(){
+  if(meView==='settings'){renderSettings();return}
   const mineQ=db.posts.filter(p=>p.by==='me').length,mineA=db.posts.reduce((s,p)=>s+p.answers.filter(a=>a.by==='me').length,0);
   const pts=myPoints(),lvl=pts>=100?'Esperto di zona':pts>=30?'Informatore':'Nuovo arrivato';
-  const fr=Object.entries(db.friends);
-  const sugg=Object.keys(U).filter(k=>!db.friends[k]).slice(0,3);
+  const fr=showDemo()?Object.entries(db.friends):[];
+  const sugg=showDemo()?Object.keys(U).filter(k=>!db.friends[k]).slice(0,3):[];
   const known=new Set(FR.map(f=>f.other)),people=Object.keys(PROF).filter(id=>id!==myId&&!known.has(id));
   const nFriends=fr.filter(f=>f[1]==='friend').length+FR.filter(f=>f.status==='accepted').length;
   const ex=' <span class="tag cat">Esempio</span>';
@@ -1512,9 +1550,20 @@ function renderMe(){
     <div class="sec-t">Persone nell'app</div>
     ${people.length>3?'<input id="peopleQ" class="qbox" type="search" placeholder="Cerca per nome o @nome utente" autocomplete="off">':''}
     <div class="box2" id="peopleBox">${people.length?people.map(id=>`<div class="row" data-q="${esc((user(id).n+' '+(PROF[id].u||'')).toLowerCase())}"><div class="pick" data-act="profile" data-id="${id}">${av(id)}<div><b>${esc(user(id).n)}</b><div class="meta">${PROF[id].u?'@'+esc(PROF[id].u):'Membro del prototipo'}</div></div></div><button class="small pri" data-act="rfAdd" data-id="${id}">Aggiungi</button></div>`).join(''):'<p class="empty">Siete già tutti amici o in attesa di risposta.</p>'}</div>
-    <div class="sec-t">Suggeriti</div>
-    <div class="box2">${sugg.length?sugg.map(k=>`<div class="row">${av(k)}<div><b>${esc(U[k].n)}</b>${ex}<div class="meta">${U[k].rep} punti${U[k].b?' · '+U[k].b:''}</div></div><button class="small pri" data-act="fAdd" data-id="${k}">Aggiungi</button></div>`).join(''):'<p class="empty">Nessun suggerimento</p>'}</div>
+    ${sugg.length?`<div class="sec-t">Suggeriti</div>
+    <div class="box2">${sugg.map(k=>`<div class="row">${av(k)}<div><b>${esc(U[k].n)}</b>${ex}<div class="meta">${U[k].rep} punti${U[k].b?' · '+U[k].b:''}</div></div><button class="small pri" data-act="fAdd" data-id="${k}">Aggiungi</button></div>`).join('')}</div>`:''}
 
+    <button class="card setcard" data-act="meView" data-id="settings"><div><b>Impostazioni</b><div class="meta">Posizione, notifiche, zone, mappa, privacy e account</div></div><span class="meta">›</span></button>
+  `);
+}
+/* V18: Profilo diviso in due (prova esterna del 02/12): il profilo resta breve (tu, amici, persone) e le
+   impostazioni stanno in una schermata a parte, con "‹ Profilo" per tornare. */
+let meView='profile';
+function renderSettings(){
+  const sw=(k,on)=>`<button class="sw ${on?'on':''}" data-act="toggle" data-id="${k}" role="switch" aria-checked="${on}" aria-label="${k}"></button>`;
+  // V18: le funzioni non ancora pronte hanno l'interruttore spento e non toccabile (prima sembravano attive)
+  const swSoon=l=>`<button class="sw" disabled aria-disabled="true" role="switch" aria-checked="false" aria-label="${l}: in arrivo"></button>`;
+  setHTML($('#v-me'),`<button class="backlink" data-act="meView" data-id="profile">‹ Profilo</button><h1>Impostazioni</h1>
     <div class="sec-t">Posizione per gli amici</div>
     <div class="box2">
       <div class="row"><span class="ldot ${wantShare()&&me?'on':''}"></span><div><b>Mostra la mia posizione agli amici</b><div class="meta">${!wantShare()?'Spenta: i tuoi amici non vedono dove sei.':geoDenied?'Accesa, ma il telefono non dà la posizione all\'app: consentila in Impostazioni → Privacy → Localizzazione.':`La vedono solo i tuoi ${FR.filter(f=>f.status==='accepted').length} amic${FR.filter(f=>f.status==='accepted').length===1?'o':'i'}. Si aggiorna mentre l'app è aperta; quando la chiudi resta l'ultima.`}</div></div>
@@ -1523,7 +1572,7 @@ function renderMe(){
     </div>
     <div class="sec-t">Privacy</div>
     <div class="box2">
-      <div class="row"><div><b>Modalità anonima <span class="phase">Fase 2</span></b><div class="meta">Nel prototipo gli altri vedono il tuo nome</div></div>${sw('anon',db.me.anon)}</div>
+      <div class="row soon"><div><b>Modalità anonima <span class="phase">In arrivo</span></b><div class="meta">Non ancora attiva: oggi gli altri vedono il tuo nome.</div></div>${swSoon('Modalità anonima')}</div>
       <div class="row"><div><b>Le tue domande e risposte</b><div class="meta">I post liberi sono salvati arrotondati a circa 100 m; quando rispondi gli altri vedono solo quanto eri distante.</div></div></div>
     </div>
     <div class="sec-t">Notifiche</div>
@@ -1532,10 +1581,10 @@ function renderMe(){
       <div class="row"><div><b>Avvisi da chi è vicino</b><div class="meta">${wantAlerts()?'Ti avvisiamo quando qualcuno chiede o segnala qualcosa vicino a dove sei. Per farlo il database tiene solo la tua zona (circa 100 m), nessuno la vede.':'Spenti: non ricevi le domande fatte vicino a te.'}</div></div>
         <button class="sw ${wantAlerts()?'on':''}" data-act="alertToggle" role="switch" aria-checked="${wantAlerts()}" aria-label="Avvisi da chi è vicino"></button></div>
       ${wantAlerts()?`<div class="row" style="display:block"><b>Avvisami di domande entro</b><div class="seg" style="margin-top:8px">${[[500,'500 m'],[1000,'1 km'],[3000,'3 km'],[5000,'5 km']].map(([v,l])=>`<button class="${(PROF[myId]||{}).ar===v?'on':''}" data-act="alertRad" data-id="${v}">${l}</button>`).join('')}</div><div class="meta" style="margin-top:6px">Conta anche la zona scelta da chi chiede: vale la più piccola delle due.</div></div>`:''}
-      <div class="row"><div><b>Non disturbare 23–7 <span class="phase">Fase 2</span></b><div class="meta">Max 3 notifiche l'ora negli altri orari</div></div>${sw('quiet',db.me.quiet)}</div>
+      <div class="row soon"><div><b>Non disturbare 23–7 <span class="phase">In arrivo</span></b><div class="meta">Non ancora attivo: oggi le notifiche arrivano a qualsiasi ora. Per silenziarle usa la modalità Full immersione o Non disturbare del telefono.</div></div>${swSoon('Non disturbare')}</div>
     </div>
-    <div class="sec-t">Servizi della mappa</div>
-    <div class="box2"><div class="row" data-act="layers" style="cursor:pointer"><div><b>3D, traffico, webcam e riavvolgi</b><div class="meta">Traffico e webcam funzionano dopo aver inserito una volta le chiavi gratuite di TomTom e Windy nel database (istruzioni nel README).</div></div><span class="meta">›</span></div></div>
+    <div class="sec-t">Mappa</div>
+    <div class="box2"><div class="row" data-act="layers" style="cursor:pointer"><div><b>3D, traffico, webcam e riavvolgi</b><div class="meta">Scegli cosa vedere sulla mappa.</div></div><span class="meta">›</span></div></div>
     <div class="sec-t">Zone che segui</div>
     <div class="box2">${ZONES.map(z=>`<div class="row zone-row"><div class="pick" data-act="zoneShow" data-id="${z.id}"><div><b>${esc(z.name)}</b><div class="meta">Entro ${fmtD(z.radius_m)}${me?', a '+fmtD(dist(me,z))+' da te':''} · ${alive().filter(p=>dist(p,z)<=z.radius_m).length} attive ora</div></div></div><button class="small sec" data-act="zoneDel" data-id="${z.id}">Togli</button></div>`).join('')||'<div class="row"><div class="meta">Segui casa, lavoro o il tuo paese: ricevi le domande e le notizie di quella zona anche quando non ci sei.</div></div>'}
       <div class="row">${ZONES.length<10?`<button class="small pri" data-act="zoneNew">Segui la zona dove sono</button><button class="small sec" data-act="search">Cerca un posto</button>`:'<span class="meta">Puoi seguire al massimo 10 zone.</span>'}</div></div>
@@ -1546,13 +1595,18 @@ function renderMe(){
     <div class="sec-t">Account</div>
     <div class="box2">
       <div class="row"><div><b>${esc(myEmail)}</b><div class="meta">Accesso attivo · domande e risposte nel database condiviso</div></div><button class="small sec" data-act="logout">Esci</button></div>
-      <div class="row"><div><b>Accedi con Apple</b><div class="meta">Nell'app iPhone: niente password, email nascosta</div></div><span class="phase">Fase 2</span></div>
+      <div class="row soon"><div><b>Accedi con Apple</b><div class="meta">Arriverà con l'app per iPhone: niente password, email nascosta.</div></div><span class="phase">In arrivo</span></div>
       <div class="row" data-act="blockedList" style="cursor:pointer"><div><b>Utenti bloccati</b><div class="meta">${BLOCKS.length+db.blocked.length} bloccat${BLOCKS.length+db.blocked.length===1?'o':'i'} · non vedono dove sei e non vedi i loro contenuti</div></div><span class="meta">›</span></div>
       <div class="row"><div><b>Privacy</b><div class="meta">Cosa salviamo, per quanto tempo e i tuoi diritti</div></div><a class="small sec btnlink" href="privacy.html" target="_blank" rel="noopener">Informativa</a></div>
       <div class="row"><div><b>Elimina il mio account</b><div class="meta">Cancella profilo, domande, risposte, foto e posizione. Nei gruppi che hai creato l'amministratore diventa un altro membro. Non si può annullare.</div></div><button class="small sec red" data-act="delAccount">Elimina</button></div>
-      <div class="row"><button class="small sec red" data-act="reset">Ripristina amici e impostazioni di esempio</button></div>
     </div>
-    <p class="demo">Prototipo V17. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
+    <div class="sec-t">Modalità dimostrativa</div>
+    <div class="box2">
+      <div class="row"><div><b>Mostra i contenuti di esempio</b><div class="meta">${showDemo()?'Accesa: vedi anche domande, persone e avvisi finti con il bollino Esempio, utili per provare l’app.':'Spenta: vedi solo persone e contenuti veri.'}</div></div>
+        <button class="sw ${showDemo()?'on':''}" data-act="demoToggle" role="switch" aria-checked="${showDemo()}" aria-label="Mostra i contenuti di esempio"></button></div>
+      ${showDemo()?'<div class="row"><button class="small sec red" data-act="reset">Ripristina amici e impostazioni di esempio</button></div>':''}
+    </div>
+    <p class="demo">Prototipo V18. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
 }
 
 /* ---------- profilo di una persona ---------- */
@@ -1608,6 +1662,7 @@ function openPlace(id){
   openModal(`<span class="tag cat">${esc(pl.cat)}</span><h3>${esc(pl.name)}</h3>
     <div class="meta">${d!=null?'a '+fmtD(d)+' da te · ':''}${s?`${REP[s.type].l.toLowerCase()} secondo ${s.n} segnalazion${s.n===1?'e':'i'} nell'ultima ora`:'nessuna segnalazione nell\'ultima ora'}</div>
     <div style="margin-top:6px">${stHtml(pl)}</div>
+    <div class="spot-acts"><button class="pri" data-act="askPlace" data-id="${pl.id}" data-v="">Chiedi a chi è lì</button><button class="sec" data-act="zonePlace" data-id="${pl.id}">${ZONES.some(z=>dist(z,pl)<300)?'Zona seguita ✓':'Segui questa zona'}</button></div>
     <div class="eta" id="plEta"></div>
     <button class="sec" style="width:100%;margin-top:12px" data-act="whyAt" data-v="${pl.lat},${pl.lng}" data-id="${esc(pl.name)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-3px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg>Perché? Cerca i motivi qui</button>
     <dl class="kv">${pl.info.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
@@ -1618,14 +1673,14 @@ function openPlace(id){
     <label>Conversazioni qui (${posts.length})</label>
     ${posts.length?posts.map(p=>postCard(p)).join(''):'<p class="empty">Ancora nessuna. Fai la prima domanda.</p>'}
     <div class="btns"><button class="sec" data-close>Chiudi</button><button class="pri" data-act="askPlace" data-id="${pl.id}" data-v="">Chiedi a chi è lì</button></div>
-    <p class="demo">Info e segnalazioni di esempio</p>`,'place');
+    ${showDemo()?'<p class="demo">Info e segnalazioni di esempio</p>':''}`,'place');
   openId=id;fillEta($('#plEta'),pl);
   map.panTo([pl.lat,pl.lng]);
 }
 
 function openAsk(placeId,text,sp){
   const pl=placeId?db.places.find(x=>x.id===placeId):null;
-  if(!pl&&!sp&&!me){toast('Serve la posizione: usa ⊕ e tocca la mappa, oppure cerca un posto con la lente');return}
+  if(!pl&&!sp&&!me){openSearch('ask');return} // V18: senza GPS si sceglie prima il posto
   const label=pl?pl.name:sp?sp.name:placeLabel,defR='5000'; // V17: 500 m · 2 km · 5 km (consigliato) · 20 km, proposta di Giovanni del 01/12
   openModal(`<h3>${pl||sp?'Chiedi a chi è lì':'Cosa succede qui?'}</h3><div class="meta">📍 ${esc(label)}${sp?' · '+esc(short(sp.addr)):''}</div>
     <form id="askForm">
@@ -1688,7 +1743,7 @@ function openThread(id){
     ${p.resolved?`<div class="resbar">✓ Risolto${p.resolves?`, lo dicono ${p.resolves} person${p.resolves===1?'a':'e'}`:''}</div>`:''}
     ${p.cat==='smarrito'&&!p.resolved?`<button class="pri sosbtn" data-act="poster" data-id="${p.id}">Crea il volantino con QR</button>`:''}
     <div class="acts" style="margin-top:10px"><button class="ok ${p.myConfirm?'on':''}" data-act="react" data-id="${p.id}" data-v="confirm">✓ Confermo${p.confirms?' '+p.confirms:''}</button><button class="ok ${p.myResolve?'on':''}" data-act="react" data-id="${p.id}" data-v="resolved">Risolto${p.resolves?' '+p.resolves:''}</button></div>
-    <div class="acts"><button class="${p.voted?'on':''}" data-act="voteP" data-id="${p.id}">▲ Utile ${p.votes}</button><button class="${p.follow?'on':''}" data-act="follow" data-id="${p.id}" title="${p.follow?'Tocca per non ricevere più avvisi da questa discussione':'Tocca per ricevere un avviso a ogni risposta'}">${p.follow?'Segui ✓':p.muted?'Silenziata':'Segui'}</button><button data-act="share" data-id="${p.id}">Condividi</button><button data-act="whyPost" data-id="${p.id}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-3px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg>Perché?</button>${p.cat!=='smarrito'?`<button data-act="poster" data-id="${p.id}">Volantino QR</button>`:''}${p.by!=='me'?`<button data-act="flag" data-id="post" data-v="${p.id}">Segnala</button>`:`<button class="red" data-act="del" data-id="${p.id}">Elimina</button>`}</div>
+    <div class="acts"><button class="${p.voted?'on':''}" data-act="voteP" data-id="${p.id}">▲ Utile ${p.votes}</button><button class="${p.follow?'on':''}" data-act="follow" data-id="${p.id}" title="${p.follow?'Tocca per non ricevere più avvisi da questa discussione':'Tocca per ricevere un avviso a ogni risposta'}">${p.follow?'Segui ✓':p.muted?'Silenziata':'Segui'}</button><button data-act="moreT" aria-expanded="false" aria-controls="moreMenu" title="Altre azioni">⋯ Altro</button></div><div class="more-menu hide" id="moreMenu"><button data-act="share" data-id="${p.id}">↗ Condividi</button><button data-act="whyPost" data-id="${p.id}">? Perché succede? Cerca i motivi</button>${p.cat!=='smarrito'?`<button data-act="poster" data-id="${p.id}">▦ Volantino con QR</button>`:''}${p.by!=='me'?`<button class="red" data-act="flag" data-id="post" data-v="${p.id}">⚑ Segnala</button>`:`<button class="red" data-act="del" data-id="${p.id}">Elimina</button>`}</div>
     <label>${answers.length} rispost${answers.length===1?'a':'e'}</label>
     ${answers.length?answers.map(a=>{const au=user(a.by),near=a.d!=null&&a.d<=ERA_M;return`<div class="ans ${a.best?'best':''}">
       <div class="who"><span class="who" data-act="profile" data-id="${esc(a.by)}">${av(a.by)}<b>${esc(au.n)}</b></span>${near?'<span class="near">Era lì</span>':''}${a.best?'<span class="near">Migliore</span>':''}</div>
@@ -1717,33 +1772,108 @@ function searchPosts(q){const w=norm(q).split(' ').filter(x=>x.length>1).map(x=>
       if(!w.every(x=>hay.includes(' '+x)))return null;
       const score=(p.d!=null?Math.min(p.d,50000)/1000:10)+(now()-p.t)/H-(norm(p.text).includes(w.join(' '))?5:0)-p.votes-p.confirms;
       return{...p,score}}).filter(Boolean).sort((a,b)=>a.score-b.score)}
-function openSearch(){
-  openModal(`<h3>Cerca</h3>
-    <form id="qf" style="display:flex;gap:8px;margin-top:8px"><input id="q" type="search" enterkeyhint="search" placeholder="Es. Sant'Andrea, eventi, Trescore, coda" autocomplete="off"><button class="pri" style="flex:none">Cerca</button></form>
-    <div id="qposts"></div><div id="qloc"></div><div id="qgeo"></div><div class="btns"><button class="sec" data-close>Chiudi</button></div>`,'search');
-  const draw=()=>{const q=$('#q').value.trim().toLowerCase();
-    // V16: la ricerca guarda anche dentro domande e notizie (testo, posto, categoria), non solo i posti
-    const ps=searchPosts(q);
-    $('#qposts').innerHTML=q.length>=2?(ps.length?`<label>Domande e notizie (${ps.length})</label>`+ps.slice(0,12).map(p=>postCard(p)).join(''):'<p class="meta" style="margin-top:12px">Nessuna domanda o notizia attiva con queste parole.</p>'):'';
-    const r=withD(db.places).filter(p=>!q||(p.name+' '+p.cat).toLowerCase().includes(q)).sort((a,b)=>(a.d??0)-(b.d??0));
-    $('#qloc').innerHTML=r.length?'<label>Posti nell’app</label>'+r.map(p=>`<div class="row" data-act="place" data-id="${p.id}" style="cursor:pointer"><div><b>${esc(p.name)}</b><div class="meta">${esc(p.cat)}${p.d!=null?' · '+fmtD(p.d):''}</div></div>${stHtml(p)}</div>`).join(''):'';
-    if(!$('#qgeo').dataset.done)$('#qgeo').innerHTML=q.length>=2?'<p class="meta" style="margin-top:12px">Tocca Cerca per trovarlo in tutto il mondo.</p>':''};
-  $('#q').oninput=()=>{delete $('#qgeo').dataset.done;draw()};
-  $('#qf').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(q.length<2)return;$('#q').blur();
-    const box=$('#qgeo');box.dataset.done='1';box.innerHTML='<p class="meta" style="margin-top:12px">Cerco nel mondo…</p>';
-    try{let src='osm';geoRes=[];
-      try{const c=me||(()=>{const m=ml.getCenter();return{lat:m.lat,lng:m.lng}})(),t=await svc(`a=cerca&q=${encodeURIComponent(q)}&lat=${c.lat.toFixed(4)}&lng=${c.lng.toFixed(4)}`);
-        if(t.attiva&&t.risultati&&t.risultati.length){src='tomtom';geoRes=t.risultati.map(x=>({...x,src:'tomtom'}))}}catch(e){}
-      if(!geoRes.length){const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&limit=8&accept-language=it`);
+// V18: ricerca unica. Un solo elenco con posti (nell'app e nel mondo), domande attive e storico; un tocco sul posto apre la sua scheda
+// (o, se arrivi da "Chiedi" senza GPS, apre subito la domanda su quel posto).
+let searchMode='',srchT=0,srchSeq=0,histRes=[];
+const fmtDay=ms=>new Date(ms).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(ms).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const sresRow=(act,id,ic,title,meta,extra='')=>`<div class="sres${extra}" data-act="${act}" data-id="${id}" role="button" tabindex="0"><span class="ic">${ic}</span><div class="tx"><b>${title}</b><div class="meta">${meta}</div></div><span class="meta">›</span></div>`;
+function openSearch(mode){
+  searchMode=mode==='ask'?'ask':'';geoRes=[];histRes=[];
+  const ask=searchMode==='ask';
+  openModal(`<h3>${ask?'Dove vuoi chiedere?':'Cerca'}</h3>${ask?'<p class="meta">Non so dove sei: scegli il posto e la domanda arriva a chi è lì.</p>':''}
+    <form id="qf" style="display:flex;gap:8px;margin-top:8px"><input id="q" type="search" enterkeyhint="search" placeholder="${ask?'Es. Gorlago, stazione di Bergamo, Esselunga':'Posti, domande, notizie…'}" aria-label="Cerca" autocomplete="off"><button class="pri" style="flex:none">Cerca</button></form>
+    ${ask?'<button class="sec" style="width:100%;margin-top:10px" data-act="pickMap">📍 Tocca un punto sulla mappa</button>':''}
+    <div id="qloc"></div><div id="qposts"></div><div id="qhist"></div><div class="btns"><button class="sec" data-close>Chiudi</button></div>`,'search');
+  const draw=()=>{const q=$('#q').value.trim(),ql=q.toLowerCase();
+    const r=withD(db.places).filter(p=>!ql||norm(p.name+' '+p.cat).includes(norm(ql))).sort((a,b)=>(a.d??0)-(b.d??0)).slice(0,ql?5:6);
+    const app=r.map(p=>sresRow('splace',p.id,'📍',esc(p.name),esc(p.cat)+(p.d!=null?' · '+fmtD(p.d):'')+' · nell’app'));
+    const world=geoRes.slice(0,6).map((g,i)=>sresRow('geo',i,'🌍',esc(g.name),(g.cat?esc(g.cat)+' · ':'')+esc(short(g.addr)||g.addr||'')+(me?' · '+fmtD(dist(me,g)):'')));
+    const st=$('#qloc').dataset.st||'';
+    $('#qloc').innerHTML=(app.length||world.length||st?`<label>${ask?'Scegli il posto':'Posti'}</label>`:'')+app.join('')+world.join('')+
+      (st==='wait'?'<p class="meta" style="margin-top:8px">Cerco nel mondo…</p>':st==='none'?'<p class="meta" style="margin-top:8px">Nessun altro posto trovato. Prova a scriverlo in un altro modo.</p>':st==='err'?'<p class="meta" style="margin-top:8px">Ricerca nel mondo non disponibile ora, riprova tra poco.</p>':
+       q.length>=2&&!world.length?'<p class="meta" style="margin-top:8px">Non lo trovi? Tocca Cerca per cercarlo in tutto il mondo.</p>':'')+
+      (world.length?`<p class="demo">Ricerca © ${geoRes[0].src==='tomtom'?'TomTom':'OpenStreetMap'}</p>`:'');
+    if(ask){$('#qposts').innerHTML='';$('#qhist').innerHTML='';return}
+    // V16: la ricerca guarda anche dentro domande e notizie (testo, posto, categoria)
+    const ps=q.length>=2?searchPosts(q):[];
+    $('#qposts').innerHTML=q.length>=2?(ps.length?`<label>Domande e notizie attive (${ps.length})</label>`+ps.slice(0,8).map(p=>sresRow('thread',p.id,p.type==='n'?'📰':'❓',esc(p.text),esc(p.place.split(' · ')[0])+' · '+ago(p.t)+' · '+p.answers.length+' rispost'+(p.answers.length===1?'a':'e'))).join(''):'<p class="meta" style="margin-top:12px">Nessuna domanda o notizia attiva con queste parole.</p>'):'';
+    $('#qhist').innerHTML=histRes.length?`<label>Chiuse o scadute (ultimi 30 giorni)</label>`+histRes.slice(0,6).map(histRow).join(''):''};
+  const typeahead=()=>{clearTimeout(srchT);const q=$('#q').value.trim(),seq=++srchSeq;
+    if(q.length<3){geoRes=[];histRes=[];draw();return}
+    // V18: suggerimenti mentre scrivi solo con TomTom (servizio nostro); OpenStreetMap solo quando tocchi Cerca, come chiedono le sue regole
+    srchT=setTimeout(async()=>{
+      const [t,h]=await Promise.all([worldTT(q).catch(()=>[]),searchMode==='ask'?[]:fetchHist(q).catch(()=>[])]);
+      if(seq!==srchSeq||!$('#q'))return;geoRes=t;histRes=h;draw()},550)};
+  $('#q').oninput=()=>{delete $('#qloc').dataset.st;draw();typeahead()};
+  $('#qf').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim();if(q.length<2)return;$('#q').blur();clearTimeout(srchT);const seq=++srchSeq;
+    const box=$('#qloc');box.dataset.st='wait';draw();
+    try{let g=await worldTT(q).catch(()=>[]);
+      if(!g.length){const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&limit=8&accept-language=it`);
         const j=await r.json();
-        geoRes=j.map(x=>({name:x.name||String(x.display_name).split(',')[0],addr:x.display_name,lat:+x.lat,lng:+x.lon,type:x.addresstype||x.type,bbox:(x.boundingbox||[]).map(Number),src:'osm'}))}
-      box.innerHTML='<label>Nel mondo</label>'+(geoRes.length?geoRes.map((g,i)=>`<div class="row" data-act="geo" data-id="${i}" style="cursor:pointer"><div><b>${esc(g.name)}</b><div class="meta">${g.cat?esc(g.cat)+' · ':''}${esc(short(g.addr))}${me?' · '+fmtD(dist(me,g)):''}</div>${g.hours?`<div class="meta">${hoursTxt(g.hours)}</div>`:''}</div><span class="meta">›</span></div>`).join(''):'<p class="empty">Nessun posto trovato. Prova a scriverlo in un altro modo.</p>')+
-        (geoRes[0]&&geoRes[0].src==='tomtom'?'<p class="demo">Ricerca © TomTom</p>':'<p class="demo">Ricerca © OpenStreetMap</p>');
-    }catch(err){box.innerHTML='<p class="empty">Ricerca non disponibile ora, riprova tra poco.</p>'}};
-  draw();setTimeout(()=>$('#q').focus(),60);
+        g=j.map(x=>({name:x.name||String(x.display_name).split(',')[0],addr:x.display_name,lat:+x.lat,lng:+x.lon,type:x.addresstype||x.type,bbox:(x.boundingbox||[]).map(Number),src:'osm'}))}
+      const h=searchMode==='ask'?[]:await fetchHist(q).catch(()=>[]);
+      if(seq!==srchSeq||!$('#q'))return;geoRes=g;histRes=h;box.dataset.st=g.length?'':'none';
+    }catch(err){if(seq!==srchSeq||!$('#q'))return;box.dataset.st='err'}
+    draw()};
+  draw();setTimeout(()=>$('#q')&&$('#q').focus(),60);
 }
+async function worldTT(q){const c=me||(()=>{const m=ml.getCenter();return{lat:m.lat,lng:m.lng}})();
+  const t=await svc(`a=cerca&q=${encodeURIComponent(q)}&lat=${c.lat.toFixed(4)}&lng=${c.lng.toFixed(4)}`);
+  return t&&t.attiva&&t.risultati?t.risultati.map(x=>({...x,src:'tomtom'})):[]}
+
+/* V18: scegli il punto sulla mappa (per chiedere senza GPS) */
+let pickMode=false;
+function startPick(){closeModal();pickMode=true;searchMode='';setTab('map');setSheet('min');
+  let b=$('#pickbar');if(!b){b=document.createElement('div');b.id='pickbar';b.className='pickbar';document.body.appendChild(b)}
+  b.innerHTML='<b>Tocca il punto sulla mappa dove vuoi chiedere</b><button data-act="pickCancel">Annulla</button>';b.classList.remove('hide')}
+function stopPick(){pickMode=false;const b=$('#pickbar');if(b)b.classList.add('hide')}
+function pickAt(lat,lng){stopPick();
+  spot={name:'Punto scelto sulla mappa',addr:'',lat,lng,type:'pin',bbox:[],src:'map'};
+  if(spotMarker)map.removeLayer(spotMarker);
+  spotMarker=L.marker([lat,lng],{icon:L.divIcon({className:'',html:'<div class="spot-pin"></div>',iconSize:[34,34],iconAnchor:[17,34]}),zIndexOffset:900}).on('click',openSpot).addTo(map);
+  openAsk(null,'',spot)}
+
+/* V18: storico delle domande chiuse o scadute (ultimi 30 giorni, sola lettura) */
+let HIST=null,histLoading=false;
+async function fetchHist(q){
+  let x=sb.from('posts').select('id,kind,category,place_label,lat,lng,body,author_id,demo_author,best_answer_id,created_at,expires_at,photo_url')
+    .eq('is_demo',false).lt('expires_at',iso(now())).gte('created_at',iso(now()-30*24*H)).order('expires_at',{ascending:false}).limit(q?20:40);
+  const s=String(q||'').replace(/[%*,()."'\\]/g,' ').trim();
+  if(s)x=x.or(`body.ilike.*${s}*,place_label.ilike.*${s}*`);
+  const r=await x;if(r.error)throw r.error;
+  const ids=r.data.map(p=>p.id);let rs=[],ac={};
+  if(ids.length){const [a,b]=await Promise.all([sb.from('post_reactions').select('post_id,user_id,kind').in('post_id',ids),sb.from('answers').select('post_id').in('post_id',ids)]);
+    rs=a.data||[];(b.data||[]).forEach(z=>ac[z.post_id]=(ac[z.post_id]||0)+1)}
+  return r.data.map(p=>{const res=rs.filter(z=>z.post_id===p.id&&z.kind==='resolved');
+    return{id:p.id,type:p.kind,cat:p.category,place:p.place_label||'',lat:p.lat,lng:p.lng,text:p.body,photo:p.photo_url,by:whoH(p),
+      t:Date.parse(p.created_at),exp:Date.parse(p.expires_at),best:p.best_answer_id,n:ac[p.id]||0,
+      resolved:res.some(z=>z.user_id===p.author_id)||res.length>=2}}).filter(p=>!blockedSet().has(p.by))}
+const blockedSet=()=>new Set([...db.blocked,...BLOCKS]),whoH=r=>r.author_id?(r.author_id===myId?'me':r.author_id):r.demo_author;
+const histRow=p=>sresRow('hist',p.id,p.resolved?'✓':'🕓',esc(p.text),esc(p.place.split(' · ')[0])+' · '+(p.resolved?'risolta':'scaduta')+' il '+fmtDay(p.exp)+' · '+p.n+' rispost'+(p.n===1?'a':'e'),' histrow');
+async function loadHist(){if(histLoading)return;histLoading=true;
+  try{HIST=await fetchHist('')}catch(e){HIST='err'}histLoading=false;if(tab==='feed'&&feedF==='hist')renderFeed()}
+async function openHist(id){
+  const p=(Array.isArray(HIST)?HIST:[]).concat(histRes).find(x=>x.id===id);if(!p)return;
+  openModal(`<p class="meta">Carico…</p>`,'hist');
+  const r=await sb.from('answers').select('id,body,distance_m,author_id,demo_author,created_at,photo_url').eq('post_id',id).order('created_at',{ascending:true});
+  if(modalKind!=='hist')return;
+  const ans=(r.data||[]).map(a=>({id:a.id,by:whoH(a),text:a.body,photo:a.photo_url,t:Date.parse(a.created_at),d:a.distance_m,best:a.id===p.best}))
+    .filter(a=>!blockedSet().has(a.by)).sort((a,b)=>(b.best-a.best)||(a.t-b.t));
+  const u=user(p.by),again={name:p.place.split(' · ')[0]||'Questo posto',addr:'',lat:p.lat,lng:p.lng,type:'pin',bbox:[]};
+  histAgain=again;
+  openModal(`<div class="facts"><span class="tag hist">${p.resolved?'✓ Risolta':'Scaduta'} il ${fmtDay(p.exp)}</span>${CATS[p.cat]?`<span class="tag cat">${esc(CATS[p.cat])}</span>`:''}</div>
+    <div class="who" style="margin-top:10px">${av(p.by)}<div><b>${esc(u.n)}</b><div class="meta">${p.type==='n'?'Notizia':'Domanda'} del ${fmtDay(p.t)}</div></div></div>
+    <h3>${fmtTxt(p.text)}</h3>${p.photo?`<a href="${esc(p.photo)}" target="_blank" rel="noopener"><img class="timg" src="${esc(p.photo)}" alt="Foto allegata"></a>`:''}
+    <div class="meta">📍 ${esc(p.place)}</div>
+    <label>${ans.length} rispost${ans.length===1?'a':'e'}</label>
+    ${ans.length?ans.map(a=>`<div class="ans ${a.best?'best':''}"><div class="who">${av(a.by)}<b>${esc(user(a.by).n)}</b>${a.d!=null&&a.d<=ERA_M?'<span class="near">Era lì</span>':''}${a.best?'<span class="near">Migliore</span>':''}</div>
+      <p>${fmtTxt(a.text)}</p>${a.photo?`<a href="${esc(a.photo)}" target="_blank" rel="noopener"><img class="aimg" src="${esc(a.photo)}" alt="Foto della risposta" loading="lazy"></a>`:''}<div class="meta">${a.d!=null?'da '+fmtD(a.d)+' dal posto · ':''}${fmtDay(a.t)}</div></div>`).join(''):'<p class="empty">Nessuno ha risposto in tempo.</p>'}
+    <p class="meta" style="margin-top:12px">Questa discussione è chiusa: non si può più rispondere. Se ti serve ancora, chiedi di nuovo.</p>
+    <div class="btns"><button class="sec" data-close>Chiudi</button><button class="pri" data-act="histAgain" data-v="${esc(p.text)}">Chiedi di nuovo qui</button></div>`,'hist');
+}
+let histAgain=null;
 function showSpot(){
-  const s=spot,b=s.bbox;
+  const s=spot,b=s.bbox||[];
   if(b.length===4&&AREA.includes(s.type))map.fitBounds([[b[0],b[2]],[b[1],b[3]]],{maxZoom:15});else map.setView([s.lat,s.lng],16);
   if(spotMarker)map.removeLayer(spotMarker);
   spotMarker=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:'<div class="spot-pin"></div>',iconSize:[34,34],iconAnchor:[17,34]}),zIndexOffset:900}).on('click',openSpot).addTo(map);
@@ -1756,6 +1886,7 @@ function openSpot(){
   const qs=big?['Cosa succede oggi qui?','C\'è traffico per arrivare?','C\'è qualche evento?']:['C\'è coda adesso?','È aperto?','C\'è tanta gente?','Si trova parcheggio?'];
   openModal(`<span class="tag cat">${s.cat?esc(s.cat):s.src==='tomtom'?'Cercato su TomTom':'Cercato su OpenStreetMap'}</span><h3>${esc(s.name)}</h3>
     <div class="meta">${esc(short(s.addr))}${d!=null?' · a '+fmtD(d)+' da te':''}</div>
+    <div class="spot-acts"><button class="pri" data-act="askSpot" data-v="">Chiedi a chi è lì</button><button class="sec" data-act="zoneSpot">${ZONES.some(z=>dist(z,s)<300)?'Zona seguita ✓':'Segui questa zona'}</button></div>
     ${s.hours||s.phone||s.url?`<div class="spot-info">${s.hours?`<div class="meta">${hoursTxt(s.hours)}</div>`:''}${s.phone?`<div class="meta"><a href="tel:${esc(s.phone.replace(/[^+\d]/g,''))}">${esc(s.phone)}</a></div>`:''}${s.url?`<div class="meta"><a href="${esc(/^https?:/.test(s.url)?s.url:'https://'+s.url)}" target="_blank" rel="noopener">Sito web</a></div>`:''}</div>`:''}
     <div class="eta" id="spEta"></div>
     <p class="meta" style="margin-top:8px">Non serve essere qui: la domanda arriva a chi è in zona.</p>
@@ -1765,7 +1896,6 @@ function openSpot(){
     ${pls.length?`<label>Posti nell'app qui intorno</label>${pls.map(p=>`<div class="row" data-act="place" data-id="${p.id}" style="cursor:pointer"><div><b>${esc(p.name)}</b><div class="meta">${esc(p.cat)}</div></div>${stHtml(p)}</div>`).join('')}`:''}
     <label>Conversazioni entro ${fmtD(R)} (${posts.length})</label>
     ${posts.length?posts.map(p=>postCard(p)).join(''):'<p class="empty">Ancora nessuna. Fai la prima domanda.</p>'}
-    <button class="sec" style="width:100%;margin-top:12px" data-act="zoneSpot">${ZONES.some(z=>dist(z,s)<300)?'Segui già questa zona ✓':'Segui questa zona'}</button>
     <div class="btns"><button class="sec" data-close>Chiudi</button><button class="pri" data-act="askSpot" data-v="">Chiedi a chi è lì</button></div>`,'spot');
   fillEta($('#spEta'),s);
 }
@@ -1779,7 +1909,15 @@ const actions={
   locate:()=>{if(!me){if(geoState!=='ok'){setTab('map');setSheet('min');renderGeoCard()}toast(geoState==='denied'?'Serve il permesso di posizione: guarda le istruzioni nel pannello':'Posizione non ancora trovata');return}
     followMe=true;syncFollowBtn();lastFollow={...me};ml.easeTo({center:[me.lng,me.lat],zoom:Math.max(ml.getZoom(),15.5),duration:700})},
   geoRetry:()=>retryGeo(),
+  meView:v=>{meView=v==='settings'?'settings':'profile';renderMe();scrollTo({top:0});const vm=$('#v-me');if(vm)vm.scrollTop=0},
+  demoToggle:async()=>{db.me.demo=!showDemo();save();if(await load())render();toast(showDemo()?'Modalità dimostrativa accesa: vedi anche i contenuti di esempio':'Modalità dimostrativa spenta: vedi solo contenuti veri')},
   replyTo:(ta,id)=>mentionInto($('#'+ta),id),
+  moreT:(_,__,el)=>{const m=$('#moreMenu');if(!m)return;m.classList.toggle('hide');const b=document.querySelector('[data-act="moreT"]');if(b)b.setAttribute('aria-expanded',String(!m.classList.contains('hide')))},
+  pickMap:()=>startPick(),pickCancel:()=>stopPick(),
+  hist:id=>openHist(id),
+  histAgain:(_,v)=>{if(histAgain){closeModal();map.setView([histAgain.lat,histAgain.lng],15);openAsk(null,v,histAgain)}},
+  zonePlace:id=>{const pl=db.places.find(x=>x.id===id);if(!pl)return;if(ZONES.some(z=>dist(z,pl)<300)){toast('Segui già questa zona');return}
+    openZoneNew({name:pl.name,lat:pl.lat,lng:pl.lng,where:pl.name,big:false})},
   invClose:()=>{invPost=null;renderInvite()},
   pickHere:()=>{if(!simMode)actions.sim();setSheet('min')},
   sheetUp:()=>{const sh=$('#sheet');if(sh._drag&&now()-sh._drag<400)return;setSheet(sheetState()==='min'?'mid':'min')},
@@ -1788,7 +1926,7 @@ const actions={
     toast(simMode?'Tocca la mappa per spostarti: amici e avvisi continuano a vedere la tua posizione vera':'Torno al GPS')},
   sheet:()=>{const sh=$('#sheet');if(sh._drag&&now()-sh._drag<400)return;const st=sheetState();setSheet(st==='min'?'mid':st==='mid'?'max':'min')},
   tab:id=>{closeModal();setTab(id)},
-  feedF:id=>{feedF=id;render()},feedCat:id=>{feedCat=id;render()},
+  feedF:id=>{feedF=id;render();if(id==='hist'){HIST=null;loadHist()}const c=document.querySelector('#v-feed .chip.on');if(c&&c.scrollIntoView)c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})},feedCat:id=>{feedCat=id;render()},
   readAll:async()=>{db.notifs.forEach(n=>n.read=true);save();const un=NOTIFS.filter(n=>!n.read),ids=un.map(n=>n.dbId);clearBadge();
     if(ids.length)await quick(()=>{un.forEach(n=>n.read=true);return()=>un.forEach(n=>n.read=false)},sb.from('notifications').update({read_at:iso(now())}).in('id',ids));else render()},
   report:async(id,v)=>{if(await run(sb.from('place_reports').insert({place_id:id,status:v,author_id:myId}),'Grazie! Segnalazione “'+REP[v].l+'” salvata'))openPlace(id)},
@@ -1899,7 +2037,8 @@ const actions={
   pushOff:async()=>{const sub=swReg&&await swReg.pushManager.getSubscription();
     if(sub){await sb.from('push_subscriptions').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}
     setPushOffByUser(true);pushState='off';render();toast('Notifiche disattivate su questo telefono')},
-  geo:i=>{const r=geoRes[+i];if(!r)return;spot=r;closeModal();showSpot()},
+  geo:i=>{const r=geoRes[+i];if(!r)return;spot=r;closeModal();if(searchMode==='ask'){searchMode='';map.setView([r.lat,r.lng],15);openAsk(null,'',r)}else showSpot()},
+  splace:id=>{if(searchMode==='ask'){searchMode='';closeModal();openAsk(id,'')}else openPlace(id)},
   spot:()=>openSpot(),
   askSpot:(_,v)=>openAsk(null,v,spot),
   fAccept:k=>{db.friends[k]='friend';save();toast('Ora tu e '+U[k].n+' siete amici');render()},
@@ -1945,7 +2084,8 @@ const actions={
   share:async id=>{const p=db.posts.find(x=>x.id===id);if(!p)return;const url=APP_URL+'#post='+id,text=(p.type==='n'?'Notizia':'Domanda')+' su '+p.place+': '+p.text;
     try{if(navigator.share){await navigator.share({title:'App Locale',text,url});return}
       await navigator.clipboard.writeText(text+'\n'+url);toast('Link copiato: incollalo dove vuoi')}catch(e){if(e&&e.name!=='AbortError')toast('Non riesco a condividere da qui')}},
-  showFriend:id=>{const l=LOC[id];if(!l)return;closeModal();setTab('map');map.setView([l.lat,l.lng],l.area?14:16)},
+  showFriend:id=>{const l=LOC[id];if(!l){toast(user(id).n+' non sta condividendo la posizione adesso');return}
+    closeModal();if(mapF!=='all'&&mapF!=='friends')mapF='all';setTab('map');map.setView([l.lat,l.lng],l.area?14:16)},
   shareToggle:async(_,v)=>{const on=!wantShare();
     if(on&&v!=='ok'){openModal(`<h3>Mostrare la tua posizione agli amici?</h3><p class="meta">I tuoi amici ti vedranno sulla mappa (in modo esatto o solo la zona, a tua scelta). Gli altri utenti no. Puoi spegnerla quando vuoi e viene cancellata subito. <a href="privacy.html" target="_blank" rel="noopener">Informativa privacy</a></p>
       <div class="btns"><button class="sec" data-close>Annulla</button><button class="pri" data-act="shareToggle" data-v="ok">Accendi</button></div>`,'shareAsk');return}

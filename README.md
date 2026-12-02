@@ -2,7 +2,21 @@
 
 Prototipo web dell'app basata sulla posizione di Alessandro e Giovanni.
 
-**Ultima: V17 – menzioni, raggi nuovi, "Era lì" a 500 m, domande che aspettano te** (basta unire il ramo v17-menzioni-raggi; la parte nel database è già attiva)
+**Ultima: V18 – correzioni dal test esterno del 02/12** (basta unire il ramo v18-prova-esterna; nessuna modifica al database)
+- Pin fermi sul posto quando si fa zoom (prima si spostavano: lo stile dei pin vinceva sul posizionamento della mappa).
+- Toccando un amico la mappa va davvero da lui (prima il movimento si interrompeva).
+- "Chiedi a chi è qui" senza GPS: si sceglie prima il posto (ricerca o "Tocca un punto sulla mappa"), poi si scrive la domanda.
+- Ricerca unica: in un solo elenco posti nell'app, posti nel mondo (TomTom mentre scrivi, dopo una breve pausa; OpenStreetMap solo toccando Cerca), domande attive e storico. Un tocco sul posto apre la sua scheda.
+- Scheda del posto: "Chiedi a chi è lì" e "Segui questa zona" in alto, ben visibili.
+- Discussione: Utile, Segui, Confermo e Risolto restano in vista; Condividi, Perché?, Volantino QR e Segnala sono nel menu "⋯ Altro".
+- Profilo più corto (foto, punti, amici, persone) e schermata Impostazioni separata (posizione, privacy, notifiche, mappa, zone, moderazione, account).
+- Non disturbare, Modalità anonima e Accedi con Apple: visibili ma disattivati, con "In arrivo".
+- Contenuti di esempio nascosti di base; si vedono accendendo "Modalità dimostrativa" in Impostazioni.
+- Tolte dall'interfaccia le istruzioni da sviluppatore (chiavi TomTom/Windy, README): ora "non disponibile al momento".
+- Storico: chip "Storico" nel feed e risultati nella ricerca con le domande chiuse o scadute degli ultimi 30 giorni, con data, risposte e "Era lì"; in sola lettura, con "Chiedi di nuovo qui".
+- Prove: `tests/browser/test_v18.py` (39 OK); V13-V17 ripassate (aggiornate per Impostazioni e menu ⋯). V17 archiviata in /v17/.
+
+V17 – menzioni, raggi nuovi, "Era lì" a 500 m, domande che aspettano te
 - Menzioni con @nomeutente in domande, notizie, risposte e messaggi dei gruppi. Mentre scrivi "@" l'app suggerisce chi partecipa alla discussione e gli amici (i più vicini al posto per primi); chiunque altro solo scrivendo il nome utente esatto. Sotto le risposte c'è "Rispondi a @nome". I nomi taggati sono evidenziati e aprono il profilo.
 - Il database avvisa chi è taggato ("ti ha menzionato"), anche se ha silenziato la discussione; al massimo 5 menzioni per messaggio; niente avvisi tra persone bloccate; nei gruppi solo ai membri; un solo avviso per persona e messaggio.
 - Raggio della domanda: 500 m, 2 km, 5 km (consigliato, scelto in partenza), 20 km (proposta provvisoria di Giovanni del 01/12).
