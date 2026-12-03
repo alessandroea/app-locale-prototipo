@@ -48,3 +48,10 @@ Ultimo risultato (01/12/2026): SQL V17 7 OK; browser V17 17 ok, V16 34 ok, V15 2
 Pin fermi con lo zoom, tocco sull'amico, "Chiedi" senza GPS (scelta del posto e tocco sulla mappa), Impostazioni "In arrivo", contenuti di esempio nascosti e modalità dimostrativa, nessuna istruzione tecnica, menu ⋯, Profilo + Impostazioni, scheda del posto, ricerca unica (TomTom solo dopo una pausa), storico in sola lettura.
 `test_v13.py` e `test_v16.py` aprono ora Impostazioni prima di blocchi, moderazione, account e privacy; `test_v13.py` apre il menu ⋯ prima di Segnala. Il finto Supabase accetta `gte` e `ilike`.
 Ultimo risultato (02/12/2026): browser V18 39 ok, V17 17 ok, V16 34 ok, V15 21 ok, V14 13 ok, V13 29 ok.
+
+## V19 – `tests/browser/test_v19.py`
+Voci Mappa, Home, Amici; in Mappa la scheda del pin toccato nel pannello (uno alla volta) senza aprire la finestra; posti con stato live nascosti; paese in grande e via in piccolo;
+Home (vicine, zone seguite e mie) e Amici (ovunque) dalla più recente; SOS nel pallino rosso Urgenti; tocco su una domanda = mappa sul pin + domanda aperta;
+SOS chiuso da chi l'ha creato fuori da mappa ed elenchi e nello storico; dalla Mappa l'intestazione apre Home. Con `--shots` salva le schermate in /tmp/v19shots.
+`test_v16.py`: "toccando il pannello si apre" accetta anche il pannello a tutta altezza (dalla Mappa si apre Home).
+Ultimo risultato (03/12/2026): browser V19 38 ok, V18 39 ok, V17 17 ok, V16 34 ok, V15 21 ok, V14 12 ok, V13 29 ok.

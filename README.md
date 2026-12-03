@@ -2,7 +2,17 @@
 
 Prototipo web dell'app basata sulla posizione di Alessandro e Giovanni.
 
-**Ultima: V18 – correzioni dal test esterno del 02/12** (basta unire il ramo v18-prova-esterna; nessuna modifica al database)
+**Ultima: V19 – Mappa, Home, Amici (proposta di Giovanni del 03/12)** (basta unire il ramo v19-mappa-home-amici; nessuna modifica al database)
+- In alto, sotto la ricerca, le voci (nomi provvisori) **Mappa, Home, Amici** al posto di Tutto, Urgenti, Amici.
+- **Mappa**: il pannello resta ridotto con "Chiedi a chi è qui". Toccando un pin sulla mappa, la sua scheda compare nel pannello, un pin alla volta (× o un tocco sulla mappa vuota la chiude; un tocco sulla scheda apre la domanda). Toccando l'intestazione o tirando su il pannello si passa a Home.
+- **Home**: domande e notizie entro 20 km, delle zone che segui e le tue, dalla più recente. **Amici**: domande e notizie degli amici, ovunque, dalla più recente, con gli amici sulla mappa.
+- **Urgenti**: SOS ed emergenze non risolti non stanno più nell'elenco ma in un pallino rosso "Urgenti" con il numero, a destra del titolo, sia in Home sia in Amici; "N attive" è accanto al titolo. Toccando il pallino si vedono solo gli urgenti (anche sulla mappa); "Tutte" torna indietro.
+- Toccando una domanda nell'elenco la mappa va sul suo pin e si apre la domanda (idea del 02/12).
+- Un SOS (o un'emergenza) segnato Risolto da chi l'ha creato esce dalla mappa e dagli elenchi e compare nello Storico (prima restava con il bollino grigio). Se lo segna un altro utente non cambia nulla per ora.
+- Intestazione del luogo: il paese o la città in grande, la via in piccolo. "Posti con stato live" tolti per ora (il codice resta).
+- Prove: `tests/browser/test_v19.py` (38 OK); V13-V18 ripassate (test_v16 aggiornato: dalla Mappa l'intestazione apre Home). V18 archiviata in /v18/.
+
+V18 – correzioni dal test esterno del 02/12
 - Pin fermi sul posto quando si fa zoom (prima si spostavano: lo stile dei pin vinceva sul posizionamento della mappa).
 - Toccando un amico la mappa va davvero da lui (prima il movimento si interrompeva).
 - "Chiedi a chi è qui" senza GPS: si sceglie prima il posto (ricerca o "Tocca un punto sulla mappa"), poi si scrive la domanda.

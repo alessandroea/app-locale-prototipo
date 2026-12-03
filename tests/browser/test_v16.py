@@ -42,7 +42,7 @@ async def main():
         check('nel pannello ridotto: "Cosa succede intorno a me" e il riassunto', 'Cosa succede intorno a me' in (await page.text_content('#sheet')) and ('qui intorno' in pulse or 'tranquillo' in pulse), pulse)
         if SHOTS: await page.screenshot(path=f'{OUT}/02_home.png')
         await page.click('#sheet .here'); await page.wait_for_timeout(500)
-        check('toccando il pannello si apre', await ev(page, "sheetState()") == 'mid')
+        check('toccando il pannello si apre', await ev(page, "sheetState()") in ('mid', 'max'))  # V19: dalla Mappa si apre Home, a tutta altezza
         await page.click('#sheet .here'); await page.wait_for_timeout(500)
         pad = await ev(page, "ml.getPadding().bottom")
         check('la mappa lascia spazio al pannello (il tuo puntatore resta sopra)', pad > 150, pad)
