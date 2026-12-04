@@ -2,7 +2,17 @@
 
 Prototipo web dell'app basata sulla posizione di Alessandro e Giovanni.
 
-**Ultima: V19 – Mappa, Home, Amici (proposta di Giovanni del 03/12)** (basta unire il ramo v19-mappa-home-amici; nessuna modifica al database)
+**Ultima: V20 – SOS risolto da altri, ricerca sulla mappa, luoghi nelle risposte, # e "Era lì" (04/12)**
+Prima di unire il ramo v20-sos-ricerca-luoghi: eseguire `supabase/16_v20_sos_luogo_avvisi.sql` nello SQL Editor di Supabase (compatibile con la V19 online), poi `tests/sql/v20_test.sql` per la verifica.
+- **SOS segnato Risolto da un altro utente**: chi l'ha creato riceve l'avviso "dice che il tuo SOS è risolto. Confermi?" (anche se ha silenziato la discussione) e nella domanda trova "✓ Sì, è risolto" e "Non ancora". Chi guarda vede "aspettiamo la conferma di …" e il tag "Risolto? In attesa". Se chi l'ha creato non risponde, dopo 2 ore l'SOS si chiude da solo e va nello Storico. "Non ancora" ferma l'orologio e avvisa chi l'aveva segnato risolto. Per gli SOS non bastano più due "Risolto" qualsiasi; per le altre domande resta come prima.
+- **Ricerca di un posto o di una zona**: la mappa va lì con il cerchio del raggio (5 km per un paese o una città, 1,5 km per un posto) e i pin presenti, e nel pannello compare una scheda breve con quante conversazioni ci sono, "Chiedi a chi è lì", "Segui" e "Scheda" (la scheda completa di prima). × la toglie.
+- **Avvisi**: raggio di partenza 500 m (prima 1 km; i profili ancora al vecchio valore passano a 500 m). In Impostazioni è scritto che vale solo per gli avvisi: mappa ed elenco mostrano tutto.
+- **Risposta con un luogo**: sotto la risposta "📍 Aggiungi un posto (es. dove andare)" apre la stessa ricerca dei posti (TomTom dopo una pausa) e poi torna alla risposta con il testo già scritto. Nella risposta il posto si tocca e apre la mappa lì, con i pin intorno.
+- **Parole chiave e #**: ogni domanda ha parole chiave ricavate da #parole scritte, giochi e attività (poker, burraco…) e parole della categoria, toccabili. Scrivendo "#pok" nella ricerca escono subito domande, notizie ed eventi con quella parola, senza chiamare TomTom; anche senza # il pin esce dopo poche lettere. Mentre scrivi una domanda: "Si troverà anche cercando #…".
+- **"Era lì"**: legato alla zona della domanda, al massimo 2 km (500 m → 500 m, 2 km → 2 km, 5 e 20 km → 2 km). È solo un contrassegno.
+- Prove: `tests/browser/test_v20.py` (46 OK); V13-V19 ripassate (test_v17 e test_v18 aggiornati per "Era lì" e per la ricerca sulla mappa). V19 archiviata in /v19/.
+
+V19 – Mappa, Home, Amici (proposta di Giovanni del 03/12)
 - In alto, sotto la ricerca, le voci (nomi provvisori) **Mappa, Home, Amici** al posto di Tutto, Urgenti, Amici.
 - **Mappa**: il pannello resta ridotto con "Chiedi a chi è qui". Toccando un pin sulla mappa, la sua scheda compare nel pannello, un pin alla volta (× o un tocco sulla mappa vuota la chiude; un tocco sulla scheda apre la domanda). Toccando l'intestazione o tirando su il pannello si passa a Home.
 - **Home**: domande e notizie entro 20 km, delle zone che segui e le tue, dalla più recente. **Amici**: domande e notizie degli amici, ovunque, dalla più recente, con gli amici sulla mappa.

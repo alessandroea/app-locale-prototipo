@@ -133,8 +133,12 @@ async def main():
         check('ricerca: dopo una pausa compaiono i posti nel mondo (TomTom)', 'Stazione di Bergamo' in ql and len(CERCA) == n0 + 1, (ql[:150], len(CERCA) - n0))
         if SHOTS: await page.screenshot(path=f'{OUT}/05_ricerca.png')
         await page.click('#qloc .sres[data-act="geo"]'); await page.wait_for_timeout(1000)
+        # V20: un tocco sul posto punta la mappa lì e mostra una scheda breve nel pannello; "Scheda" apre quella completa
+        sc = await page.text_content('#pinSel') or ''
+        check('ricerca: un tocco sul posto mostra la scheda con Chiedi e Segui', 'Stazione di Bergamo' in sc and 'Chiedi a chi è lì' in sc and 'Segui' in sc, sc[:120])
+        await page.click('#pinSel [data-act="spotInfo"]'); await page.wait_for_timeout(500)
         sp = await page.text_content('.mbox') or ''
-        check('ricerca: un tocco sul posto apre la sua scheda con Chiedi e Segui', 'Stazione di Bergamo' in sp and await page.locator('.mbox .spot-acts').count() == 1, sp[:120])
+        check('ricerca: da "Scheda" la scheda completa con Chiedi e Segui', 'Stazione di Bergamo' in sp and await page.locator('.mbox .spot-acts').count() == 1, sp[:120])
         await ev(page, "closeModal()"); await page.wait_for_timeout(250)
 
         # ---------- 3. "Chiedi" senza GPS: prima si sceglie il posto

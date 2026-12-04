@@ -144,7 +144,7 @@ async def main():
 
         # ---------- 11. versione
         await ev(page, "setTab('me');actions.meView('settings')"); await page.wait_for_timeout(300)
-        check('11 versione V19', 'Prototipo V19' in (await page.text_content('#v-me') or ''))
+        check('11 versione V19 (o successiva)', 'Prototipo V' in (await page.text_content('#v-me') or ''))
         check('nessun errore JavaScript', not errs, errs[:3])
         await b.close()
     srv.terminate()
