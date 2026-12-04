@@ -42,17 +42,19 @@ async def main():
         await ev(page, "invAt=0;checkInvite()"); await page.wait_for_timeout(200)
         check('lo stesso invito non torna una seconda volta', (await page.text_content('#invite') or '').strip() == '')
 
-        # ---------- Era lì: entro 500 m, non entro il raggio
+        # ---------- Era lì (aggiornato in V20: entro la zona della domanda, al massimo 2 km; prima sempre 500 m)
         await ev(page, post('p-era', 'Coda alla posta?', 51.4700, -0.3060, radius=5000) + ";" +
-                       answer('a-800', 'p-era', 'Da qui vedo poca gente', 800) + ";" + answer('a-200', 'p-era', 'Sono davanti: 3 persone', 200) + ";reloadSoon()")
+                       answer('a-800', 'p-era', 'Da qui vedo poca gente', 800) + ";" + answer('a-200', 'p-era', 'Sono davanti: 3 persone', 200) + ";" +
+                       answer('a-2600', 'p-era', 'Sento che è lunga', 2600) + ";reloadSoon()")
         await page.wait_for_timeout(1400)
         await ev(page, "openThread('p-era')"); await page.wait_for_timeout(400)
         badges = await page.evaluate("[...document.querySelectorAll('.mbox .ans')].map(a=>[a.querySelector('p').textContent,!!a.querySelector('.near')&&a.querySelector('.near').textContent.includes('Era lì')])")
-        b800 = [x[1] for x in badges if 'poca gente' in x[0]]; b200 = [x[1] for x in badges if '3 persone' in x[0]]
+        b800 = [x[1] for x in badges if 'poca gente' in x[0]]; b200 = [x[1] for x in badges if '3 persone' in x[0]]; b2600 = [x[1] for x in badges if 'lunga' in x[0]]
         check('"Era lì" a chi ha risposto da 200 m', b200 == [True], badges)
-        check('niente "Era lì" da 800 m anche se dentro il raggio di 5 km', b800 == [False], badges)
-        warn = await page.text_content('.mbox .composer') or ''
-        check('chi è a più di 500 m vede perché non avrà il bollino', 'entro 500 m' in warn, warn[:120])
+        check('V20: "Era lì" da 800 m in una zona di 5 km (limite 2 km)', b800 == [True], badges)
+        check('V20: niente "Era lì" da 2,6 km anche se dentro il raggio di 5 km', b2600 == [False], badges)
+        ok = await page.text_content('.mbox .composer') or ''
+        check('V20: chi è entro 2 km vede che avrà il bollino', 'entro 2 km' in ok, ok[:120])
 
         # ---------- menzioni: suggerimenti, inserimento, Rispondi a @
         await page.click('#ansText'); await page.keyboard.type('Ciao @gi'); await page.wait_for_timeout(300)

@@ -55,3 +55,11 @@ Home (vicine, zone seguite e mie) e Amici (ovunque) dalla più recente; SOS nel 
 SOS chiuso da chi l'ha creato fuori da mappa ed elenchi e nello storico; dalla Mappa l'intestazione apre Home. Con `--shots` salva le schermate in /tmp/v19shots.
 `test_v16.py`: "toccando il pannello si apre" accetta anche il pannello a tutta altezza (dalla Mappa si apre Home).
 Ultimo risultato (03/12/2026): browser V19 38 ok, V18 39 ok, V17 17 ok, V16 34 ok, V15 21 ok, V14 12 ok, V13 29 ok.
+
+## V20 – `tests/sql/v20_test.sql` e `tests/browser/test_v20.py`
+SOS segnato risolto da un altro utente (riquadro "Confermi?", "Non ancora" salvato, chiusura da sola dopo 2 ore, nello storico; due segnalazioni non bastano; domande normali come prima);
+ricerca di una zona = mappa puntata con cerchio e scheda breve; avvisi a 500 m; risposta con un luogo (testo conservato, dati al database, posto toccabile);
+ricerca con # senza TomTom e parole chiave; "Era lì" legato alla zona (max 2 km). Con `--shots` salva le schermate in /tmp/v20shots.
+Aggiornati: test_v17 ("Era lì" da 800 m in una zona di 5 km ora c'è; da 2,6 km no), test_v18 (la ricerca mostra prima la scheda breve, "Scheda" apre quella completa), test_v19 (versione).
+Finto Supabase: reazioni con data e risposte con luogo. Il test SQL va lanciato dopo `supabase/16_v20_sos_luogo_avvisi.sql`.
+Ultimo risultato (04/12/2026): browser V20 46 ok, V19 38 ok, V18 40 ok, V17 18 ok, V16 34 ok, V15 21 ok, V14 12 ok, V13 29 ok. SQL V20 da eseguire dopo la migrazione.
