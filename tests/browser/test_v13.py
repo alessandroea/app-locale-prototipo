@@ -65,7 +65,8 @@ async def login(page):
     if await page.is_visible('#sName'):
         await page.fill('#sName', 'Ale'); await page.wait_for_timeout(600)
         if await page.is_visible('#sPrivacy'):  # V16: informativa da accettare e posizione da accendere a mano
-            await page.check('#sPrivacy'); await page.click('#sShare')
+            await page.check('#sPrivacy')
+            await page.evaluate("document.getElementById('sShare').click()")  # V21: l'interruttore non si vede più al primo accesso; le prove della posizione lo accendono comunque
         await page.click('#sSave'); await page.wait_for_timeout(2200)
     for _ in range(2):
         if await page.is_visible('#modal'):

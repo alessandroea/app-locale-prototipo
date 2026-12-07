@@ -31,7 +31,7 @@ async def main():
         sw_on = await page.evaluate("document.querySelector('#cShare').classList.contains('on')")
         check('nel consenso la posizione parte spenta', not sw_on)
         if SHOTS: await page.screenshot(path=f'{OUT}/01_consenso.png')
-        await page.click('#cShare'); await page.click('#cOk'); await page.wait_for_timeout(1200)
+        await page.evaluate("document.getElementById('cShare').click()"); await page.click('#cOk')  # V21: interruttore nascosto nel consenso, la funzione resta; await page.wait_for_timeout(1200)
         call = await page.evaluate("__calls.filter(c=>c.rpc==='accept_privacy').pop()")
         check('accetto e continuo: consenso salvato con la scelta sulla posizione', call and call['args']['p_share_location'] is True and call['args']['p_version'] == '2026-12-01', call)
 
@@ -43,7 +43,7 @@ async def main():
         if SHOTS: await page.screenshot(path=f'{OUT}/02_home.png')
         await page.click('#sheet .here'); await page.wait_for_timeout(500)
         check('toccando il pannello si apre', await ev(page, "sheetState()") in ('mid', 'max'))  # V19: dalla Mappa si apre Home, a tutta altezza
-        await page.click('#sheet .here'); await page.wait_for_timeout(500)
+        await page.click('#mapF [data-id="map"]'); await page.wait_for_timeout(500)  # V21: Home è una pagina, si torna con la voce Mappa
         pad = await ev(page, "ml.getPadding().bottom")
         check('la mappa lascia spazio al pannello (il tuo puntatore resta sopra)', pad > 150, pad)
         check('la mappa segue la posizione (⊕ evidenziato)', await ev(page, "followMe") and await page.evaluate("document.querySelector('[data-act=\"locate\"]').classList.contains('follow')"))
@@ -75,7 +75,8 @@ async def main():
         await page.click('#askForm .pri'); await page.wait_for_timeout(500)
         n1 = await page.evaluate("__calls.filter(c=>c.rpc==='create_post').length")
         toast = await page.text_content('#toast') or ''
-        check('senza categoria non pubblica e lo dice', n1 == n0 and 'categoria' in toast, toast)
+        last = await page.evaluate("(__calls.filter(c=>c.rpc==='create_post').pop()||{}).args||null")
+        check('V21: senza categoria pubblica lo stesso (categorie facoltative)', n1 == n0 + 1 and last and last['p_categories'] == [] and last['p_kind'] == 'q', [toast, last])
         await ev(page, "closeModal()"); await page.wait_for_timeout(250)
 
         # ---------- ricerca dentro i post

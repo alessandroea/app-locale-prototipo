@@ -223,6 +223,7 @@ img.av{display:inline-block}
 .facts .tag{margin-right:-4px}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:650;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--alert) 12%,transparent);color:var(--alert);white-space:nowrap}
 .tag.news{background:color-mix(in srgb,var(--cobalt) 13%,transparent);color:var(--cobalt)}
+.tag.sostag{background:var(--alert);color:#fff;font-weight:700} /* V21: tipo SOS */
 .tag.cat{background:var(--surface2);color:var(--ink);font-weight:500}
 .tag.u i{width:8px;height:8px;border-radius:50%;background:currentColor}
 .tag.u-alert{background:color-mix(in srgb,var(--alert) 12%,transparent);color:var(--alert)}
@@ -455,6 +456,38 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
 #pinSel .ptxt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #pinSel .pimg{max-height:120px;object-fit:cover}
 .q-pin.sel{transform:scale(1.25);box-shadow:0 0 0 4px var(--cobalt),0 6px 16px rgba(15,27,51,.4);z-index:5}
+/* V21: novità nella tendina della Mappa (si aprono lì sotto, senza passare da Home) */
+.newpins{display:flex;flex-direction:column;gap:6px;margin:2px 0 6px}
+.newpins:empty,.sheet:not(.m-map) .newpins,.sheet.has-sel .newpins{display:none}
+.newpins .nh{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:2px 2px 0}
+.newpins button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border-radius:14px;background:var(--surface2);min-height:44px}
+.newpins button b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px}
+.newpins button span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.newpins button small{flex:none;color:var(--mute);font-size:12px}
+/* V21: Home e Amici sono pagine-elenco senza mappa e senza la mia posizione; restano le voci Mappa, Home, Amici in alto */
+.pgsearch{display:none;align-items:center;gap:8px;background:var(--surface2);border-radius:14px;padding:0 12px;margin:4px 0 8px;min-height:44px}
+.pgsearch svg{width:18px;height:18px;color:var(--mute);flex:none}
+.pgsearch input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);outline:none;min-width:0;padding:10px 0}
+body.pg .pgsearch{display:flex}
+body.pg .top,body.pg .replay,body.pg .sim{display:none!important}
+body.pg #map{visibility:hidden}
+body.pg{background:var(--surface)}
+body.pg .mapf{top:calc(env(safe-area-inset-top) + 12px)}
+body.pg .sheet,body.pg .sheet.max,body.pg .sheet.min{top:calc(env(safe-area-inset-top) + 60px);max-height:none!important;border-radius:0;box-shadow:none;overflow-y:auto}
+@media (min-width:640px){body.pg .sheet{left:var(--rail,0px)}}
+body.pg .sheet>.grab,body.pg .sheet>.here,body.pg #pinSel,body.pg #invite,body.pg #geoCard,body.pg .sheet>.ask{display:none!important}
+body.pg .sheet .list,body.pg .sheet .h,body.pg #friendsBox:not(.hide){display:block}
+body.pg .sheet .h{display:flex}
+.fpeople{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.fpeople button{display:flex;align-items:center;gap:10px;text-align:left;padding:6px 8px;border-radius:14px;background:var(--surface2)}
+.fpeople button span{flex:1;min-width:0}
+.fpeople small{display:block;color:var(--mute)}
+/* V21: interruttore Traffico live direttamente sulla Mappa */
+.mapf .trf{display:none;align-items:center;gap:6px;background:var(--surface);color:var(--ink)}
+body.m-map .mapf .trf{display:flex}
+.mapf .trf i{width:10px;height:10px;border-radius:50%;background:var(--done)}
+.mapf .trf.on{background:var(--ink);color:var(--surface)}
+.mapf .trf.on i{background:linear-gradient(90deg,#1F9D63 0 33%,#E08A00 33% 66%,#E5484D 66%)}
 </style>
 </head>
 <body>
@@ -469,19 +502,21 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
     <button class="round hide" id="btnSim" data-act="sim" aria-label="Modalità prova: tocca la mappa per spostarti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="5"/></svg></button>
     <button class="topav" data-tab="me" id="topAv" aria-label="Il tuo profilo"></button>
   </div>
-  <div class="mapf" id="mapF" role="group" aria-label="Cosa mostrare sulla mappa"><button class="chip on" data-act="mapF" data-id="map">Mappa</button><button class="chip" data-act="mapF" data-id="home">Home</button><button class="chip" data-act="mapF" data-id="friends">Amici</button></div>
+  <div class="mapf" id="mapF" role="group" aria-label="Cosa mostrare sulla mappa"><button class="chip on" data-act="mapF" data-id="map">Mappa</button><button class="chip" data-act="mapF" data-id="home">Home</button><button class="chip" data-act="mapF" data-id="friends">Amici</button><button class="chip trf" id="trfChip" data-act="trafficChip" role="switch" aria-checked="false" aria-label="Traffico live"><i aria-hidden="true"></i>Traffico</button></div>
   <div class="replay hide" id="replay"><button class="sec" id="rpPlay" aria-label="Riproduci le ultime 24 ore">▶</button><input type="range" id="rpRange" min="-1440" max="0" step="10" value="0" aria-label="Riavvolgi la mappa"><b id="rpLbl">Adesso</b><button class="sec" id="rpClose">Chiudi</button></div>
   <div class="sim hide" id="simBadge">Modalità prova: tocca la mappa per spostarti</div>
   <section class="sheet min m-map" id="sheet" aria-label="Cosa succede intorno a me">
     <button class="grab" data-act="sheet" aria-label="Riduci o espandi il pannello"></button>
     <button class="here" data-act="sheetUp"><span class="live" aria-hidden="true"></span><span style="flex:1;min-width:0"><small class="kicker">Cosa succede intorno a me</small><b id="placeName">Sto cercando dove sei…</b><small id="placeSub">Consenti l'accesso alla posizione</small></span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
     <div id="pinSel"></div>
+    <div class="newpins" id="newPins" aria-label="Novità qui intorno"></div>
     <div id="invite"></div>
     <div class="pulse" id="pulse"></div>
     <div id="geoCard"></div>
     <!-- V19: "Posti con stato live" tolti per ora (proposta di Giovanni del 03/12); il codice resta per riattivarli -->
     <div class="h hide" id="plHead">Posti con stato live <span id="plCount"></span></div>
     <div class="scroll-x hide" id="placesRow"></div>
+    <div class="pgsearch" id="pgSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="pgQ" autocomplete="off" enterkeyhint="search" aria-label="Cerca"></div>
     <div id="friendsBox" class="hide"><div class="h">Amici sulla mappa <span id="fCount"></span></div><div class="scroll-x" id="friendsRow"></div></div>
     <div class="h" id="listH"><b class="ht"><span id="listT">Domande e notizie</span> <small id="count"></small></b><span id="urgBox"></span></div>
     <div class="list" id="list"></div>
@@ -536,7 +571,8 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
       <label for="sUser">Nome utente</label>
       <div class="at"><span>@</span><input id="sUser" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" required></div>
       <p class="umsg" id="sUserMsg">Da 3 a 20 caratteri: lettere minuscole, numeri, punto e trattino basso.</p>
-      <div class="row" style="margin-top:14px;border:0;padding:0"><div><b>Mostra la mia posizione agli amici</b><div class="meta">Facoltativo. Se la accendi, solo i tuoi amici ti vedono sulla mappa; la spegni quando vuoi e viene cancellata subito.</div></div><button type="button" class="sw" id="sShare" role="switch" aria-checked="false" aria-label="Mostra la mia posizione agli amici"></button></div>
+      <!-- V21: la posizione agli amici non si chiede più al primo accesso (Giovanni, 04/12: nessuno la condividerà in diretta); resta facoltativa in Impostazioni -->
+      <div class="row hide" style="margin-top:14px;border:0;padding:0"><div><b>Mostra la mia posizione agli amici</b><div class="meta">Facoltativo. Se la accendi, solo i tuoi amici ti vedono sulla mappa; la spegni quando vuoi e viene cancellata subito.</div></div><button type="button" class="sw" id="sShare" role="switch" aria-checked="false" aria-label="Mostra la mia posizione agli amici"></button></div>
       <label class="consent"><input type="checkbox" id="sPrivacy"> <span>Ho letto l'<a href="privacy.html" target="_blank" rel="noopener">informativa privacy</a> e accetto le regole per i contenuti.</span></label>
       <button class="pri big" id="sSave">Entra nell'app</button>
     </form>
@@ -551,7 +587,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
       <button class="sec big" id="aOut" type="button">Esci</button>
     </div>
     <p class="amsg" id="aMsg" role="status"></p>
-    <p class="demo">Prototipo V20</p>
+    <p class="demo">Prototipo V21</p>
   </div>
 </div>
 
@@ -587,7 +623,7 @@ const REP={tranquillo:{l:'Tranquillo',c:'#30a46c'},affollato:{l:'Affollato',c:'#
 const CAT_WORDS={eventi:/\b(fest[ae]|sagr[ae]|concert\w*|event[oi]|mercatin\w*|fiera|spettacol\w*|serata|musica|dj|carnevale|processione|santo|sant|patron\w*|natal\w*|capodanno|fuochi|teatro|mostra|party|gig|festival)\b/i,
   traffico:/\b(traffico|cod[ae]|incident\w*|strada|autostrada|tangenziale|incrocio|semafor\w*|lavori|chius[ao]|deviazion\w*|parcheggi\w*|auto|traffic|road)\b/i,
   trasporti:/\b(treno|treni|bus|autobus|tram|metro|stazione|fermata|sciopero|ritardo|ritardi|binario|corsa|tube|train|tfl)\b/i,
-  smarrito:/\b(smarrit\w*|pers[oa]|scappat\w*|ritrovat\w*|cane|gatto|chiavi|portafogli\w*|lost)\b/i,
+  smarriti:/\b(smarrit\w*|pers[oa]|scappat\w*|ritrovat\w*|cane|gatto|chiavi|portafogli\w*|lost)\b/i,
   emergenza:/\b(incendi\w*|fuoco|fumo|allagament\w*|alluvion\w*|terremoto|ambulanz\w*|polizia|carabinieri|vigili del fuoco|esplosion\w*|emergenz\w*)\b/i,
   cibo:/\b(ristorant\w*|pizz\w*|bar|aperitiv\w*|cena|pranzo|colazione|gelat\w*|caff[eè]|pub|trattoria|osteria|mangiare|food)\b/i,
   natura:/\b(parco|sentier\w*|montagna|lago|fiume|bosco|giardin\w*|neve|meteo|pioggia|passeggiata|park)\b/i,
@@ -595,11 +631,24 @@ const CAT_WORDS={eventi:/\b(fest[ae]|sagr[ae]|concert\w*|event[oi]|mercatin\w*|f
   info:/\b(apert[oa]|orari\w*|farmacia|negozio|supermercato|posta|banca|ufficio|wifi|bagno|bancomat|open)\b/i};
 function guessCat(t){t=String(t||'');if(t.trim().length<4)return null;let best=null,n=0;
   for(const[k,re]of Object.entries(CAT_WORDS)){const m=t.match(new RegExp(re.source,'gi'));if(m&&m.length>n){n=m.length;best=k}}return best}
-const CATS={smarrito:'SOS e smarriti',emergenza:'Emergenza',traffico:'Traffico',trasporti:'Trasporti',info:'Servizi e info',eventi:'Eventi',natura:'Natura',sport:'Sport',cibo:'Cibo'};
+/* V21: il TIPO (Domanda, Notizia, SOS) è obbligatorio e a scelta singola; le CATEGORIE sono facoltative e anche più di una.
+   «SOS e smarriti» diventa «Smarriti»; 'smarrito' resta solo come segno dei vecchi SOS nel database (colonna category). */
+const CATS={emergenza:'Emergenza',smarriti:'Smarriti',traffico:'Traffico',trasporti:'Trasporti',info:'Servizi e info',eventi:'Eventi',natura:'Natura',sport:'Sport',cibo:'Cibo'};
+const TYPES={q:'Domanda',n:'Notizia',s:'SOS'};
+// ordine delle categorie per tipo (proposta del 04/12, da affinare con l'uso)
+const CAT_ORDER={s:['emergenza','smarriti','traffico','trasporti','natura','info','eventi','sport','cibo'],
+  n:['eventi','info','traffico','trasporti','natura','sport','cibo','emergenza','smarriti'],
+  q:['traffico','trasporti','info','cibo','eventi','natura','sport','emergenza','smarriti']};
+// dal database: tipo e categorie (i vecchi SOS erano notizie con category 'smarrito'; i vecchi post hanno una sola categoria)
+function typeCats(p){const cs=Array.isArray(p.categories)?p.categories.filter(c=>CATS[c]):[],legacySos=p.category==='smarrito';
+  const type=p.kind==='s'||legacySos?'s':p.kind==='n'?'n':'q';
+  return{type,cats:cs.length?cs:!legacySos&&CATS[p.category]?[p.category]:[]}}
+const catsTxt=p=>(p.cats||[]).map(c=>CATS[c]).filter(Boolean).join(', ');
 /* urgenza (dal documento di Giovanni): rosso emergenza, giallo viabilità e servizi, verde vita locale */
-const URG={smarrito:'alert',emergenza:'alert',traffico:'warn',trasporti:'warn',info:'warn',eventi:'calm',natura:'calm',sport:'calm',cibo:'calm'};
+const URG={emergenza:'alert',smarriti:'warn',traffico:'warn',trasporti:'warn',info:'warn',eventi:'calm',natura:'calm',sport:'calm',cibo:'calm'};
 const URG_L={alert:'Urgente',warn:'Viabilità e servizi',calm:'Vita locale'};
-const urgOf=p=>URG[p.cat]||'warn';
+// V21: un SOS è rosso per il tipo; per gli altri vale la categoria più urgente tra quelle scelte
+const urgOf=p=>{if(p.type==='s')return'alert';const u=(p.cats||[]).map(c=>URG[c]);return u.includes('alert')?'alert':u.includes('warn')||!u.length?'warn':'calm'};
 
 /* ---------- dati demo SOLO locali (gruppi, notifiche, amici, impostazioni) ----------
    Luoghi, domande e risposte di esempio ora sono nel database (supabase/02_seed_demo.sql). */
@@ -660,7 +709,7 @@ const ansPlaceOf=a=>a.place_name&&a.place_lat!=null&&a.place_lng!=null?{name:a.p
 const SOS_AUTO=2*3600e3;
 function applyRes(p){const author=p.authorId||(p.mine?myId:null),rb=p.resBy||new Set();
   p.resolves=rb.size;p.myResolve=rb.has(myId);p.authRes=!!(author&&rb.has(author));
-  if(urgOf(p)==='alert'){const ts=[...rb].filter(u=>u!==author).map(u=>(p.resT||{})[u]||0).filter(t=>t>(p.holdT||0)).sort((a,b)=>a-b);
+  if(p.type==='s'){const ts=[...rb].filter(u=>u!==author).map(u=>(p.resT||{})[u]||0).filter(t=>t>(p.holdT||0)).sort((a,b)=>a-b);
     p.sosPend=!p.authRes&&!!ts.length&&!!author;p.autoAt=p.sosPend?ts[0]+SOS_AUTO:null;p.autoClosed=p.sosPend&&now()>=p.autoAt;
     p.resolved=p.authRes||p.autoClosed}
   else{p.sosPend=false;p.autoAt=null;p.autoClosed=false;p.resolved=p.authRes||rb.size>=2}
@@ -672,7 +721,7 @@ async function load(){
   const [pl,rp,po,an,vo,pr,fr,nt,rx,lc,gr,gm,gp,zn,bl,pf]=await Promise.all([
     sb.from('places').select('id,name,category,lat,lng,info'),
     sb.from('place_reports').select('place_id,status,is_demo,demo_offset_min,created_at').or(`is_demo.eq.true,created_at.gt.${since}`),
-    sb.from('posts').select('id,kind,category,place_id,place_label,lat,lng,radius_m,body,author_id,demo_author,is_demo,demo_offset_min,base_votes,base_confirms,best_answer_id,created_at,expires_at,photo_url').or(`is_demo.eq.true,expires_at.gt.${since}`),
+    sb.from('posts').select('id,kind,category,categories,place_id,place_label,lat,lng,radius_m,body,author_id,demo_author,is_demo,demo_offset_min,base_votes,base_confirms,best_answer_id,created_at,expires_at,photo_url').or(`is_demo.eq.true,expires_at.gt.${since}`),
     ansSel(x=>x.or(`is_demo.eq.true,created_at.gt.${old}`)),
     sb.from('votes').select('user_id,post_id,answer_id').gt('created_at',old),
     sb.from('profiles').select('id,display_name,color,avatar_url,username,share_location,share_precision,alerts_nearby,alert_radius_m,privacy_accepted_at,location_consent_at'),
@@ -711,7 +760,8 @@ async function load(){
     if(r.kind==='hold')o.ht[r.user_id]=t;else{o[r.kind].add(r.user_id);if(r.kind==='resolved')o.rt[r.user_id]=t}});
   const myAns=new Set(an.data.filter(a=>a.author_id===myId).map(a=>a.post_id)); // V15: chi ha risposto riceve gli avvisi finché non silenzia
   db.posts=po.data.filter(p=>showDemo()||!p.is_demo).map(p=>{const t=T(p),dur=Date.parse(p.expires_at)-Date.parse(p.created_at),x=RX[p.id]||rxNew();
-    return applyRes({id:p.id,authorId:p.author_id,resBy:x.resolved,resT:x.rt,holdT:p.author_id?x.ht[p.author_id]||0:0,type:p.kind,cat:p.category,placeId:p.place_id,lat:p.lat,lng:p.lng,place:p.place_label,by:who(p),mine:p.author_id===myId,
+    const tc=typeCats(p);
+    return applyRes({id:p.id,authorId:p.author_id,resBy:x.resolved,resT:x.rt,holdT:p.author_id?x.ht[p.author_id]||0:0,type:tc.type,cats:tc.cats,cat:tc.cats[0]||'',placeId:p.place_id,lat:p.lat,lng:p.lng,place:p.place_label,by:who(p),mine:p.author_id===myId,
       text:p.body,photo:p.photo_url,t,exp:p.is_demo?t+dur:Date.parse(p.expires_at),radius:p.radius_m,
       confirms:(p.base_confirms||0)+x.confirm.size,myConfirm:x.confirm.has(myId),
       votes:p.base_votes+(vP[p.id]||0),voted:myP.has(p.id),follow:!MUTED.has(p.id)&&(FOLLOWS.has(p.id)||p.author_id===myId||myAns.has(p.id)),muted:MUTED.has(p.id),part:p.author_id===myId||myAns.has(p.id),demo:p.is_demo,
@@ -1003,7 +1053,7 @@ function wrapText(ctx,text,maxW){const words=text.split(/\s+/),lines=[];let line
 async function makePoster(p){
   await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.2/qrcode.js');
   const W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const sos=p.cat==='smarrito',red='#E5484D',ink='#0F1B33',font='"Bricolage Grotesque",-apple-system,system-ui,sans-serif';
+  const sos=p.type==='s',red='#E5484D',ink='#0F1B33',font='"Bricolage Grotesque",-apple-system,system-ui,sans-serif';
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle=sos?red:'#2f6fe4';x.fillRect(0,0,W,250);
   x.fillStyle='#fff';x.font=`800 120px ${font}`;x.textBaseline='middle';x.fillText(sos?'SOS':(p.type==='n'?'AVVISO':'AIUTO'),70,125);
@@ -1085,7 +1135,7 @@ function ago(t){const s=(now()-t)/1000;if(s<60)return'adesso';if(s<3600)return M
 function left(t){const m=(t-now())/M;return m<60?Math.max(1,Math.round(m))+' min':Math.round(m/60)+' h'}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2400)}
 // V19: un SOS (urgenza rossa) segnato Risolto da chi l'ha creato esce dalla mappa e dagli elenchi e va nello Storico
-const sosClosed=p=>urgOf(p)==='alert'&&(p.authRes||(p.autoAt!=null&&now()>=p.autoAt)); // V20: anche chiusura automatica dopo 2 ore
+const sosClosed=p=>p.type==='s'&&(p.authRes||(p.autoAt!=null&&now()>=p.autoAt)); // V20: anche chiusura automatica dopo 2 ore
 const alive=()=>db.posts.filter(p=>p.exp>now()&&!sosClosed(p));
 const meU=()=>({n:db.me.name||'Io',c:(PROF[myId]||{}).c||'#3150F5',a:(PROF[myId]||{}).a});
 const user=id=>id==='me'?meU():U[id]||PROF[id]||{n:'Utente',c:'#6b7785'};
@@ -1328,7 +1378,7 @@ function setSheet(st){const sh=$('#sheet');sh.classList.toggle('min',st==='min')
 function sheetFit(){const sh=$('#sheet');if(!sh)return;let h=12;
   for(const c of sh.children){if(c.offsetParent===null&&getComputedStyle(c).position!=='sticky')continue;
     if(c.matches('.scroll-x,.list,.h,#friendsBox'))continue;h+=c.offsetHeight+parseFloat(getComputedStyle(c).marginTop||0)+parseFloat(getComputedStyle(c).marginBottom||0)}
-  sh.style.setProperty('--peek',Math.min(h,innerHeight*.5)+'px')}
+  sh.style.setProperty('--peek',Math.min(h,innerHeight*(sh.querySelector('#newPins button')?.56:.5))+'px')}
 function updatePad(){if(tab!=='map'){return}const sh=$('#sheet').getBoundingClientRect(),top=$('.top').getBoundingClientRect().bottom+8,side=innerWidth>=640&&sheetState()!=='min',
   rail=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail'))||0;
   // telefono e pannello ridotto: spazio sotto; tablet e computer con il pannello aperto: spazio a sinistra
@@ -1349,6 +1399,7 @@ addEventListener('resize',()=>{sheetFit();updatePad()});
   sh.addEventListener('touchstart',start,{passive:true});sh.addEventListener('touchmove',move,{passive:true});sh.addEventListener('touchend',end);
   sh.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')start(e)});addEventListener('pointermove',e=>{if(e.pointerType==='mouse')move(e)});addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end(e)});
 })();
+$('#pgQ').addEventListener('input',e=>{PGQ[mapF]=e.target.value;renderMapUi()}); // V21: ricerca in Home e Amici
 map.on('click',e=>{if(pickMode){pickAt(e.latlng.lat,e.latlng.lng);return}if(simMode){setMe(e.latlng.lat,e.latlng.lng,15,true);return}
   if(selPin&&now()-selAt>350){selPin=null;renderMapUi()}}); // V19: tocco sulla mappa vuota = chiudo la scheda del pin
 
@@ -1359,11 +1410,20 @@ map.on('click',e=>{if(pickMode){pickAt(e.latlng.lat,e.latlng.lng);return}if(simM
    Gli SOS e le emergenze non risolti non stanno nell'elenco: sono nel pallino rosso "Urgenti" (urgView = elenco degli urgenti). */
 let mapF='map',urgView=false,selPin=null,selAt=0;
 const HOME_R=20000;
-const isUrg=p=>!p.resolved&&urgOf(p)==='alert';
-const homePass=p=>!me||p.by==='me'||dist(me,p)<=HOME_R||inZones(p);
+const isUrg=p=>!p.resolved&&p.type==='s'; // V21: il pallino Urgenti dipende dal tipo SOS, non più dalla categoria Emergenza
+// V21: Home = pin di persone che non conosci (non amici, non tuoi), vicini o nelle zone che segui; Amici = pin degli amici
+const homePass=p=>!isFriend(p.by)&&(!me||dist(me,p)<=HOME_R||inZones(p));
+const myFriends=()=>[...new Set([...FR.filter(f=>f.status==='accepted').map(f=>f.other),...(showDemo()?Object.keys(db.friends).filter(k=>db.friends[k]==='friend'):[])])];
+// regole semplici per l'ordine di Home (MVP): prima vicini (entro 5 km) e recenti (ultime 6 ore), dal più nuovo; poi gli altri con più conferme e voti Utile
+const homeRank=arr=>arr.map(p=>({p,top:(p.d==null||p.d<=5000)&&now()-p.t<6*H,sc:(p.confirms||0)+(p.votes||0)+p.answers.length}))
+  .sort((a,b)=>(b.top-a.top)||(a.top?b.p.t-a.p.t:(b.sc-a.sc)||(b.p.t-a.p.t))).map(x=>x.p);
+const PGQ={home:'',friends:''};
+const pgMatch=(p,q)=>{const w=norm(q).split(' ').filter(Boolean);if(!w.length)return true;const u=user(p.by),h=norm([p.text,p.place,catsTxt(p),TYPES[p.type],u.n,u.u||''].join(' '));return w.every(x=>h.includes(x))};
 const friendPass=p=>p.by!=='me'&&isFriend(p.by);
 const modePass=p=>mapF==='friends'?friendPass(p):mapF==='home'?homePass(p):true;
-const mapPass=p=>modePass(p)&&(!urgView||mapF==='map'||isUrg(p));
+const homeArea=p=>p.by==='me'||!me||dist(me,p)<=HOME_R||inZones(p);
+// nell'elenco Urgenti di Home ci sono tutti gli SOS della zona (anche di amici e tuoi); in Amici quelli degli amici
+const mapPass=p=>urgView&&mapF!=='map'?isUrg(p)&&(mapF==='friends'?friendPass(p):homeArea(p)):modePass(p);
 // V14: i segni sulla mappa si riusano (prima venivano cancellati e ricreati a ogni aggiornamento della posizione)
 const MK=new Map();let mkSeen=null;
 function keepMk(key,ll,ic,z,onClick){mkSeen.add(key);const old=MK.get(key);
@@ -1386,7 +1446,7 @@ function renderMap(){
     const isNew=!firstPins&&!pinSeen.has(p.id);pinSeen.add(p.id); // V16: un pin appena arrivato compare con un piccolo rimbalzo
     if(!p.resolved)L.circle([p.lat,p.lng],{radius:p.radius,color:col,weight:1,fillOpacity:.05,interactive:false}).addTo(layer);
     const fresh=!p.resolved&&T-p.t<30*M,age=Math.min(1,Math.max(0,(T-p.t)/Math.max(1,p.exp-p.t))),op=p.resolved?.6:(1-.5*age).toFixed(2);
-    const ic=L.divIcon({className:'',html:`<div class="q-pin u-${u} ${selPin===p.id?'sel':''} ${isNew?'new':''} ${fresh?'fresh':''} ${!p.resolved&&age<.5?'glow':''} ${p.cat==='smarrito'?'sos':''} ${p.resolved?'res':''}" style="opacity:${op}">${p.resolved?'✓':p.cat==='smarrito'?'SOS':p.type==='n'?'!':'?'}</div>`,iconSize:[36,36],iconAnchor:[18,18]});
+    const ic=L.divIcon({className:'',html:`<div class="q-pin u-${u} ${selPin===p.id?'sel':''} ${isNew?'new':''} ${fresh?'fresh':''} ${!p.resolved&&age<.5?'glow':''} ${p.type==='s'?'sos':''} ${p.resolved?'res':''}" style="opacity:${op}">${p.resolved?'✓':p.type==='s'?'SOS':p.type==='n'?'!':'?'}</div>`,iconSize:[36,36],iconAnchor:[18,18]});
     keepMk('p:'+p.id,[p.lat,p.lng],ic,selPin===p.id?900:0,()=>pinTap(p.id));
   });
   if(spotSel)L.circle([spotSel.lat,spotSel.lng],{radius:spotR(spotSel),color:'#2f6fe4',weight:2,fillOpacity:.06,dashArray:'4 6',interactive:false}).addTo(layer); // V20
@@ -1411,9 +1471,9 @@ function sosPendHtml(p){if(!p.sosPend||p.resolved)return'';
   const by=(meToo?['te']:[]).concat(others);
   return`<div class="sospend" role="status"><b>${meToo&&!others.length?'Hai segnalato che è risolto':'Segnalato risolto da '+esc(list(by))}</b>: aspettiamo la conferma di ${esc(user(p.by).n)}.
     <div class="meta">Se non risponde si chiude da solo ${inTxt(p.autoAt)}.</div></div>`}
-function typeTags(p){const u=urgOf(p);
-  return `<span class="tag ${p.type==='n'?'news':''}">${p.type==='n'?'Notizia':'Domanda'}</span>`+
-    (p.resolved?'<span class="tag done">✓ Risolto</span>':`<span class="tag u u-${u}"><i></i>${esc(CATS[p.cat]||URG_L[u])}</span>`+(p.sosPend?'<span class="tag pend">Risolto? In attesa</span>':''))+
+function typeTags(p){const u=urgOf(p),cs=(p.cats||[]).filter(c=>CATS[c]);
+  return `<span class="tag ${p.type==='n'?'news':p.type==='s'?'sostag':''}">${TYPES[p.type]||'Domanda'}</span>`+
+    (p.resolved?'<span class="tag done">✓ Risolto</span>':(cs.length?cs.map((c,i)=>`<span class="tag u u-${URG[c]||'warn'}">${i?'':'<i></i>'}${esc(CATS[c])}</span>`).join(''):p.type==='s'?'':`<span class="tag u u-${u}"><i></i>${esc(URG_L[u])}</span>`)+(p.sosPend?'<span class="tag pend">Risolto? In attesa</span>':''))+
     (p.demo?'<span class="tag cat">Esempio</span>':'')}
 function postCard(p,full,act){
   const u=user(p.by),n=p.answers.length;
@@ -1435,11 +1495,20 @@ function renderMapUi(){
   setHTML($('#placesRow'),pls.map(pl=>`<button class="pc" data-act="place" data-id="${pl.id}"><b>${esc(pl.name)}</b>${stHtml(pl)}<span class="meta">${pl.d!=null?fmtD(pl.d):esc(pl.cat)}</span></button>`).join(''));
   $('#plCount').textContent=pls.filter(pl=>status(pl)).length+' con segnalazioni';
   const fl=withD(friendLocs()).sort((a,b)=>(a.d??0)-(b.d??0));
-  $('#friendsBox').classList.toggle('hide',!fl.length||mapF!=='friends');
-  $('#fCount').textContent=fl.filter(isLive).length?fl.filter(isLive).length+' live':'';
-  setHTML($('#friendsRow'),fl.map(f=>`<button class="fchip" data-act="showFriend" data-id="${f.id}">${av(f.id)}<span><b>${esc(user(f.id).n)}</b><small>${f.d!=null?fmtD(f.d)+', ':''}${isLive(f)?'live':ago(f.t)}</small></span></button>`).join(''));
+  // V21: Home e Amici come pagine-elenco senza mappa, con la ricerca in alto (Amici: amici e i loro pin; Home: pin)
+  const pg=tab==='map'&&mapF!=='map',q=pg?PGQ[mapF]||'':'';document.body.classList.toggle('pg',pg);
+  const qi=$('#pgQ');if(qi&&pg){qi.placeholder=mapF==='friends'?'Cerca amici o i loro pin':'Cerca nei pin di Home';if(document.activeElement!==qi&&qi.value!==q)qi.value=q}
+  const fp=mapF==='friends'?myFriends().filter(id=>{const u=user(id);return !q||norm(u.n+' '+(u.u||'')).includes(norm(q))}):[];
+  $('#friendsBox').classList.toggle('hide',mapF!=='friends'||!fp.length);
+  $('#fCount').textContent=fp.length?String(fp.length):'';
+  setHTML($('#friendsRow'),fp.map(id=>`<button data-act="profile" data-id="${esc(id)}">${av(id)}<span><b>${esc(user(id).n)}</b>${user(id).u?`<small>@${esc(user(id).u)}</small>`:''}</span><span class="meta">›</span></button>`).join(''));
+  $('#friendsRow').className=mapF==='friends'?'fpeople':'scroll-x';
+  const fh=$('#friendsBox .h');if(fh&&fh.firstChild)fh.firstChild.textContent=mapF==='friends'?(q?'Amici trovati ':'I tuoi amici '):'Amici sulla mappa ';
   // V19: elenco dal più recente; gli urgenti (SOS ed emergenze non risolti) stanno nel pallino rosso
-  const pool=withD(alive().filter(modePass)).sort((a,b)=>b.t-a.t),urgL=pool.filter(isUrg),list=urgView?urgL:pool.filter(p=>!isUrg(p));
+  const base=withD(alive()).filter(p=>!q||pgMatch(p,q)).sort((a,b)=>b.t-a.t);
+  let pool=base.filter(modePass);if(mapF==='home')pool=homeRank(pool);
+  // il pallino Urgenti di Home raccoglie tutti gli SOS vicini o nelle tue zone, anche di amici e tuoi: un'urgenza conta per chiunque
+  const urgL=(mapF==='home'?base.filter(homeArea):pool).filter(isUrg),list=urgView?urgL:pool.filter(p=>!isUrg(p));
   $('#listT').textContent=urgView?'Urgenti':'Domande e notizie';
   $('#count').textContent=list.length+(list.length===1?' attiva':' attive');
   const urgNew=urgL.some(p=>now()-p.t<30*M);
@@ -1448,17 +1517,22 @@ function renderMapUi(){
   const near=withD(alive()).filter(p=>p.d==null||p.d<=3000),urg=near.filter(isUrg),last=near.filter(p=>now()-p.t<3*H).sort((a,b)=>b.t-a.t)[0],nf=fl.filter(isLive).length;
   setHTML($('#pulse'),near.length?`<button data-act="mapF" data-id="home"><i style="background:var(--cobalt)"></i>${near.length} ${near.length===1?'cosa':'cose'} qui intorno</button>`+
       (urg.length?`<button data-act="urgOpen"><i style="background:var(--alert)"></i>${urg.length} urgent${urg.length===1?'e':'i'}</button>`:'')+
-      (last?`<button data-act="thread" data-id="${esc(last.id)}">Ultima: ${esc(last.text.slice(0,34))}${last.text.length>34?'…':''} · ${ago(last.t)}</button>`:'')+
+      (last&&mapF!=='map'?`<button data-act="thread" data-id="${esc(last.id)}">Ultima: ${esc(last.text.slice(0,34))}${last.text.length>34?'…':''} · ${ago(last.t)}</button>`:'')+
       (nf?`<button data-act="mapF" data-id="friends"><i style="background:var(--calm)"></i>${nf} amic${nf===1?'o':'i'} live</button>`:'')
     :`<span class="calm">Qui intorno è tutto tranquillo: fai tu la prima domanda.</span>`);
+  // V21: in Mappa le novità vicine stanno nella tendina e si aprono lì sotto (scheda del pin), senza passare da Home
+  const fresh=near.filter(p=>!p.resolved&&now()-p.t<3*H).sort((a,b)=>b.t-a.t).slice(0,2),col={alert:'var(--alert)',warn:'var(--warn)',calm:'var(--calm)'};
+  setHTML($('#newPins'),mapF==='map'&&fresh.length?'<div class="nh">Novità qui intorno</div>'+fresh.map(p=>`<button data-act="pinGo" data-id="${esc(p.id)}"><b style="background:${col[urgOf(p)]}">${p.type==='s'?'!':p.type==='n'?'i':'?'}</b><span>${esc(p.text)}</span><small>${p.d!=null?fmtD(p.d)+' · ':''}${ago(p.t)}</small></button>`).join(''):'');
+  const tc=$('#trfChip');if(tc){tc.classList.toggle('on',!!PREF.traffic);tc.setAttribute('aria-checked',!!PREF.traffic)}
+  document.body.classList.toggle('m-map',tab==='map'&&mapF==='map');
   sheetFit();renderInvite();
   setHTML($('#list'),list.length?list.map(p=>postCard(p,false,'threadGo')).join('')+(showDemo()?'<p class="demo">“Esempio” indica le conversazioni demo; le altre sono vostre.</p>':''):
-    `<p class="empty">${urgView?'Nessuna urgenza aperta.':mapF==='friends'?'I tuoi amici non hanno domande o notizie attive.':'Qui intorno è tutto tranquillo. Fai tu la prima domanda.'}</p>`);
+    `<p class="empty">${q?'Nessun pin trovato per “'+esc(q)+'”.':urgView?'Nessuna urgenza aperta.':mapF==='friends'?'I tuoi amici non hanno domande o notizie attive.':mapF==='home'?'Qui compaiono i pin di persone che non conosci, vicine a te o nelle zone che segui. I pin degli amici sono in Amici, i tuoi nel Profilo.':'Qui intorno è tutto tranquillo. Fai tu la prima domanda.'}</p>`);
 }
 
 /* ---------- viste ---------- */
 let tab='map',feedF='near',feedCat='';
-function setTab(t){tab=t;if(t==='map')requestAnimationFrame(()=>{sheetFit();updatePad()});
+function setTab(t){tab=t;if(t!=='map')document.body.classList.remove('pg','m-map');if(t==='map')requestAnimationFrame(()=>{sheetFit();updatePad()});
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   $('#mapUi').classList.toggle('hide',t!=='map');
   ['feed','groups','act','me'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==t));
@@ -1482,7 +1556,7 @@ function renderFeed(){
   if(feedF==='friends')list=list.filter(p=>isFriend(p.by));
   if(feedF==='follow')list=list.filter(p=>p.follow);
   if(feedF==='zones')list=list.filter(inZones).sort((a,b)=>b.t-a.t);
-  if(feedCat)list=list.filter(p=>p.cat===feedCat);
+  if(feedCat)list=list.filter(p=>(p.cats||[]).includes(feedCat));
   const F=[['near','Vicino a me'],['zones','Le mie zone'],['urgent','Urgenti'],['new','Più recenti'],['hot','Popolari'],['friends','Amici'],['follow','Seguiti'],['hist','Storico']];
   setHTML($('#v-feed'),`<h1>Feed</h1><p class="sub">${ZONES.length?'Cosa succede vicino a te e in '+esc(ZONES.map(z=>z.name).join(', ')):'Cosa succede adesso vicino a te. Segui le tue zone da Profilo.'}</p>
     <div class="chips">${F.map(([k,l])=>`<button class="chip ${feedF===k?'on':''}" data-act="feedF" data-id="${k}">${l}</button>`).join('')}</div>
@@ -1492,7 +1566,7 @@ function renderFeed(){
 }
 function histHtml(){if(HIST==null)return'<p class="meta" style="margin-top:12px">Carico lo storico…</p>';
   if(HIST==='err')return'<p class="empty">Storico non disponibile ora. <a href="#" data-act="feedF" data-id="hist">Riprova</a></p>';
-  const l=HIST.filter(p=>!feedCat||p.cat===feedCat);
+  const l=HIST.filter(p=>!feedCat||(p.cats||[]).includes(feedCat));
   return`<p class="meta" style="margin:10px 0 4px">Domande e notizie chiuse o scadute negli ultimi 30 giorni. Si possono leggere, non più commentare.</p>`+(l.length?`<div class="card" style="padding:4px 12px">${l.map(histRow).join('')}</div>`:'<p class="empty">Ancora niente nello storico.</p>')}
 const GCOL=['#2f6fe4','#30a46c','#e5484d','#f76b15','#8e4ec6','#12a594'];
 const gMembers=id=>GMEM.filter(m=>m.group_id===id);
@@ -1666,7 +1740,7 @@ function renderSettings(){
   // V18: le funzioni non ancora pronte hanno l'interruttore spento e non toccabile (prima sembravano attive)
   const swSoon=l=>`<button class="sw" disabled aria-disabled="true" role="switch" aria-checked="false" aria-label="${l}: in arrivo"></button>`;
   setHTML($('#v-me'),`<button class="backlink" data-act="meView" data-id="profile">‹ Profilo</button><h1>Impostazioni</h1>
-    <div class="sec-t">Posizione per gli amici</div>
+    <div class="sec-t">Posizione per gli amici <span class="meta" style="font-weight:400;text-transform:none">· facoltativa, spenta di base</span></div>
     <div class="box2">
       <div class="row"><span class="ldot ${wantShare()&&me?'on':''}"></span><div><b>Mostra la mia posizione agli amici</b><div class="meta">${!wantShare()?'Spenta: i tuoi amici non vedono dove sei.':geoDenied?'Accesa, ma il telefono non dà la posizione all\'app: consentila in Impostazioni → Privacy → Localizzazione.':`La vedono solo i tuoi ${FR.filter(f=>f.status==='accepted').length} amic${FR.filter(f=>f.status==='accepted').length===1?'o':'i'}. Si aggiorna mentre l'app è aperta; quando la chiudi resta l'ultima.`}</div></div>
       <button class="sw ${wantShare()?'on':''}" data-act="shareToggle" role="switch" aria-checked="${wantShare()}" aria-label="Mostra la mia posizione agli amici"></button></div>
@@ -1708,7 +1782,7 @@ function renderSettings(){
         <button class="sw ${showDemo()?'on':''}" data-act="demoToggle" role="switch" aria-checked="${showDemo()}" aria-label="Mostra i contenuti di esempio"></button></div>
       ${showDemo()?'<div class="row"><button class="small sec red" data-act="reset">Ripristina amici e impostazioni di esempio</button></div>':''}
     </div>
-    <p class="demo">Prototipo V20. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
+    <p class="demo">Prototipo V21. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
 }
 
 /* ---------- profilo di una persona ---------- */
@@ -1786,13 +1860,14 @@ function openAsk(placeId,text,sp){
   const label=pl?pl.name:sp?sp.name:placeLabel,defR='5000'; // V17: 500 m · 2 km · 5 km (consigliato) · 20 km, proposta di Giovanni del 01/12
   openModal(`<h3>${pl||sp?'Chiedi a chi è lì':'Cosa succede qui?'}</h3><div class="meta">📍 ${esc(label)}${sp?' · '+esc(short(sp.addr)):''}</div>
     <form id="askForm">
-    <div class="seg" data-name="type" style="margin-top:12px"><button type="button" class="on" data-v="q">Domanda</button><button type="button" data-v="n">Notizia</button><button type="button" data-v="sos">SOS</button></div>
-    <p class="meta hide" id="sosHint" style="margin:8px 0 0">SOS per animali smarriti, oggetti persi o chi cerca aiuto: avvisa chi è entro 5 km per 48 ore e crea un volantino con QR da stampare o condividere.</p>
+    <label style="margin-top:12px">Tipo <span class="meta" style="font-weight:400">· uno solo, obbligatorio</span></label>
+    <div class="seg" data-name="type" role="radiogroup" aria-label="Tipo"><button type="button" class="on" role="radio" aria-checked="true" data-v="q">Domanda</button><button type="button" role="radio" aria-checked="false" data-v="n">Notizia</button><button type="button" role="radio" aria-checked="false" data-v="s">SOS</button></div>
+    <p class="meta hide" id="sosHint" style="margin:8px 0 0">SOS quando serve aiuto (animale smarrito, persona in difficoltà, emergenza in corso): finisce nel pallino rosso Urgenti, avvisa chi è entro 5 km per 48 ore e crea un volantino con QR.</p>
     <textarea id="askText" maxlength="280" placeholder="Es. Perché c'è così tanta gente?" style="margin-top:10px" required>${esc(text||'')}</textarea>
     <div class="meta" id="kwHint" style="margin-top:4px" aria-live="polite"></div>
     <div class="photo-pick" id="photoPick"><label for="askPhoto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Aggiungi una foto</label><input type="file" id="askPhoto" accept="image/*" class="hide"></div>
-    <label>Categoria <span class="meta" id="catHint" style="font-weight:400"></span></label>
-    <div class="chips" data-name="cat" id="catChips" style="margin:0 -16px">${Object.entries(CATS).map(([k,l],i)=>`<button type="button" class="chip" data-v="${k}">${k==='emergenza'?'🔴 ':''}${l}</button>`).join('')}</div>
+    <label>Categorie <span class="meta" style="font-weight:400">· facoltative, anche più di una</span> <span class="meta" id="catHint" style="font-weight:400"></span></label>
+    <div class="chips" data-name="cat" data-multi id="catChips" style="margin:0 -16px" role="group" aria-label="Categorie"></div>
     <label>Chi può rispondere</label>
     <div class="seg" data-name="radius">${[['500','500 m'],['2000','2 km'],['5000','5 km'],['20000','20 km']].map(([v,l])=>`<button type="button" class="${v===defR?'on':''}" data-v="${v}">${l}</button>`).join('')}</div>
     <div class="meta" style="margin-top:6px">5 km è il consigliato per le domande generiche; in paese o per un posto preciso basta meno. Il bollino “Era lì” va a chi risponde dentro la zona scelta (al massimo 2 km).</div>
@@ -1800,22 +1875,27 @@ function openAsk(placeId,text,sp){
     <div class="seg" data-name="exp"><button type="button" data-v="1">1 ora</button><button type="button" class="on" data-v="3">3 ore</button><button type="button" data-v="24">24 ore</button><button type="button" data-v="48">48 ore</button></div>
     <div class="meta" style="margin-top:10px">Pubblichi come <b>${esc(meU().n)}</b> · cambia in Profilo</div>
     <div class="btns"><button type="button" class="sec" data-close>Annulla</button><button class="pri">Pubblica</button></div></form>`,'ask');
-  const f=$('#askForm');let photo=null,catTouched=false;
-  // V16: nessuna categoria già scelta (prima partiva da "Servizi e info": test #48); propongo quella che il testo suggerisce
-  const setCat=k=>f.querySelectorAll('[data-name="cat"] [data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===k));
-  $('#catChips').addEventListener('click',e=>{if(e.target.closest('[data-v]')){catTouched=true;$('#catHint').textContent='';$('#catChips').classList.remove('need')}});
-  let lastK=null;const propose=k=>{setCat(k||'');$('#catHint').textContent=k?'· proposta: '+CATS[k]+' (tocca per cambiarla)':'';
+  const f=$('#askForm');let photo=null,catTouched=false,type='q';
+  // V21: categorie facoltative e multiple, in un ordine diverso per tipo; la proposta dal testo (V16) segna una categoria finché non tocchi tu
+  const sel=new Set(),drawCats=()=>{setHTML($('#catChips'),CAT_ORDER[type].map(k=>`<button type="button" class="chip ${sel.has(k)?'on':''}" data-v="${k}" aria-pressed="${sel.has(k)}">${k==='emergenza'?'🔴 ':''}${CATS[k]}</button>`).join(''))};
+  drawCats();
+  const setCat=k=>{sel.clear();if(k)sel.add(k);drawCats()};
+  $('#catChips').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;catTouched=true;$('#catHint').textContent='';
+    const k=b.dataset.v;sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('on',sel.has(k));b.setAttribute('aria-pressed',sel.has(k))});
+  let lastK=null;const propose=k=>{setCat(k||'');$('#catHint').textContent=k?'· proposta: '+CATS[k]+' (tocca per cambiare)':'';
     if(k&&k!==lastK){const c=f.querySelector(`[data-name="cat"] [data-v="${k}"]`);if(c)c.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}lastK=k};
   // V20: parole chiave proposte dal testo e dalla categoria, senza dover scrivere #
-  const kwHint=()=>{const c=f.querySelector('[data-name="cat"] .on'),k=kwOf({text:$('#askText').value,cat:c?c.dataset.v:''});
+  const kwHint=()=>{const k=kwOf({text:$('#askText').value,cats:[...sel]});
     $('#kwHint').innerHTML=k.length?'Si troverà anche cercando '+k.map(x=>'<span class="htag">#'+esc(x)+'</span>').join(' '):''};
   $('#askText').addEventListener('input',()=>{if(!catTouched)propose(guessCat($('#askText').value));kwHint()});
   $('#catChips').addEventListener('click',()=>setTimeout(kwHint,0));
   if(text)propose(guessCat(text));kwHint();
   bindMentions($('#askText'),()=>({part:[],near:pl||(sp?{lat:sp.lat,lng:sp.lng}:me)})); // tag di amici, i più vicini al posto per primi
-  f.querySelectorAll('[data-name="type"] button').forEach(b=>b.addEventListener('click',()=>{const sos=b.dataset.v==='sos';
-    $('#sosHint').classList.toggle('hide',!sos);$('#askText').placeholder=sos?'Es. Cane smarrito: meticcio marrone, collare rosso, risponde a Rocky':'Es. Perché c\'è così tanta gente?';
-    if(sos){const set=(n,v)=>f.querySelectorAll(`[data-name="${n}"] [data-v]`).forEach(x=>x.classList.toggle('on',x.dataset.v===v));set('cat','smarrito');catTouched=true;set('radius','5000');set('exp','48')}}));
+  // V21: il tipo non vincola le categorie (prima SOS forzava «SOS e smarriti» e cancellava la categoria scelta: bug del 04/12)
+  f.querySelectorAll('[data-name="type"] button').forEach(b=>b.addEventListener('click',()=>{type=b.dataset.v;const sos=type==='s';
+    f.querySelectorAll('[data-name="type"] button').forEach(x=>x.setAttribute('aria-checked',x===b));
+    $('#sosHint').classList.toggle('hide',!sos);$('#askText').placeholder=sos?'Es. Cane smarrito: meticcio marrone, collare rosso, risponde a Rocky':type==='n'?'Es. Mercatino in piazza fino alle 18':'Es. Perché c\'è così tanta gente?';
+    drawCats();if(sos){const set=(n,v)=>f.querySelectorAll(`[data-name="${n}"] [data-v]`).forEach(x=>x.classList.toggle('on',x.dataset.v===v));set('radius','5000');set('exp','48')}}));
   const drawPick=()=>{$('#photoPick').innerHTML=photo?`<img src="${URL.createObjectURL(photo)}" alt="Anteprima"><span class="meta">Foto pronta</span><button type="button" id="photoDel">Togli</button>`
       :'<label for="askPhoto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Aggiungi una foto</label>';
     $('#photoPick').appendChild(inp);const d=$('#photoDel');if(d)d.onclick=()=>{photo=null;drawPick()}};
@@ -1823,14 +1903,14 @@ function openAsk(placeId,text,sp){
   inp.onchange=async()=>{const file=inp.files[0];inp.value='';if(!file)return;try{photo=await fitJpeg(file,1280);drawPick()}catch(e){toast('Questa immagine non si apre, provane un\'altra')}};
   f.onsubmit=async e=>{e.preventDefault();const t=$('#askText').value.trim();if(!t)return;
     const v=n=>{const o=f.querySelector(`[data-name="${n}"] .on`);return o?o.dataset.v:null};
-    if(v('type')!=='sos'&&!v('cat')){$('#catChips').classList.add('need');$('#catChips').scrollIntoView({block:'center',behavior:'smooth'});toast('Scegli una categoria: aiuta gli altri a trovare la tua domanda');return}
+    if(!TYPES[v('type')]){toast('Scegli il tipo: Domanda, Notizia o SOS');return}
     const base=pl||sp||me,btn=f.querySelector('.pri');btn.disabled=true;btn.textContent=photo?'Carico la foto…':'Salvo…';
     let photoUrl=null;
     if(photo){const path=`${myId}/${Date.now()}.jpg`,up=await sb.storage.from('post-photos').upload(path,photo,{contentType:'image/jpeg',cacheControl:'31536000'});
       if(up.error){toast('Foto non caricata: '+up.error.message);btn.disabled=false;btn.textContent='Pubblica';return}
       photoUrl=sb.storage.from('post-photos').getPublicUrl(path).data.publicUrl;btn.textContent='Salvo…'}
-    const sosOn=v('type')==='sos';
-    const id=await run(sb.rpc('create_post',{p_kind:sosOn?'n':v('type'),p_category:sosOn?'smarrito':v('cat'),p_place_id:pl?pl.id:null,p_place_label:label,
+    const sosOn=v('type')==='s',cats=CAT_ORDER[v('type')].filter(k=>sel.has(k));
+    const id=await run(sb.rpc('create_post',{p_kind:v('type'),p_category:cats[0]||null,p_categories:cats,p_place_id:pl?pl.id:null,p_place_label:label,
       p_lat:base.lat,p_lng:base.lng,p_radius_m:+v('radius'),p_hours:+v('exp'),p_body:t,p_photo_url:photoUrl}),'Pubblicata ✓');
     if(!id){btn.disabled=false;btn.textContent='Pubblica';return}
     if(sosOn)openPoster(id);else openThread(id);
@@ -1855,9 +1935,9 @@ function openThread(id){
     <div class="meta">📍 ${p.placeId?`<a href="#" data-act="place" data-id="${p.placeId}">${esc(p.place)}</a>`:esc(p.place)} · zona ${fmtD(p.radius)}</div>
     ${kws.length?`<div class="kws" aria-label="Parole chiave">${kws.map(k=>`<button class="kw" data-act="tagSearch" data-v="${esc(k)}">#${esc(k)}</button>`).join('')}</div>`:''}
     ${p.resolved?`<div class="resbar">✓ Risolto${p.autoClosed?': chiuso da solo dopo 2 ore senza risposta':p.resolves?`, lo dicono ${p.resolves} person${p.resolves===1?'a':'e'}`:''}</div>`:sosPendHtml(p)}
-    ${p.cat==='smarrito'&&!p.resolved?`<button class="pri sosbtn" data-act="poster" data-id="${p.id}">Crea il volantino con QR</button>`:''}
+    ${p.type==='s'&&!p.resolved?`<button class="pri sosbtn" data-act="poster" data-id="${p.id}">Crea il volantino con QR</button>`:''}
     <div class="acts" style="margin-top:10px"><button class="ok ${p.myConfirm?'on':''}" data-act="react" data-id="${p.id}" data-v="confirm">✓ Confermo${p.confirms?' '+p.confirms:''}</button><button class="ok ${p.myResolve?'on':''}" data-act="react" data-id="${p.id}" data-v="resolved">Risolto${p.resolves?' '+p.resolves:''}</button></div>
-    <div class="acts"><button class="${p.voted?'on':''}" data-act="voteP" data-id="${p.id}">▲ Utile ${p.votes}</button><button class="${p.follow?'on':''}" data-act="follow" data-id="${p.id}" title="${p.follow?'Tocca per non ricevere più avvisi da questa discussione':'Tocca per ricevere un avviso a ogni risposta'}">${p.follow?'Segui ✓':p.muted?'Silenziata':'Segui'}</button><button data-act="moreT" aria-expanded="false" aria-controls="moreMenu" title="Altre azioni">⋯ Altro</button></div><div class="more-menu hide" id="moreMenu"><button data-act="share" data-id="${p.id}">↗ Condividi</button><button data-act="whyPost" data-id="${p.id}">? Perché succede? Cerca i motivi</button>${p.cat!=='smarrito'?`<button data-act="poster" data-id="${p.id}">▦ Volantino con QR</button>`:''}${p.by!=='me'?`<button class="red" data-act="flag" data-id="post" data-v="${p.id}">⚑ Segnala</button>`:`<button class="red" data-act="del" data-id="${p.id}">Elimina</button>`}</div>
+    <div class="acts"><button class="${p.voted?'on':''}" data-act="voteP" data-id="${p.id}">▲ Utile ${p.votes}</button><button class="${p.follow?'on':''}" data-act="follow" data-id="${p.id}" title="${p.follow?'Tocca per non ricevere più avvisi da questa discussione':'Tocca per ricevere un avviso a ogni risposta'}">${p.follow?'Segui ✓':p.muted?'Silenziata':'Segui'}</button><button data-act="moreT" aria-expanded="false" aria-controls="moreMenu" title="Altre azioni">⋯ Altro</button></div><div class="more-menu hide" id="moreMenu"><button data-act="share" data-id="${p.id}">↗ Condividi</button><button data-act="whyPost" data-id="${p.id}">? Perché succede? Cerca i motivi</button>${p.type!=='s'?`<button data-act="poster" data-id="${p.id}">▦ Volantino con QR</button>`:''}${p.by!=='me'?`<button class="red" data-act="flag" data-id="post" data-v="${p.id}">⚑ Segnala</button>`:`<button class="red" data-act="del" data-id="${p.id}">Elimina</button>`}</div>
     <label>${answers.length} rispost${answers.length===1?'a':'e'}</label>
     ${answers.length?answers.map(a=>{const au=user(a.by),near=a.d!=null&&a.d<=era;return`<div class="ans ${a.best?'best':''}">
       <div class="who"><span class="who" data-act="profile" data-id="${esc(a.by)}">${av(a.by)}<b>${esc(au.n)}</b></span>${near?'<span class="near">Era lì</span>':''}${a.best?'<span class="near">Migliore</span>':''}</div>
@@ -1889,14 +1969,14 @@ const KW_EXTRA=/(?:^|[^\p{L}])(poker|burraco|scopa|briscola|carte|scacchi|bridge
 function kwOf(p){const t=String(p.text||''),set=new Set(),add=w=>{const n=norm(w).replace(/ /g,'');if(n.length>=3&&n.length<=30)set.add(n)};
   for(const m of t.matchAll(/(?:^|\s)#([\p{L}\p{N}_]{2,30})/gu))add(m[1]);
   for(const m of t.matchAll(KW_EXTRA))add(m[1]);
-  const re=CAT_WORDS[p.cat];if(re)(t.match(new RegExp(re.source,'gi'))||[]).forEach(add);
+  (p.cats||(p.cat?[p.cat]:[])).forEach(c=>{const re=CAT_WORDS[c];if(re)(t.match(new RegExp(re.source,'gi'))||[]).forEach(add)}); // V21: tutte le categorie scelte
   return[...set].slice(0,6)}
 function searchPosts(q){
   if(q.startsWith('#')){const k=norm(q.slice(1)).replace(/ /g,'');if(k.length<2)return[];
     return withD(alive()).filter(p=>kwOf(p).some(x=>x.startsWith(k))||(' '+norm(p.text)).includes(' '+k))
       .map(p=>({...p,score:(p.d!=null?Math.min(p.d,50000)/1000:10)+(now()-p.t)/H-p.votes})).sort((a,b)=>a.score-b.score)}
   const w=norm(q).split(' ').filter(x=>x.length>1).map(x=>x.length>4?x.replace(/[aeiou]$/,''):x);if(!w.length)return[]; // evento/eventi, festa/feste
-  return withD(alive()).map(p=>{const hay=' '+norm([p.text,p.place,CATS[p.cat]||'',p.cat,p.type==='n'?'notizia notizie':'domanda domande',user(p.by).n,kwOf(p).join(' ')].join(' '))+' ';
+  return withD(alive()).map(p=>{const hay=' '+norm([p.text,p.place,catsTxt(p),(p.cats||[]).join(' '),p.type==='n'?'notizia notizie':p.type==='s'?'sos aiuto':'domanda domande',user(p.by).n,kwOf(p).join(' ')].join(' '))+' ';
       if(!w.every(x=>hay.includes(' '+x)))return null;
       const score=(p.d!=null?Math.min(p.d,50000)/1000:10)+(now()-p.t)/H-(norm(p.text).includes(w.join(' '))?5:0)-p.votes-p.confirms;
       return{...p,score}}).filter(Boolean).sort((a,b)=>a.score-b.score)}
@@ -1969,7 +2049,7 @@ function pickAt(lat,lng){stopPick();
 /* V18: storico delle domande chiuse o scadute (ultimi 30 giorni, sola lettura) */
 let HIST=null,histLoading=false;
 async function fetchHist(q){
-  let x=sb.from('posts').select('id,kind,category,place_label,lat,lng,radius_m,body,author_id,demo_author,best_answer_id,created_at,expires_at,photo_url')
+  let x=sb.from('posts').select('id,kind,category,categories,place_label,lat,lng,radius_m,body,author_id,demo_author,best_answer_id,created_at,expires_at,photo_url')
     .eq('is_demo',false).lt('expires_at',iso(now())).gte('created_at',iso(now()-30*24*H)).order('expires_at',{ascending:false}).limit(q?20:40);
   const s=String(q||'').replace(/[%*,()."'\\]/g,' ').trim();
   if(s)x=x.or(`body.ilike.*${s}*,place_label.ilike.*${s}*`);
@@ -1978,7 +2058,8 @@ async function fetchHist(q){
   if(ids.length){const [a,b]=await Promise.all([sb.from('post_reactions').select('post_id,user_id,kind').in('post_id',ids),sb.from('answers').select('post_id').in('post_id',ids)]);
     rs=a.data||[];(b.data||[]).forEach(z=>ac[z.post_id]=(ac[z.post_id]||0)+1)}
   return r.data.map(p=>{const res=rs.filter(z=>z.post_id===p.id&&z.kind==='resolved');
-    return{id:p.id,type:p.kind,cat:p.category,place:p.place_label||'',lat:p.lat,lng:p.lng,radius:p.radius_m,text:p.body,photo:p.photo_url,by:whoH(p),
+    const tc=typeCats(p);
+    return{id:p.id,type:tc.type,cats:tc.cats,cat:tc.cats[0]||'',place:p.place_label||'',lat:p.lat,lng:p.lng,radius:p.radius_m,text:p.body,photo:p.photo_url,by:whoH(p),
       t:Date.parse(p.created_at),exp:Date.parse(p.expires_at),best:p.best_answer_id,n:ac[p.id]||0,
       resolved:res.some(z=>z.user_id===p.author_id)||res.length>=2}}).filter(p=>!blockedSet().has(p.by))}
 const blockedSet=()=>new Set([...db.blocked,...BLOCKS]),whoH=r=>r.author_id?(r.author_id===myId?'me':r.author_id):r.demo_author;
@@ -1986,7 +2067,7 @@ const histRow=p=>sresRow('hist',p.id,p.resolved?'✓':'🕓',esc(p.text),esc(p.p
 // V19: gli SOS chiusi da chi li ha creati compaiono subito nello storico, anche prima della scadenza
 const closedNow=q=>{const w=norm(q||'').split(/\s+/).filter(Boolean);
   return db.posts.filter(p=>p.exp>now()&&sosClosed(p)&&!p.demo&&w.every(x=>norm(p.text+' '+(p.place||'')).includes(x)))
-    .map(p=>({id:p.id,type:p.type,cat:p.cat,place:p.place||'',lat:p.lat,lng:p.lng,radius:p.radius,text:p.text,photo:p.photo,by:p.by,t:p.t,exp:now(),best:null,n:p.answers.length,resolved:true}))};
+    .map(p=>({id:p.id,type:p.type,cats:p.cats,cat:p.cat,place:p.place||'',lat:p.lat,lng:p.lng,radius:p.radius,text:p.text,photo:p.photo,by:p.by,t:p.t,exp:now(),best:null,n:p.answers.length,resolved:true}))};
 async function loadHist(){if(histLoading)return;histLoading=true;
   try{HIST=closedNow('').concat(await fetchHist(''))}catch(e){HIST='err'}histLoading=false;if(tab==='feed'&&feedF==='hist')renderFeed()}
 async function openHist(id){
@@ -1998,8 +2079,8 @@ async function openHist(id){
     .filter(a=>!blockedSet().has(a.by)).sort((a,b)=>(b.best-a.best)||(a.t-b.t));
   const u=user(p.by),again={name:p.place.split(' · ')[0]||'Questo posto',addr:'',lat:p.lat,lng:p.lng,type:'pin',bbox:[]};
   histAgain=again;
-  openModal(`<div class="facts"><span class="tag hist">${p.resolved?'✓ Risolta':'Scaduta'} il ${fmtDay(p.exp)}</span>${CATS[p.cat]?`<span class="tag cat">${esc(CATS[p.cat])}</span>`:''}</div>
-    <div class="who" style="margin-top:10px">${av(p.by)}<div><b>${esc(u.n)}</b><div class="meta">${p.type==='n'?'Notizia':'Domanda'} del ${fmtDay(p.t)}</div></div></div>
+  openModal(`<div class="facts"><span class="tag hist">${p.resolved?'✓ Risolta':'Scaduta'} il ${fmtDay(p.exp)}</span>${(p.cats||[]).map(c=>`<span class="tag cat">${esc(CATS[c])}</span>`).join('')}</div>
+    <div class="who" style="margin-top:10px">${av(p.by)}<div><b>${esc(u.n)}</b><div class="meta">${TYPES[p.type]||'Domanda'} del ${fmtDay(p.t)}</div></div></div>
     <h3>${fmtTxt(p.text)}</h3>${p.photo?`<a href="${esc(p.photo)}" target="_blank" rel="noopener"><img class="timg" src="${esc(p.photo)}" alt="Foto allegata"></a>`:''}
     <div class="meta">📍 ${esc(p.place)}</div>
     <label>${ans.length} rispost${ans.length===1?'a':'e'}</label>
@@ -2260,9 +2341,12 @@ const actions={
   urgOpen:()=>{if(tab!=='map')setTab('map');if(mapF==='map')mapF='home';urgView=true;selPin=null;renderMapUi();setSheet('max')},
   urgBack:()=>{urgView=false;renderMapUi()},
   pinClose:()=>{selPin=null;renderMapUi();setTimeout(updatePad,360)},
+  pinGo:id=>{const p=db.posts.find(x=>x.id===id);if(!p)return;selPin=id;selAt=now();followMe=false;syncFollowBtn();
+    if(p.lat!=null&&p.lng!=null)map.panTo([p.lat,p.lng]);renderMapUi();if(sheetState()!=='min')setSheet('min');else setTimeout(updatePad,360)},
+  trafficChip:()=>{setTraffic(!PREF.traffic);renderMapUi();toast(PREF.traffic?'Traffico live acceso: verde scorre, rosso coda':'Traffico live spento')},
   // V19: toccando una domanda nell'elenco la mappa va sul suo pin e si apre la domanda (idea di Giovanni del 02/12)
   threadGo:id=>{const p=db.posts.find(x=>x.id===id);if(p&&p.lat!=null&&p.lng!=null)map.setView([p.lat,p.lng],Math.max(ml.getZoom(),15));openThread(id)},
-  share:async id=>{const p=db.posts.find(x=>x.id===id);if(!p)return;const url=APP_URL+'#post='+id,text=(p.type==='n'?'Notizia':'Domanda')+' su '+p.place+': '+p.text;
+  share:async id=>{const p=db.posts.find(x=>x.id===id);if(!p)return;const url=APP_URL+'#post='+id,text=(TYPES[p.type]||'Domanda')+' su '+p.place+': '+p.text;
     try{if(navigator.share){await navigator.share({title:'App Locale',text,url});return}
       await navigator.clipboard.writeText(text+'\n'+url);toast('Link copiato: incollalo dove vuoi')}catch(e){if(e&&e.name!=='AbortError')toast('Non riesco a condividere da qui')}},
   showFriend:id=>{const l=LOC[id];if(!l){toast(user(id).n+' non sta condividendo la posizione adesso');return}
@@ -2286,7 +2370,8 @@ const BUSY=new Set();
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]');if(tb){setTab(tb.dataset.tab);return}
   if(e.target.closest('[data-close]')||(e.target.id==='modal'&&modalKind!=='consent')){closeModal();return}
-  const sg=e.target.closest('[data-name] [data-v]');if(sg&&sg.type==='button'){sg.parentElement.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===sg));return}
+  const sg=e.target.closest('[data-name] [data-v]');if(sg&&sg.type==='button'&&!sg.closest('[data-multi]')){ // V21: le categorie (data-multi) si scelgono anche più di una
+    sg.parentElement.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===sg));return}
   const nr=e.target.closest('[data-n]');if(nr){const n=allN().find(x=>x.id===nr.dataset.n);if(n&&!n.read){n.read=true;
     if(n.dbId)sb.from('notifications').update({read_at:iso(now())}).eq('id',n.dbId).then(()=>{});else save();render()}}
   const a=e.target.closest('[data-act]');if(!a)return;e.preventDefault();
@@ -2325,8 +2410,8 @@ async function openApp(){
 const PRIVACY_V='2026-12-01';
 function openConsent(){let on=false;
   openModal(`<h3>Privacy e posizione</h3>
-    <p class="meta">App Locale funziona intorno a dove sei. Prima di continuare leggi l'<a href="privacy.html" target="_blank" rel="noopener">informativa privacy</a>: in breve, i tuoi contenuti li vedono gli altri utenti, la tua posizione esatta solo i tuoi amici e solo se la accendi tu.</p>
-    <div class="row" style="margin-top:6px"><div><b>Mostra la mia posizione agli amici</b><div class="meta">Facoltativo. La spegni quando vuoi dal Profilo e viene cancellata subito.</div></div><button type="button" class="sw" id="cShare" role="switch" aria-checked="false" aria-label="Mostra la mia posizione agli amici"></button></div>
+    <p class="meta">App Locale funziona intorno a dove sei. Prima di continuare leggi l'<a href="privacy.html" target="_blank" rel="noopener">informativa privacy</a>: in breve, i tuoi contenuti li vedono gli altri utenti; la tua posizione non la vede nessuno, a meno che tu non la accenda per gli amici dalle Impostazioni.</p>
+    <div class="row hide" style="margin-top:6px"><div><b>Mostra la mia posizione agli amici</b><div class="meta">Facoltativo. La spegni quando vuoi dal Profilo e viene cancellata subito.</div></div><button type="button" class="sw" id="cShare" role="switch" aria-checked="false" aria-label="Mostra la mia posizione agli amici"></button></div>
     <div class="btns"><button class="pri" id="cOk" style="flex:1">Accetto e continuo</button></div>`,'consent');
   $('#cShare').onclick=()=>{on=!on;$('#cShare').classList.toggle('on',on);$('#cShare').setAttribute('aria-checked',on)};
   $('#cOk').onclick=async()=>{$('#cOk').disabled=true;const{error}=await sb.rpc('accept_privacy',{p_version:PRIVACY_V,p_share_location:on});

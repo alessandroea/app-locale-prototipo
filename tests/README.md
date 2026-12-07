@@ -63,3 +63,15 @@ ricerca con # senza TomTom e parole chiave; "Era lì" legato alla zona (max 2 km
 Aggiornati: test_v17 ("Era lì" da 800 m in una zona di 5 km ora c'è; da 2,6 km no), test_v18 (la ricerca mostra prima la scheda breve, "Scheda" apre quella completa), test_v19 (versione).
 Finto Supabase: reazioni con data e risposte con luogo. Il test SQL va lanciato dopo `supabase/16_v20_sos_luogo_avvisi.sql`.
 Ultimo risultato (04/12/2026): browser V20 46 ok, V19 38 ok, V18 40 ok, V17 18 ok, V16 34 ok, V15 21 ok, V14 12 ok, V13 29 ok. SQL V20 da eseguire dopo la migrazione.
+
+## V21 – `tests/sql/v21_test.sql` e `tests/browser/test_v21.py`
+Tipo del pin obbligatorio e a scelta singola (Domanda, Notizia, SOS), categorie facoltative e multiple con ordine per tipo, «Smarriti»;
+bug del 04/12 (SOS con Traffico riaperto come Notizia con «SOS e smarriti»); pallino Urgenti dal tipo SOS; vecchi SOS letti come SOS;
+novità della tendina della Mappa aperte lì sotto; interruttore Traffico live sulla Mappa; Home e Amici come pagine-elenco senza mappa con ricerca
+(Home: pin di chi non conosci, prima vicini e recenti poi con più voti; Amici: amici e i loro pin); posizione agli amici non più chiesta al primo accesso.
+Aggiornati: test_v13 e test_v16 (l'interruttore della posizione è nascosto al primo accesso e nel consenso: le prove lo accendono da codice),
+test_v16 (categorie facoltative: senza categoria si pubblica; da Home si torna con la voce Mappa), test_v19 (Home senza pin di amici e miei; voce Traffico),
+test_v20 (versione). Corretto tests/sql/v20_test.sql: il punto 3 leggeva l'avviso agli amici del nuovo post invece di quello "non ancora risolto".
+Finto Supabase: create_post salva tipo e categorie come il database. Con `--shots` salva le schermate in /tmp/v21shots.
+Ultimo risultato (07/12/2026): SQL V20 7 OK e SQL V21 9 OK (prova a secco annullata sul database vero); browser V21 45 ok, V20 46 ok, V19 38 ok,
+V18 40 ok, V17 18 ok, V16 34 ok, V15 21 ok, V14 12 ok, V13 29 ok.

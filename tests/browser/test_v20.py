@@ -120,7 +120,7 @@ async def main():
         check('3 raggio degli avvisi di partenza: 500 m', on == '500 m', on)
         st = await page.text_content('#v-me') or ''
         check('3 spiega che vale solo per gli avvisi', 'Vale solo per gli avvisi' in st)
-        check('3 versione V20', 'Prototipo V20' in st)
+        check('3 versione V20 (o successiva)', 'Prototipo V2' in st)
         await ev(page, "setTab('map')"); await page.wait_for_timeout(300)
 
         # ---------- 4. risposta con un luogo cliccabile

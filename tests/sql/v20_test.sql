@@ -32,7 +32,7 @@ begin
   set local role authenticated;
   insert into public.post_reactions (post_id, user_id, kind) values (pid, A, 'hold');
   reset role;
-  select body into r from public.notifications where user_id = G and post_id = pid and actor_id = A;
+  select body into r from public.notifications where user_id = G and post_id = pid and actor_id = A and kind = 'resolved'; -- V21: c'è anche l'avviso agli amici del nuovo post
   out := out || case when r like '%non è ancora risolto%' then 'OK 3: chi aveva segnato risolto sa che non lo è ancora | ' else 'ERRORE 3: ' || coalesce(r,'nessuno') || ' | ' end;
   -- 4. domanda normale: testo di prima
   perform set_config('request.jwt.claims', json_build_object('sub',A,'role','authenticated','email',(select email from auth.users where id=A))::text, true);
