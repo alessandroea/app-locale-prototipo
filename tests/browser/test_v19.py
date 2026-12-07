@@ -49,7 +49,7 @@ async def main():
 
         # ---------- 1. voci Mappa, Home, Amici
         chips = await page.evaluate("()=>[...document.querySelectorAll('#mapF .chip')].map(c=>c.textContent+':'+c.dataset.id)")
-        check('1 voci Mappa, Home, Amici', chips == ['Mappa:map', 'Home:home', 'Amici:friends'], chips)
+        check('1 voci Mappa, Home, Amici', [c for c in chips if not c.startswith('Traffico')] == ['Mappa:map', 'Home:home', 'Amici:friends'], chips)  # V21: in più l'interruttore Traffico
         check('1 si parte da Mappa', await ev(page, "mapF") == 'map' and await page.evaluate("()=>document.querySelector('#mapF .chip.on').dataset.id") == 'map')
         check('1 in Mappa l\'elenco non c\'è, "Chiedi a chi è qui" sì', not await page.is_visible('#list') and await page.is_visible('#sheet .ask'))
 
@@ -84,9 +84,9 @@ async def main():
         await page.click('#mapF [data-id="home"]'); await page.wait_for_timeout(800)
         check('5 Home: elenco visibile', await page.is_visible('#list'))
         ids = await page.evaluate("()=>[...document.querySelectorAll('#list .card')].map(c=>c.dataset.id)")
-        check('5 Home: ordine dal più recente', ids[:3] == ['q-new', 'q-mid', 'q-old'] or [i for i in ids if i in ('q-new', 'q-mid', 'q-old')] == ['q-new', 'q-mid', 'q-old'], ids)
+        check('5 Home (V21): niente pin degli amici, stanno in Amici', not any(i in ids for i in ('q-new', 'q-mid', 'q-old')), ids)
         check('5 Home: niente domande lontane di altri (Madrid)', 'q-spain' not in ids, ids)
-        check('5 Home: le mie domande ci sono anche se lontane', 'q-me-far' in ids, ids)
+        check('5 Home (V21): niente pin miei, stanno nel Profilo', 'q-me-far' not in ids, ids)
         check('5 Home: gli SOS non sono nell\'elenco', 'sos-gio' not in ids and 'sos-me' not in ids, ids)
         pill = await page.text_content('#urgBox') or ''
         check('5 pallino rosso Urgenti con il numero', '2' in pill and 'Urgenti' in pill, pill)
@@ -101,7 +101,7 @@ async def main():
         check('6 sulla mappa solo gli urgenti', await ev(page, "alive().filter(mapPass).map(p=>p.id).sort().join()") == 'sos-gio,sos-me')
         if SHOTS: await page.screenshot(path=f'{OUT}/03_urgenti.png')
         await page.click('#urgBox .backall'); await page.wait_for_timeout(400)
-        check('6 "Tutte" torna all\'elenco', not await ev(page, "urgView") and await page.locator('#list .card[data-id="q-new"]').count() == 1)
+        check('6 "Tutte" torna all\'elenco', not await ev(page, "urgView") and await page.locator('#list .card[data-id="sos-gio"]').count() == 0)
 
         # ---------- 7. Amici: domande degli amici ovunque, non le mie
         await page.click('#mapF [data-id="friends"]'); await page.wait_for_timeout(700)

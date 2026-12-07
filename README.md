@@ -2,8 +2,17 @@
 
 Prototipo web dell'app basata sulla posizione di Alessandro e Giovanni.
 
-**Ultima: V20 – SOS risolto da altri, ricerca sulla mappa, luoghi nelle risposte, # e "Era lì" (04/12)**
-Prima di unire il ramo v20-sos-ricerca-luoghi: eseguire `supabase/16_v20_sos_luogo_avvisi.sql` nello SQL Editor di Supabase (compatibile con la V19 online), poi `tests/sql/v20_test.sql` per la verifica.
+**Ultima: V21 – tipo e categorie del pin, Urgenti dal tipo SOS, Home e Amici come elenchi, Traffico sulla Mappa (07/12)**
+Database: `supabase/17_v21_tipo_categorie.sql` (compatibile con la V20), verifica con `tests/sql/v21_test.sql`.
+- **Bug corretto**: un pin creato come SOS con categoria Traffico, riaperto, risultava Notizia con «SOS e smarriti» (l'app mandava ogni SOS come notizia con quella categoria e buttava via la scelta). Ora tipo e categorie restano quelli scelti.
+- **Nuovo pin**: in alto il **tipo**, obbligatorio e uno solo (Domanda, Notizia, SOS); sotto le **categorie**, facoltative e anche più di una. «SOS e smarriti» diventa «Smarriti». L'ordine delle categorie cambia con il tipo (SOS: Emergenza, Smarriti, Traffico…; Notizia: Eventi, Servizi e info…; Domanda: Traffico, Trasporti…). La categoria proposta dal testo resta, toccabile. Scegliere SOS imposta 5 km e 48 ore ma non tocca le categorie.
+- **Urgenti**: il pallino rosso conta solo il **tipo SOS** (una notizia con Emergenza resta rossa sulla mappa ma non va nel pallino). In Home il pallino raccoglie tutti gli SOS della zona, anche di amici e tuoi. I vecchi SOS sono passati al tipo SOS.
+- **Mappa**: nella tendina compaiono le novità qui intorno (ultime 3 ore, al massimo 2): un tocco apre la scheda lì sotto e centra la mappa, senza passare da Home. Interruttore **Traffico** accanto a Mappa, Home, Amici (spento di base).
+- **Home e Amici** sono pagine-elenco senza mappa e senza la tua posizione, con la ricerca in alto. **Amici**: i tuoi amici (tocco = profilo) e i loro pin dal più recente; la ricerca trova amici e pin. **Home**: pin di persone che non conosci (non amici, non tuoi) entro 20 km o nelle zone seguite; prima quelli vicini (5 km) e recenti (6 ore), poi quelli con più conferme, voti Utile e risposte.
+- **Posizione agli amici**: non si chiede più al primo accesso né nel consenso; resta facoltativa e spenta di base in Impostazioni.
+- Prove: `tests/browser/test_v21.py` (45 OK); V13-V20 ripassate (aggiornati test_v13, v16, v19, v20; vedi tests/README.md). V20 archiviata in /v20/.
+
+V20 – SOS risolto da altri, ricerca sulla mappa, luoghi nelle risposte, # e "Era lì" (04/12)
 - **SOS segnato Risolto da un altro utente**: chi l'ha creato riceve l'avviso "dice che il tuo SOS è risolto. Confermi?" (anche se ha silenziato la discussione) e nella domanda trova "✓ Sì, è risolto" e "Non ancora". Chi guarda vede "aspettiamo la conferma di …" e il tag "Risolto? In attesa". Se chi l'ha creato non risponde, dopo 2 ore l'SOS si chiude da solo e va nello Storico. "Non ancora" ferma l'orologio e avvisa chi l'aveva segnato risolto. Per gli SOS non bastano più due "Risolto" qualsiasi; per le altre domande resta come prima.
 - **Ricerca di un posto o di una zona**: la mappa va lì con il cerchio del raggio (5 km per un paese o una città, 1,5 km per un posto) e i pin presenti, e nel pannello compare una scheda breve con quante conversazioni ci sono, "Chiedi a chi è lì", "Segui" e "Scheda" (la scheda completa di prima). × la toglie.
 - **Avvisi**: raggio di partenza 500 m (prima 1 km; i profili ancora al vecchio valore passano a 500 m). In Impostazioni è scritto che vale solo per gli avvisi: mappa ed elenco mostrano tutto.
