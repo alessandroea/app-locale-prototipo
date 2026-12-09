@@ -2,7 +2,18 @@
 
 Prototipo web dell'app basata sulla posizione di Alessandro e Giovanni.
 
-**Ultima: V21 – tipo e categorie del pin, Urgenti dal tipo SOS, Home e Amici come elenchi, Traffico sulla Mappa (07/12)**
+**Ultima: V23 – V22 di Giovanni (Feed unico, campanella, pin solo amici, I miei pin) + ritocchi della Mappa (09/12)**
+Database: `supabase/18_v22_pin_solo_amici.sql` (eseguito sul database vero il 09/12, compatibile con la V21).
+- **Barra in basso**: Mappa, Feed, Amici, Gruppi, Profilo (avatar tondo stile Instagram). Tolti l'avatar in alto a destra e le voci Mappa/Home/Amici in alto; in alto restano Traffico (solo in Mappa) e la **campanella**.
+- **Campanella** al posto di Attività: il contatore conta gli avvisi arrivati dopo l'ultimo tocco e si azzera toccandola; nell'elenco un avviso diventa letto solo quando lo apri. «Segna tutti come letti» resta.
+- **Feed** (ex Home): pin di sconosciuti, amici e SOS, dal più recente, SOS col bollino rosso; i tuoi pin non ci sono. **Amici**: elenco amici e tutti i loro pin. **Profilo**: sezione «I miei pin».
+- **Urgenti**: pallino rosso in Mappa, Feed e Amici, scorciatoia che mostra solo gli SOS.
+- **Pin solo amici**: nella pagina di pubblicazione icona amici in alto a destra (vuota = tutti, piena = solo amici). Gli SOS sono sempre pubblici. Le regole stanno nel database (lettura, avvisi di zona e vicinanza).
+- **GPS**: un fix grossolano e lontano (IP/VPN) non sposta più il punto.
+- **V23 (ritocchi della Mappa)**: il riassunto «cose qui intorno · urgenti · amici live» sta subito sotto il titolo, così il pallino Urgenti si vede anche col pannello ridotto (prima finiva sotto «Chiedi a chi è qui»); il pannello ridotto è un po' più alto quando ci sono novità, per non coprire «Rispondi».
+- Prove: `tests/browser/test_v23.py` (36 OK). V21 archiviata in /v21/.
+
+V21 – tipo e categorie del pin, Urgenti dal tipo SOS, Home e Amici come elenchi, Traffico sulla Mappa (07/12)
 Database: `supabase/17_v21_tipo_categorie.sql` (compatibile con la V20), verifica con `tests/sql/v21_test.sql`.
 - **Bug corretto**: un pin creato come SOS con categoria Traffico, riaperto, risultava Notizia con «SOS e smarriti» (l'app mandava ogni SOS come notizia con quella categoria e buttava via la scelta). Ora tipo e categorie restano quelli scelti.
 - **Nuovo pin**: in alto il **tipo**, obbligatorio e uno solo (Domanda, Notizia, SOS); sotto le **categorie**, facoltative e anche più di una. «SOS e smarriti» diventa «Smarriti». L'ordine delle categorie cambia con il tipo (SOS: Emergenza, Smarriti, Traffico…; Notizia: Eventi, Servizi e info…; Domanda: Traffico, Trasporti…). La categoria proposta dal testo resta, toccabile. Scegliere SOS imposta 5 km e 48 ore ma non tocca le categorie.
