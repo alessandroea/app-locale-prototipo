@@ -75,3 +75,10 @@ test_v20 (versione). Corretto tests/sql/v20_test.sql: il punto 3 leggeva l'avvis
 Finto Supabase: create_post salva tipo e categorie come il database. Con `--shots` salva le schermate in /tmp/v21shots.
 Ultimo risultato (07/12/2026): SQL V20 7 OK e SQL V21 9 OK (prova a secco annullata sul database vero); browser V21 45 ok, V20 46 ok, V19 38 ok,
 V18 40 ok, V17 18 ok, V16 34 ok, V15 21 ok, V14 12 ok, V13 29 ok.
+
+## V22/V23 – `tests/browser/test_v23.py`
+Barra Mappa/Feed/Amici/Gruppi/Profilo, campanella con contatore, Feed senza i miei pin, Amici, Urgenti come scorciatoia, pin solo amici
+(SOS sempre pubblici), I miei pin nel Profilo, filtro dei fix GPS; V23: riassunto della Mappa sotto il titolo e Urgenti non coperto da «Chiedi».
+I test V13–V21 cercano la vecchia interfaccia (voci Home/Amici in alto, avatar in alto) e non valgono più per questa versione.
+Con `--shots` salva le schermate in /tmp/v23shots.
+Ultimo risultato (09/12/2026): browser V23 36 ok, 0 no.
