@@ -438,7 +438,6 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
 .flagwhy.on{background:var(--surface2);font-weight:600}
 /* V19: voci Mappa, Home, Amici (proposta di Giovanni del 03/12). In Mappa il pannello resta ridotto:
    "Chiedi a chi è qui" e, sotto, il pin toccato sulla mappa (uno alla volta). Gli urgenti stanno in un pallino rosso. */
-.sheet.m-map .list,.sheet.m-map #listH{display:none}
 #listH .ht{display:flex;align-items:baseline;gap:8px;min-width:0}
 #listH .ht span{font:inherit;color:inherit;letter-spacing:inherit}
 #listH .ht small{white-space:nowrap;font-family:-apple-system,system-ui,sans-serif;font-weight:400;color:var(--mute);font-size:13px}
@@ -449,7 +448,6 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:16px
 .backall{flex:none;min-height:32px;padding:0 12px;border-radius:16px;background:var(--surface2);font:600 14px/1 -apple-system,system-ui,sans-serif;letter-spacing:0;color:var(--ink)}
 #pinSel{position:relative}
 .sheet.has-sel #invite,.sheet.has-sel #pulse{display:none} /* con un pin scelto: solo lui e "Chiedi" */
-.sheet:not(.m-map) #pulse{display:none} /* in Home e Amici il riassunto c'è già nel titolo e nel pallino */
 @media (max-width:639px){.sheet.max{max-height:calc(100dvh - var(--tab) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 122px)}} /* le voci Mappa, Home, Amici restano visibili */
 #pinSel .card{margin:6px 0 0;padding-right:44px}
 #pinSel .pinx{position:absolute;top:2px;right:2px;width:40px;height:40px;min-height:0;border-radius:50%;display:grid;place-items:center;color:var(--mute);font-size:20px;z-index:1}
@@ -502,6 +500,81 @@ body.on-map #bellFix{display:none}
 .visbtn svg{width:23px;height:23px;fill:none}
 .visbtn[aria-pressed="true"]{background:var(--cobalt);color:var(--on-cobalt)}
 .visbtn[aria-pressed="true"] svg{fill:currentColor}
+/* ===== V24 (richieste di Giovanni del 10/12 dopo la prova di V23) ===== */
+/* colori per tipo, uguali su pallini, segnalini e schede: domande blu, notizie verdi, SOS rosso */
+:root{--tq:#2B6FE0;--tn:var(--calm);--ts:var(--alert)}
+@media (prefers-color-scheme:dark){:root{--tq:#5B8DEF}}
+/* segnalini più piccoli, sempre distinguibili per forma (? ! SOS) e colore */
+.q-pin{width:28px;height:28px;border-width:2px;font-size:13px;box-shadow:0 2px 8px rgba(15,27,51,.35)}
+.q-pin.t-q{--c:var(--tq)}.q-pin.t-n{--c:var(--tn)}.q-pin.t-s{--c:var(--ts)}.q-pin.res{--c:var(--done)}
+.q-pin.sos{font-size:8.5px;letter-spacing:-.04em}
+.q-pin.glow::before{inset:-9px}
+.q-pin.fresh::before,.q-pin.fresh::after{inset:-2px;border-width:2px}
+.q-pin.sel{transform:scale(1.3);box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--c),0 6px 16px rgba(15,27,51,.4)}
+/* il segnaposto della mia posizione resta sempre sopra i pin e ben visibile */
+.me-pin{width:20px;height:20px;border:3px solid #fff;box-shadow:0 0 0 2px var(--cobalt),0 0 0 9px color-mix(in srgb,var(--cobalt) 22%,transparent),0 2px 8px rgba(15,27,51,.45)}
+/* nome del posto sulla mappa, fuori dalla tendina */
+.placetag{position:fixed;z-index:9;top:calc(env(safe-area-inset-top) + 76px);left:calc(var(--rail) + 50%);transform:translateX(-50%);max-width:calc(100vw - var(--rail) - 260px);min-width:0;text-align:center;pointer-events:none;display:none}
+body.on-map .placetag{display:block}
+.placetag b,.placetag small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);
+  text-shadow:0 0 2px var(--paper),0 0 6px var(--paper),0 0 10px var(--paper),0 0 14px var(--paper)}
+.placetag b{font:650 19px/1.15 var(--display);letter-spacing:-.02em}
+.placetag small{font:500 12px/1.3 -apple-system,system-ui,sans-serif;opacity:.8;margin-top:1px}
+.placetag small:empty{display:none}
+@media (max-width:380px){.placetag{max-width:calc(100vw - 220px)}.placetag b{font-size:17px}}
+/* tasto Chatroom: a destra sotto la campanella */
+.chatbtn{position:fixed;z-index:10;top:calc(env(safe-area-inset-top) + 72px);right:12px;width:46px;height:46px;display:none}
+body.on-map .chatbtn{display:grid}
+.chatbtn svg{width:22px;height:22px}
+@media (min-width:640px){.chatbtn{right:auto;left:calc(var(--rail) + min(620px,100vw - 32px) - 46px + 16px)}.placetag{max-width:300px;left:calc(var(--rail) + 16px + min(620px,100vw - 32px)/2)}}
+/* riga del titolo della tendina: freccia (alza/riduce) e piccolo «+ Chiedi» */
+.hererow{display:flex;align-items:center;gap:8px;padding:0 0 6px}
+.hererow .here{flex:1;min-width:0;padding:6px 0;gap:9px}
+.here .kicker{flex:1;min-width:0;font:650 15.5px/1.2 var(--display);letter-spacing:-.015em;text-transform:none;color:var(--ink);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hererow .here .live{width:9px;height:9px;margin-left:5px}
+.hererow .here .live::after{inset:-5px}
+.hererow .here .chev{width:20px;height:20px}
+.askmini{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px 0 9px;border-radius:18px;background:var(--cobalt);color:var(--on-cobalt);font:650 14px/1 var(--display)}
+.askmini svg{width:15px;height:15px}
+@media (max-width:360px){.here .kicker{font-size:14px}}
+/* pallini per tipo: domande, notizie, SOS (tocco = filtro su quel tipo, «Tutte» torna alla vista iniziale) */
+.pulse button.tp{gap:7px}
+.pulse button.tp i{width:9px;height:9px}
+.pulse button.tp.on{background:var(--c);color:#fff}
+.pulse button.tp.on i{background:#fff!important}
+.pulse button.tp.new i{animation:breathe 2.4s ease-in-out infinite}
+.pulse .backall{min-height:34px;border-radius:17px}
+.pulse button.tq{--c:var(--tq)}.pulse button.tn{--c:var(--tn)}.pulse button.ts{--c:var(--ts)}
+/* in Mappa l'elenco compare solo alzando la tendina; con un pin scelto si vede solo lui */
+.sheet.min .list,.sheet.min #listH,.sheet.has-sel .list,.sheet.has-sel #listH{display:none!important}
+.sheet.has-sel #pulse{display:none}
+/* Feed e Amici: stessi pallini per tipo; sottocategorie sotto «Filtra» */
+.typerow{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 10px;padding:0 16px 2px;scrollbar-width:none}
+.typerow::-webkit-scrollbar{display:none}
+.typerow button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border-radius:18px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:600}
+.typerow button i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--ink))}
+.typerow button.on{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:#fff}
+.typerow button.on i{background:#fff}
+.typerow button.tq{--c:var(--tq)}.typerow button.tn{--c:var(--tn)}.typerow button.ts{--c:var(--ts)}
+.typerow button.all.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.typerow button.new i{animation:breathe 2.4s ease-in-out infinite}
+.typerow .filt{margin-left:auto}
+.typerow .filt.on{background:var(--surface2);color:var(--ink);border-color:var(--ink)}
+.typerow .filt b{min-width:18px;height:18px;border-radius:9px;background:var(--cobalt);color:var(--on-cobalt);font-size:11px;display:grid;place-items:center;padding:0 5px}
+.filtbox{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 12px 2px;margin:0 0 12px}
+.filtbox .chips{margin:0 -12px 8px;padding:0 12px}
+.filtbox .ft{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
+.tag.t-q{background:color-mix(in srgb,var(--tq) 13%,transparent);color:var(--tq)}
+.tag.news{background:color-mix(in srgb,var(--tn) 13%,transparent);color:var(--tn)}
+/* SOS: rinnovo */
+.renew{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--alert) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--alert) 35%,transparent)}
+.renew b{display:block;margin-bottom:4px}
+.renew .acts{margin-top:8px}
+.gonewrap{margin-bottom:12px}.gonewrap .card{opacity:.7;border-style:dashed;margin-bottom:0}
+/* schermata Chatroom (in arrivo) */
+.chatsoon{display:grid;gap:10px;margin:12px 0}
+.chatsoon div{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:16px;background:var(--surface2)}
+.chatsoon i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--cobalt);color:var(--on-cobalt);font-style:normal;font-weight:700}
 </style>
 </head>
 <body>
@@ -517,12 +590,17 @@ body.on-map #bellFix{display:none}
     <button class="bellbtn" id="bellTop" data-act="bell" aria-label="Attività e notifiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><span class="badge bellbadge hide"></span></button>
   </div>
   <div class="mapf" id="mapF" role="group" aria-label="Traffico"><button class="chip trf" id="trfChip" data-act="trafficChip" role="switch" aria-checked="false" aria-label="Traffico live"><i aria-hidden="true"></i>Traffico</button></div>
+  <!-- V24: il nome del posto sta sulla mappa (prima era il titolo grande della tendina); non si tocca, i tocchi passano alla mappa -->
+  <div class="placetag" id="placeTag" aria-live="polite"><b id="placeName">Sto cercando dove sei…</b><small id="placeSub">Consenti l'accesso alla posizione</small></div>
+  <!-- V24: tasto Chatroom (sezione da sviluppare) -->
+  <button class="round chatbtn" id="chatBtn" data-act="chatroom" aria-label="Chatroom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2.5h-6V13"/></svg></button>
   <div class="replay hide" id="replay"><button class="sec" id="rpPlay" aria-label="Riproduci le ultime 24 ore">▶</button><input type="range" id="rpRange" min="-1440" max="0" step="10" value="0" aria-label="Riavvolgi la mappa"><b id="rpLbl">Adesso</b><button class="sec" id="rpClose">Chiudi</button></div>
   <div class="sim hide" id="simBadge">Modalità prova: tocca la mappa per spostarti</div>
   <section class="sheet min m-map" id="sheet" aria-label="Cosa succede intorno a me">
     <button class="grab" data-act="sheet" aria-label="Riduci o espandi il pannello"></button>
-    <button class="here" data-act="sheetUp"><span class="live" aria-hidden="true"></span><span style="flex:1;min-width:0"><small class="kicker">Cosa succede intorno a me</small><b id="placeName">Sto cercando dove sei…</b><small id="placeSub">Consenti l'accesso alla posizione</small></span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
-    <!-- V22: il riassunto (cose qui intorno, urgenti, amici live) subito sotto il titolo, così il pallino Urgenti si vede anche col pannello ridotto -->
+    <!-- V24: riga del titolo con la freccia (alza/riduce la tendina) e il piccolo «+ Chiedi» al posto del tasto grande in fondo -->
+    <div class="hererow"><button class="here" data-act="sheetUp" aria-label="Cosa succede intorno a me: alza o riduci la tendina"><span class="live" aria-hidden="true"></span><span class="kicker">Cosa succede intorno a me</span><svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button class="askmini" data-act="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Chiedi</button></div>
+    <!-- V24: un pallino per tipo (domande, notizie, SOS) entro 15 km, subito sotto il titolo -->
     <div class="pulse" id="pulse"></div>
     <div id="pinSel"></div>
     <div class="newpins" id="newPins" aria-label="Novità qui intorno"></div>
@@ -533,7 +611,6 @@ body.on-map #bellFix{display:none}
     <div class="scroll-x hide" id="placesRow"></div>
     <div class="h" id="listH"><b class="ht"><span id="listT">Domande e notizie</span> <small id="count"></small></b><span id="urgBox"></span></div>
     <div class="list" id="list"></div>
-    <button class="ask" data-act="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Chiedi a chi è qui</button>
   </section>
 </div>
 
@@ -602,7 +679,7 @@ body.on-map #bellFix{display:none}
       <button class="sec big" id="aOut" type="button">Esci</button>
     </div>
     <p class="amsg" id="aMsg" role="status"></p>
-    <p class="demo">Prototipo V23</p>
+    <p class="demo">Prototipo V24</p>
   </div>
 </div>
 
@@ -645,6 +722,7 @@ const CAT_WORDS={eventi:/\b(fest[ae]|sagr[ae]|concert\w*|event[oi]|mercatin\w*|f
   natura:/\b(parco|sentier\w*|montagna|lago|fiume|bosco|giardin\w*|neve|meteo|pioggia|passeggiata|park)\b/i,
   sport:/\b(partit\w*|calcio|tennis|palestra|corsa|maratona|bici|ciclabile|stadio|campo|gara|match|padel)\b/i,
   info:/\b(apert[oa]|orari\w*|farmacia|negozio|supermercato|posta|banca|ufficio|wifi|bagno|bancomat|open)\b/i};
+const CAT_GUESS=false; // V24: spenta (Giovanni, 10/12); si rifarà con un riconoscimento più potente
 function guessCat(t){t=String(t||'');if(t.trim().length<4)return null;let best=null,n=0;
   for(const[k,re]of Object.entries(CAT_WORDS)){const m=t.match(new RegExp(re.source,'gi'));if(m&&m.length>n){n=m.length;best=k}}return best}
 /* V21: il TIPO (Domanda, Notizia, SOS) è obbligatorio e a scelta singola; le CATEGORIE sono facoltative e anche più di una.
@@ -658,7 +736,9 @@ const CAT_ORDER={s:['emergenza','smarriti','traffico','trasporti','natura','info
 // dal database: tipo e categorie (i vecchi SOS erano notizie con category 'smarrito'; i vecchi post hanno una sola categoria)
 function typeCats(p){const cs=Array.isArray(p.categories)?p.categories.filter(c=>CATS[c]):[],legacySos=p.category==='smarrito';
   const type=p.kind==='s'||legacySos?'s':p.kind==='n'?'n':'q';
-  return{type,cats:cs.length?cs:!legacySos&&CATS[p.category]?[p.category]:[]}}
+  // V24: se il database ha l'elenco delle categorie (da V21) vale solo quello, anche vuoto: un pin senza categoria non diventa più «Servizi e info».
+  // La colonna category (una sola, 'info' di partenza fino a V23, 'generico' da SQL 19) resta solo per i post più vecchi.
+  return{type,cats:Array.isArray(p.categories)?cs:!legacySos&&CATS[p.category]?[p.category]:[]}}
 const catsTxt=p=>(p.cats||[]).map(c=>CATS[c]).filter(Boolean).join(', ');
 /* urgenza (dal documento di Giovanni): rosso emergenza, giallo viabilità e servizi, verde vita locale */
 const URG={emergenza:'alert',smarriti:'warn',traffico:'warn',trasporti:'warn',info:'warn',eventi:'calm',natura:'calm',sport:'calm',cibo:'calm'};
@@ -722,14 +802,21 @@ const ansPlaceOf=a=>a.place_name&&a.place_lat!=null&&a.place_lng!=null?{name:a.p
 /* V20: chiusura degli SOS (urgenze rosse). Prima bastavano due "Risolto" qualsiasi; ora un SOS lo chiude chi l'ha creato.
    Se lo segna un altro utente, chi l'ha creato riceve un avviso e può dire "Sì, è risolto" o "Non ancora";
    se non risponde entro 2 ore l'SOS si chiude da solo. "Non ancora" ferma l'orologio finché qualcuno non lo segna di nuovo. */
-const SOS_AUTO=2*3600e3;
+/* V24 (Giovanni, 10/12): niente più chiusura automatica dopo 2 ore con un solo «risolto». Un SOS lo chiude chi l'ha creato;
+   unica eccezione: si chiude da solo quando SOS_CLOSE_N persone (diverse da chi l'ha creato) dicono «risolto» dopo l'ultimo «Non ancora».
+   3 nelle prime prove, poi 10: cambiare qui e in supabase/19 (funzione sos_close_n). Un SOS che nessuno chiude scade normalmente. */
+const SOS_CLOSE_N=3;
 function applyRes(p){const author=p.authorId||(p.mine?myId:null),rb=p.resBy||new Set();
-  p.resolves=rb.size;p.myResolve=rb.has(myId);p.authRes=!!(author&&rb.has(author));
-  if(p.type==='s'){const ts=[...rb].filter(u=>u!==author).map(u=>(p.resT||{})[u]||0).filter(t=>t>(p.holdT||0)).sort((a,b)=>a-b);
-    p.sosPend=!p.authRes&&!!ts.length&&!!author;p.autoAt=p.sosPend?ts[0]+SOS_AUTO:null;p.autoClosed=p.sosPend&&now()>=p.autoAt;
-    p.resolved=p.authRes||p.autoClosed}
-  else{p.sosPend=false;p.autoAt=null;p.autoClosed=false;p.resolved=p.authRes||rb.size>=2}
+  p.resolves=rb.size;p.myResolve=rb.has(myId);p.authRes=!!(author&&rb.has(author));p.autoAt=null;p.autoClosed=false;
+  if(p.type==='s'){const others=[...rb].filter(u=>u!==author&&((p.resT||{})[u]||0)>(p.holdT||0));
+    p.resOthers=others.length;p.crowdClosed=!p.authRes&&others.length>=SOS_CLOSE_N;
+    p.sosPend=!p.authRes&&!p.crowdClosed&&!!others.length&&!!author;p.resolved=p.authRes||p.crowdClosed}
+  else{p.sosPend=false;p.resOthers=0;p.crowdClosed=false;p.resolved=p.authRes||rb.size>=2}
   return p}
+// V24: la colonna renewed_at arriva con supabase/19; senza, il rinnovo resta nascosto e il resto funziona come prima
+async function visSel(){if(RENEW_OK!==false){const r=await sb.from('posts').select('id,visibility,renewed_at');
+    if(!r.error){RENEW_OK=true;return r}if(!/renewed_at/.test(r.error.message||''))return r;RENEW_OK=false}
+  return sb.from('posts').select('id,visibility')}
 async function load(){
   clearTimeout(loadT);loadT=setTimeout(()=>$('#loading').classList.remove('hide'),700);
   const since=iso(now()-24*H);
@@ -751,12 +838,12 @@ async function load(){
     sb.from('followed_zones').select('id,name,lat,lng,radius_m,created_at').order('created_at'),
     sb.from('user_blocks').select('blocked'),
     sb.from('post_follows').select('post_id,muted'),
-    sb.from('posts').select('id,visibility') // V22: se la colonna non c'è ancora (SQL 18 non eseguito) l'errore si ignora e il pin resta sempre pubblico
+    visSel() // V22: se la colonna non c'è ancora (SQL 18 non eseguito) l'errore si ignora e il pin resta sempre pubblico; V24: anche la data del rinnovo (SQL 19)
   ]);
   clearTimeout(loadT);$('#loading').classList.add('hide');lastLoad=now();
   const err=[pl,rp,po,an,vo,pr,fr,nt,rx,lc,gr,gm,gp,zn,bl,pf].find(r=>r.error);
   if(err){toast('Errore dal database: '+err.error.message);return false}
-  VIS_OK=!vi.error;VISMAP={};if(VIS_OK)(vi.data||[]).forEach(r=>VISMAP[r.id]=r.visibility||'public');
+  VIS_OK=!vi.error;VISMAP={};RENEWMAP={};if(VIS_OK)(vi.data||[]).forEach(r=>{VISMAP[r.id]=r.visibility||'public';if(r.renewed_at)RENEWMAP[r.id]=Date.parse(r.renewed_at)});
   PROF={};pr.data.forEach(p=>PROF[p.id]={n:p.display_name,c:p.color,a:p.avatar_url,u:p.username,sh:!!p.share_location&&!!p.location_consent_at,pv:!!p.privacy_accepted_at,sp:p.share_precision||'exact',al:p.alerts_nearby!==false,ar:p.alert_radius_m||500});
   GROUPS=gr.data;GMEM=gm.data;GSUM={};(gp.data||[]).forEach(x=>GSUM[x.group_id]={topics:x.topics,last:Date.parse(x.last_at)});ZONES=zn.data;
   if(PROF[myId]){db.me.name=PROF[myId].n}
@@ -779,7 +866,7 @@ async function load(){
   const myAns=new Set(an.data.filter(a=>a.author_id===myId).map(a=>a.post_id)); // V15: chi ha risposto riceve gli avvisi finché non silenzia
   db.posts=po.data.filter(p=>showDemo()||!p.is_demo).map(p=>{const t=T(p),dur=Date.parse(p.expires_at)-Date.parse(p.created_at),x=RX[p.id]||rxNew();
     const tc=typeCats(p);
-    return applyRes({id:p.id,authorId:p.author_id,resBy:x.resolved,resT:x.rt,holdT:p.author_id?x.ht[p.author_id]||0:0,type:tc.type,cats:tc.cats,cat:tc.cats[0]||'',vis:VISMAP[p.id]||'public',placeId:p.place_id,lat:p.lat,lng:p.lng,place:p.place_label,by:who(p),mine:p.author_id===myId,
+    return applyRes({id:p.id,authorId:p.author_id,resBy:x.resolved,resT:x.rt,holdT:p.author_id?x.ht[p.author_id]||0:0,type:tc.type,cats:tc.cats,cat:tc.cats[0]||'',vis:VISMAP[p.id]||'public',renewedAt:RENEWMAP[p.id]||null,placeId:p.place_id,lat:p.lat,lng:p.lng,place:p.place_label,by:who(p),mine:p.author_id===myId,
       text:p.body,photo:p.photo_url,t,exp:p.is_demo?t+dur:Date.parse(p.expires_at),radius:p.radius_m,
       confirms:(p.base_confirms||0)+x.confirm.size,myConfirm:x.confirm.has(myId),
       votes:p.base_votes+(vP[p.id]||0),voted:myP.has(p.id),follow:!MUTED.has(p.id)&&(FOLLOWS.has(p.id)||p.author_id===myId||myAns.has(p.id)),muted:MUTED.has(p.id),part:p.author_id===myId||myAns.has(p.id),demo:p.is_demo,
@@ -1153,7 +1240,7 @@ function ago(t){const s=(now()-t)/1000;if(s<60)return'adesso';if(s<3600)return M
 function left(t){const m=(t-now())/M;return m<60?Math.max(1,Math.round(m))+' min':Math.round(m/60)+' h'}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2400)}
 // V19: un SOS (urgenza rossa) segnato Risolto da chi l'ha creato esce dalla mappa e dagli elenchi e va nello Storico
-const sosClosed=p=>p.type==='s'&&(p.authRes||(p.autoAt!=null&&now()>=p.autoAt)); // V20: anche chiusura automatica dopo 2 ore
+const sosClosed=p=>p.type==='s'&&p.resolved; // V24: chiuso da chi l'ha creato o da SOS_CLOSE_N «risolto» (non più dopo 2 ore)
 const alive=()=>db.posts.filter(p=>p.exp>now()&&!sosClosed(p));
 const meU=()=>({n:db.me.name||'Io',c:(PROF[myId]||{}).c||'#3150F5',a:(PROF[myId]||{}).a});
 const user=id=>id==='me'?meU():U[id]||PROF[id]||{n:'Utente',c:'#6b7785'};
@@ -1250,7 +1337,7 @@ const L={
     const el=document.createElement('div');el.className='mk';el.style.width=sz[0]+'px';el.style.height=sz[1]+'px';el.innerHTML=ic.html;
     const m=new maplibregl.Marker({element:el,anchor:'top-left',offset:[-an[0],-an[1]]}).setLngLat([ll[1],ll[0]]);
     const w={on(ev,fn){if(ev==='click')el.addEventListener('click',e=>{e.stopPropagation();fn()});return w},
-      addTo(t){m.addTo(ml);el.parentElement&&(el.parentElement.style.zIndex=String(10+(o.zIndexOffset||0)));if(t&&t.add)t.add(w);return w},
+      addTo(t){m.addTo(ml);el.style.zIndex=String(10+(o.zIndexOffset||0));if(t&&t.add)t.add(w);return w}, // V24: z-index sul segno (prima andava sul contenitore comune e la mia posizione finiva sotto i pin)
       setLatLng(x){m.setLngLat([x[1],x[0]]);return w},_rm(){m.remove()},remove(){m.remove()},el};return w},
   circle:(ll,o={})=>{const id=++circId,c={lat:ll[0],lng:ll[1],r:o.radius||100,o};
     const w={addTo(t){CIRC.set(id,c);markCircles();if(t&&t.add)t.add(w);return w},setLatLng(x){c.lat=x[0];c.lng=x[1];markCircles();return w},
@@ -1317,13 +1404,13 @@ $('#rpPlay').onclick=()=>{if(rpAnim){clearInterval(rpAnim);rpAnim=null;$('#rpPla
   let m=+$('#rpRange').value;if(m>=0)m=-1440;$('#rpPlay').textContent='❚❚';
   rpAnim=setInterval(()=>{m+=20;if(m>=0){clearInterval(rpAnim);rpAnim=null;$('#rpPlay').textContent='▶';m=0}setReplay(m)},90)};
 $('#rpClose').onclick=()=>{clearInterval(rpAnim);rpAnim=null;$('#rpPlay').textContent='▶';$('#replay').classList.add('hide');setReplay(0)};
-const meIcon=L.divIcon({className:'',html:'<div class="me-pin"></div>',iconSize:[18,18],iconAnchor:[9,9]});
+const meIcon=L.divIcon({className:'',html:'<div class="me-pin"></div>',iconSize:[20,20],iconAnchor:[10,10]});
 let followMe=true,lastFollow=null,geoState='wait';
 let me=null,meMarker=null,accCircle=null,simMode=false,gpsPos=null,followed=false,placeLabel='Posizione attuale',lastLook=null;
 
 function setMe(lat,lng,acc,sim){
   me={lat,lng};myAcc=acc;maybeShare();
-  if(!meMarker){meMarker=L.marker([lat,lng],{icon:meIcon,zIndexOffset:1000}).addTo(map);accCircle=L.circle([lat,lng],{radius:acc||30,color:'#1677ff',weight:1,fillOpacity:.08,interactive:false}).addTo(map)}
+  if(!meMarker){meMarker=L.marker([lat,lng],{icon:meIcon,zIndexOffset:2000}).addTo(map);accCircle=L.circle([lat,lng],{radius:acc||30,color:'#1677ff',weight:1,fillOpacity:.08,interactive:false}).addTo(map)}
   else{meMarker.setLatLng([lat,lng]);accCircle.setLatLng([lat,lng])}
   accCircle.setRadius(sim?15:Math.min(acc||30,300));
   if(!followed){followed=true;updatePad();ml.jumpTo({center:[lng,lat],zoom:Math.max(ml.getZoom(),15)});lastFollow={lat,lng}}
@@ -1373,7 +1460,8 @@ if(!('geolocation' in navigator)){geoDenied=true;geoState='unsupported'}
    Con l'app chiusa servirebbe la posizione in background, che un'app web su iPhone non ha. */
 const INV=(()=>{try{return new Set(JSON.parse(localStorage.getItem('applocale_invited')||'[]'))}catch(e){return new Set()}})();
 let invAt=0,invPost=null;
-function checkInvite(){if(!me||simMode||!myId||now()-invAt<10*60e3)return;
+const INVITE_ON=false; // V24: invito «Sei qui: puoi rispondere tu» tolto di base dalla tendina (Giovanni, 10/12); potrà tornare come avviso
+function checkInvite(){if(!INVITE_ON||!me||simMode||!myId||now()-invAt<10*60e3)return;
   const c=withD(alive()).filter(p=>p.type!=='n'&&p.by!=='me'&&!p.demo&&!p.resolved&&!p.muted&&p.d!=null&&p.d<=eraM(p)
       &&!INV.has(p.id)&&!p.answers.some(a=>a.d!=null&&a.d<=eraM(p))).sort((a,b)=>a.d-b.d)[0];
   if(!c)return;INV.add(c.id);try{localStorage.setItem('applocale_invited',JSON.stringify([...INV].slice(-200)))}catch(e){}
@@ -1419,7 +1507,6 @@ addEventListener('resize',()=>{sheetFit();updatePad()});
   const end=e=>{if(y0==null)return;const dy=((e.changedTouches?e.changedTouches[0]:e).clientY)-y0;y0=null;sh.classList.remove('dragging');sh.style.maxHeight='';
     if(!moved)return;sh._drag=now();const st=sheetState();
     const to=dy<-40?(st==='min'?(dy<-260?'max':'mid'):'max'):dy>40?(st==='max'?(dy>260?'min':'mid'):'min'):st;
-    if(mapF==='map'&&!urgView&&st==='min'&&to!=='min'){actions.tab('feed');return} // V22: tirando su il pannello in Mappa si apre il Feed
     setSheet(to)};
   sh.addEventListener('touchstart',start,{passive:true});sh.addEventListener('touchmove',move,{passive:true});sh.addEventListener('touchend',end);
   sh.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')start(e)});addEventListener('pointermove',e=>{if(e.pointerType==='mouse')move(e)});addEventListener('pointerup',e=>{if(e.pointerType==='mouse')end(e)});
@@ -1434,10 +1521,23 @@ map.on('click',e=>{if(pickMode){pickAt(e.latlng.lat,e.latlng.lng);return}if(simM
    Gli SOS e le emergenze non risolti non stanno nell'elenco: sono nel pallino rosso "Urgenti" (urgView = elenco degli urgenti). */
 let mapF='map',urgView=false,selPin=null,selAt=0;
 const isUrg=p=>!p.resolved&&p.type==='s'; // V21: il pallino Urgenti dipende dal tipo SOS, non più dalla categoria Emergenza
+/* V24 (richieste di Giovanni del 10/12): un pallino per tipo con numero e nome (domande blu, notizie verdi, SOS rosso),
+   contati entro 15 km (prima 3 km per «cose qui intorno» e nessun limite per gli urgenti). Il tocco filtra la Mappa su quel tipo
+   e compare «Tutte»; si resta sempre sulla Mappa. typeView = null (tutti) | 'q' | 'n' | 's'. Il raggio degli avvisi è un'altra cosa. */
+let typeView=null;
+const NEAR_R=15000;
+const TORD=['q','n','s'],TCOL={q:'#2B6FE0',n:'#1F9D63',s:'#E5484D'};
+const TPL={q:['domanda','domande'],n:['notizia','notizie'],s:['SOS','SOS']},TPLT={q:'Domande',n:'Notizie',s:'SOS'};
+const tLbl=(t,n)=>n+' '+TPL[t][n===1?0:1];
+// V24: i miei pin non stanno sulla mia Mappa (sono in Profilo > I miei pin), tranne gli SOS: chi li ha creati li vede per chiuderli e rinnovarli
+const onMyMap=p=>p.by!=='me'||p.type==='s';
+// pin contati nei pallini: quelli visibili sulla mappa entro 15 km dalla mia posizione (senza posizione: dal centro della mappa)
+function nearPins(){const c=me||(()=>{const x=ml.getCenter();return{lat:x.lat,lng:x.lng}})();
+  return alive().filter(onMyMap).map(p=>({...p,d:me?dist(me,p):null,dc:dist(c,p)})).filter(p=>p.dc<=NEAR_R)}
 const myFriends=()=>[...new Set([...FR.filter(f=>f.status==='accepted').map(f=>f.other),...(showDemo()?Object.keys(db.friends).filter(k=>db.friends[k]==='friend'):[])])];
 const pgMatch=(p,q)=>{const w=norm(q).split(' ').filter(Boolean);if(!w.length)return true;const u=user(p.by),h=norm([p.text,p.place,catsTxt(p),TYPES[p.type],u.n,u.u||''].join(' '));return w.every(x=>h.includes(x))};
 const friendPass=p=>p.by!=='me'&&isFriend(p.by);
-const mapPass=p=>urgView?isUrg(p):true; // V22: con il filtro Urgenti sulla mappa restano solo gli SOS
+const mapPass=p=>onMyMap(p)&&(!typeView||p.type===typeView); // V24: filtro per tipo dai pallini (prima solo Urgenti)
 // V14: i segni sulla mappa si riusano (prima venivano cancellati e ricreati a ogni aggiornamento della posizione)
 const MK=new Map();let mkSeen=null;
 function keepMk(key,ll,ic,z,onClick){mkSeen.add(key);const old=MK.get(key);
@@ -1455,16 +1555,16 @@ function renderMap(){
   });
   const firstPins=!pinSeen;if(firstPins)pinSeen=new Set();
   live.filter(p=>!p.placeId).forEach(p=>{
-    const u=urgOf(p),col={alert:'#E5484D',warn:'#E08A00',calm:'#1F9D63'}[u];
     const isNew=!firstPins&&!pinSeen.has(p.id);pinSeen.add(p.id); // V16: un pin appena arrivato compare con un piccolo rimbalzo
-    if(!p.resolved)L.circle([p.lat,p.lng],{radius:p.radius,color:col,weight:1,fillOpacity:.05,interactive:false}).addTo(layer);
-    const fresh=!p.resolved&&T-p.t<30*M,age=Math.min(1,Math.max(0,(T-p.t)/Math.max(1,p.exp-p.t))),op=p.resolved?.6:(1-.5*age).toFixed(2);
-    const ic=L.divIcon({className:'',html:`<div class="q-pin u-${u} ${selPin===p.id?'sel':''} ${isNew?'new':''} ${fresh?'fresh':''} ${!p.resolved&&age<.5?'glow':''} ${p.type==='s'?'sos':''} ${p.resolved?'res':''}" style="opacity:${op}">${p.resolved?'✓':p.type==='s'?'SOS':p.type==='n'?'!':'?'}</div>`,iconSize:[36,36],iconAnchor:[18,18]});
+    // V24: il cerchio della zona si vede solo sul pin toccato; colore per tipo (domanda blu, notizia verde, SOS rosso)
+    if(!p.resolved&&selPin===p.id)L.circle([p.lat,p.lng],{radius:p.radius,color:TCOL[p.type],weight:1.5,fillOpacity:.07,interactive:false}).addTo(layer);
+    const fresh=!p.resolved&&T-p.t<30*M,age=Math.min(1,Math.max(0,(T-p.t)/Math.max(1,p.exp-p.t))),op=p.resolved?.6:(1-.45*age).toFixed(2);
+    const ic=L.divIcon({className:'',html:`<div class="q-pin t-${p.type} ${selPin===p.id?'sel':''} ${isNew?'new':''} ${fresh?'fresh':''} ${!p.resolved&&age<.5?'glow':''} ${p.type==='s'?'sos':''} ${p.resolved?'res':''}" style="opacity:${op}">${p.resolved?'✓':p.type==='s'?'SOS':p.type==='n'?'!':'?'}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
     keepMk('p:'+p.id,[p.lat,p.lng],ic,selPin===p.id?900:0,()=>pinTap(p.id));
   });
   if(spotSel)L.circle([spotSel.lat,spotSel.lng],{radius:spotR(spotSel),color:'#2f6fe4',weight:2,fillOpacity:.06,dashArray:'4 6',interactive:false}).addTo(layer); // V20
   ZONES.forEach(z=>L.circle([z.lat,z.lng],{radius:z.radius_m,color:'#2f6fe4',weight:1.5,dashArray:'6 6',fill:false,interactive:false}).addTo(layer));
-  (urgView||replayT?[]:friendLocs()).forEach(f=>{
+  (typeView||replayT?[]:friendLocs()).forEach(f=>{
     const live=isLive(f);
     if(f.area)L.circle([f.lat,f.lng],{radius:1000,color:'#1F9D63',weight:1,fillOpacity:.04,interactive:false}).addTo(layer);
     const ic=L.divIcon({className:'',html:`<div class="fpin ${live?'on':''}">${av(f.id)}<b>${esc(user(f.id).n.split(' ')[0])}, ${live?'ora':ago(f.t)}</b></div>`,iconSize:[0,0]});
@@ -1477,16 +1577,28 @@ const withD=arr=>arr.map(x=>({...x,d:me?dist(me,x):null}));
 const inTxt=ms=>{const m=Math.max(1,Math.round((ms-now())/M));return m<60?'tra '+m+' min':'tra '+Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
 function sosPendHtml(p){if(!p.sosPend||p.resolved)return'';
   const others=[...(p.resBy||[])].filter(u=>u!==p.authorId&&u!==myId).map(u=>user(u).n),meToo=p.myResolve&&!p.mine,
-    list=a=>a.length>2?a.slice(0,2).join(', ')+' e altri '+(a.length-2):a.join(' e ');
+    list=a=>a.length>2?a.slice(0,2).join(', ')+' e altri '+(a.length-2):a.join(' e '),k=p.resOthers||0,miss=Math.max(1,SOS_CLOSE_N-k);
   if(p.mine)return`<div class="sospend" role="status"><b>${esc(list(others))} ${others.length===1?'dice':'dicono'} che è risolto.</b> Confermi?
-    <div class="meta">Se non rispondi si chiude da solo ${inTxt(p.autoAt)}.</div>
+    <div class="meta">Lo chiudi tu. Si chiude da solo solo se lo dicono ${SOS_CLOSE_N} persone (ora ${k} su ${SOS_CLOSE_N}).</div>
     <div class="acts"><button class="ok" data-act="react" data-id="${esc(p.id)}" data-v="resolved">✓ Sì, è risolto</button><button data-act="sosHold" data-id="${esc(p.id)}">Non ancora</button></div></div>`;
   const by=(meToo?['te']:[]).concat(others);
   return`<div class="sospend" role="status"><b>${meToo&&!others.length?'Hai segnalato che è risolto':'Segnalato risolto da '+esc(list(by))}</b>: aspettiamo la conferma di ${esc(user(p.by).n)}.
-    <div class="meta">Se non risponde si chiude da solo ${inTxt(p.autoAt)}.</div></div>`}
+    <div class="meta">Oppure si chiude quando lo dicono ${SOS_CLOSE_N} persone: ne ${miss===1?'manca 1':'mancano '+miss}.</div></div>`}
+/* V24: rinnovo degli SOS. Un'ora prima della scadenza chi l'ha creato riceve un avviso (dal database, supabase/19) e può rinnovarlo
+   con la stessa durata della pubblicazione, anche più volte. Se non lo fa il pin scompare alla scadenza, ma resta nel database:
+   confermando entro 12 ore ricompare con risposte e conferme. La nuova scadenza parte dal rinnovo. */
+let RENEW_OK=null,RENEWMAP={};
+const RENEW_BEFORE=H,RENEW_GRACE=12*H;
+const sosLife=p=>Math.max(H,Math.round(((p.exp-(p.renewedAt||p.t))||3*H)/H)*H);
+const canRenew=p=>RENEW_OK&&p&&p.mine&&p.type==='s'&&!p.resolved&&!p.demo&&now()>=p.exp-RENEW_BEFORE&&now()<=p.exp+RENEW_GRACE;
+function renewHtml(p){if(!canRenew(p))return'';const gone=p.exp<=now(),h=Math.round(sosLife(p)/H);
+  return`<div class="renew" role="status"><b>${gone?'Il tuo SOS è scaduto '+ago(p.exp)+' e non si vede più sulla mappa':'Il tuo SOS scade tra '+left(p.exp)}</b>
+    <div class="meta">${gone?'Hai ancora '+left(p.exp+RENEW_GRACE)+' per farlo ricomparire, con risposte e conferme.':'Se serve ancora aiuto rinnovalo: resta visibile per altre '+h+' ore.'}</div>
+    <div class="acts"><button class="pri small" data-act="renewSos" data-id="${esc(p.id)}">Rinnova per ${h} ${h===1?'ora':'ore'}</button></div></div>`}
 function typeTags(p){const u=urgOf(p),cs=(p.cats||[]).filter(c=>CATS[c]);
-  return `<span class="tag ${p.type==='n'?'news':p.type==='s'?'sostag':''}">${TYPES[p.type]||'Domanda'}</span>`+
-    (p.resolved?'<span class="tag done">✓ Risolto</span>':(cs.length?cs.map((c,i)=>`<span class="tag u u-${URG[c]||'warn'}">${i?'':'<i></i>'}${esc(CATS[c])}</span>`).join(''):p.type==='s'?'':`<span class="tag u u-${u}"><i></i>${esc(URG_L[u])}</span>`)+(p.sosPend?'<span class="tag pend">Risolto? In attesa</span>':''))+
+  return `<span class="tag ${p.type==='n'?'news':p.type==='s'?'sostag':'t-q'}">${TYPES[p.type]||'Domanda'}</span>`+
+    // V24: senza categoria non compare nulla (prima «Viabilità e servizi»)
+    (p.resolved?'<span class="tag done">✓ Risolto</span>':cs.map((c,i)=>`<span class="tag u u-${URG[c]||'warn'}">${i?'':'<i></i>'}${esc(CATS[c])}</span>`).join('')+(p.sosPend?'<span class="tag pend">Risolto? In attesa</span>':''))+
     (p.vis==='friends'?'<span class="tag cat">Solo amici</span>':'')+
     (p.demo?'<span class="tag cat">Esempio</span>':'')}
 function postCard(p,full,act){
@@ -1503,32 +1615,31 @@ function renderPinSel(){const p=selPin&&alive().find(x=>x.id===selPin);if(selPin
   $('#sheet').classList.toggle('has-sel',mapF==='map'&&(!!p||!!spotSel));
   setHTML($('#pinSel'),mapF==='map'&&p?`<button class="pinx" data-act="pinClose" aria-label="Chiudi la scheda del pin">×</button>`+postCard(withD([p])[0],true):mapF==='map'&&spotSel?spotCard():'')}
 function renderMapUi(){
-  $('#sheet').classList.toggle('m-map',!urgView);
+  $('#sheet').classList.toggle('m-map',!typeView);
   renderMap();renderPinSel();
   const pls=withD(db.places).sort((a,b)=>(a.d??0)-(b.d??0));
   setHTML($('#placesRow'),pls.map(pl=>`<button class="pc" data-act="place" data-id="${pl.id}"><b>${esc(pl.name)}</b>${stHtml(pl)}<span class="meta">${pl.d!=null?fmtD(pl.d):esc(pl.cat)}</span></button>`).join(''));
   $('#plCount').textContent=pls.filter(pl=>status(pl)).length+' con segnalazioni';
   const fl=withD(friendLocs()).sort((a,b)=>(a.d??0)-(b.d??0));
   document.body.classList.remove('pg');
-  // V22: gli SOS stanno in ordine di ora come gli altri pin; l'elenco compare solo con il filtro Urgenti (scorciatoia del pallino rosso)
-  const base=withD(alive()).sort((a,b)=>b.t-a.t),urgL=base.filter(isUrg),list=urgView?urgL:[];
-  $('#listT').textContent=urgView?'Urgenti':'Domande e notizie';
-  $('#count').textContent=list.length+(list.length===1?' attiva':' attive');
-  const urgNew=urgL.some(p=>now()-p.t<30*M);
-  setHTML($('#urgBox'),urgView?'<button class="backall" data-act="urgBack">Tutte</button>':'');
-  // V22: riassunto nel pannello ridotto: cose qui intorno (un solo pin si apre lì sotto, più pin aprono il Feed), urgenti (filtro sugli SOS), amici live
-  const near=withD(alive()).filter(p=>p.d==null||p.d<=3000),nf=fl.filter(isLive).length,parts=[];
-  if(near.length)parts.push(`<button data-act="nearOpen"><i style="background:var(--cobalt)"></i>${near.length} ${near.length===1?'cosa':'cose'} qui intorno</button>`);
-  if(urgL.length)parts.push(`<button class="${urgView?'on':''} ${urgNew&&!urgView?'new':''}" data-act="urgOpen" aria-pressed="${urgView}" aria-label="Urgenti: mostra solo gli SOS"><i style="background:var(--alert)"></i>${urgL.length} urgent${urgL.length===1?'e':'i'}</button>`);
-  if(nf)parts.push(`<button data-act="tab" data-id="friends"><i style="background:var(--calm)"></i>${nf} amic${nf===1?'o':'i'} live</button>`);
+  // V24: pallini per tipo entro 15 km; sotto «Cosa succede intorno a me» non si scrive più «qui intorno»
+  const near=nearPins().sort((a,b)=>b.t-a.t),nf=fl.filter(isLive).length,parts=[];
+  if(typeView)parts.push('<button class="backall" data-act="typeAll">Tutte</button>');
+  TORD.forEach(t=>{const l=near.filter(p=>p.type===t),fresh=l.some(p=>!p.resolved&&now()-p.t<30*M),on=typeView===t;
+    if(l.length||on)parts.push(`<button class="tp t${t} ${on?'on':''} ${fresh&&!on?'new':''}" data-act="typeOpen" data-id="${t}" aria-pressed="${on}" aria-label="${tLbl(t,l.length)} entro 15 km: ${on?'mostra tutto':'mostra solo questo tipo'}"><i style="background:var(--t${t})"></i>${tLbl(t,l.length)}</button>`)});
+  if(nf&&!typeView)parts.push(`<button data-act="tab" data-id="friends"><i style="background:var(--calm)"></i>${nf} amic${nf===1?'o':'i'} live</button>`);
   setHTML($('#pulse'),parts.length?parts.join(''):`<span class="calm">Qui intorno è tutto tranquillo: fai tu la prima domanda.</span>`);
-  // V21: in Mappa le novità vicine stanno nella tendina e si aprono lì sotto (scheda del pin), senza passare da Home
-  const fresh=near.filter(p=>!p.resolved&&now()-p.t<3*H).sort((a,b)=>b.t-a.t).slice(0,2),col={alert:'var(--alert)',warn:'var(--warn)',calm:'var(--calm)'};
-  setHTML($('#newPins'),mapF==='map'&&fresh.length?'<div class="nh">Novità qui intorno</div>'+fresh.map(p=>`<button data-act="pinGo" data-id="${esc(p.id)}"><b style="background:${col[urgOf(p)]}">${p.type==='s'?'!':p.type==='n'?'i':'?'}</b><span>${esc(p.text)}</span><small>${p.d!=null?fmtD(p.d)+' · ':''}${ago(p.t)}</small></button>`).join(''):'');
+  // alzando la tendina: l'elenco di quello che è contato nei pallini (del tipo scelto, se c'è un filtro)
+  const list=typeView?near.filter(p=>p.type===typeView):near;
+  $('#listT').textContent=typeView?TPLT[typeView]:'Entro 15 km';
+  $('#count').textContent=list.length+(list.length===1?' attivo':' attivi');
+  setHTML($('#urgBox'),'');
+  // V24: di base nella tendina non c'è altro (tolte le novità e l'invito «Sei qui: puoi rispondere tu»; il codice resta per riattivarli)
+  setHTML($('#newPins'),'');
   const tc=$('#trfChip');if(tc){tc.classList.toggle('on',!!PREF.traffic);tc.setAttribute('aria-checked',!!PREF.traffic)}
-  document.body.classList.toggle('m-map',tab==='map'&&!urgView);
+  document.body.classList.toggle('m-map',tab==='map'&&!typeView);
   sheetFit();renderInvite();
-  setHTML($('#list'),list.length?list.map(p=>postCard(p,false,'threadGo')).join(''):'<p class="empty">Nessuna urgenza aperta.</p>');
+  setHTML($('#list'),list.length?list.map(p=>postCard(p,false,'pinGo')).join(''):`<p class="empty">${typeView?'Nessun pin di questo tipo entro 15 km.':'Niente entro 15 km per ora.'}</p>`);
 }
 
 /* ---------- viste ---------- */
@@ -1541,7 +1652,7 @@ function setTab(t){tab=t;if(t!=='map')document.body.classList.remove('m-map');do
   render();
 }
 /* V22: un tocco su Mappa nella barra in basso porta sempre alla vista iniziale: mappa e tendina ridotta */
-function goMap(){mapF='map';urgView=false;selPin=null;spotSel=null;if(tab!=='map')setTab('map');renderMapUi();setSheet('min');requestAnimationFrame(()=>{sheetFit();updatePad()})}
+function goMap(){mapF='map';urgView=false;typeView=null;selPin=null;spotSel=null;if(tab!=='map')setTab('map');renderMapUi();setSheet('min');requestAnimationFrame(()=>{sheetFit();updatePad()})}
 /* V22: campanella (era la voce Attività). Il contatore conta gli avvisi non letti arrivati dopo l'ultimo tocco sulla campanella:
    un tocco lo azzera; nell'elenco ogni avviso diventa letto solo quando lo apri, ma gli altri non fanno risalire il contatore. */
 let bellSeen=0,bellFor=null;
@@ -1563,26 +1674,35 @@ function render(){
   if(tab==='me'){renderMe();bindPeopleSearch()}
 }
 let feedUrg=false,friendsUrg=false,friendsQ='';
-const urgPill=(n,on,fresh,act)=>(n||on)?`<div class="pillrow"><button class="urgpill ${on?'on':''} ${fresh&&!on?'new':''}" data-act="${act}" aria-pressed="${on}" aria-label="Urgenti: mostra solo gli SOS"><i>${n}</i>Urgenti</button></div>`:'';
+/* V24: Feed e Amici uniformati alla Mappa. In alto lo stesso raggruppamento per tipo (Tutte · domande · notizie · SOS, al tocco
+   il filtro); le sottocategorie non sono più tutte in evidenza: si aprono sotto «Filtra» (il contenuto di Filtra si potrà articolare). */
+let feedType=null,friendsType=null,feedFilt=false,friendsFilt=false,friendsCat='';
+function typeRow(list,cur,act){
+  const b=[`<button class="all ${!cur?'on':''}" data-act="${act}" data-id="" aria-pressed="${!cur}">Tutte</button>`];
+  TORD.forEach(t=>{const l=list.filter(p=>p.type===t),fresh=l.some(p=>!p.resolved&&now()-p.t<30*M),on=cur===t;
+    b.push(`<button class="t${t} ${on?'on':''} ${fresh&&!on?'new':''}" data-act="${act}" data-id="${t}" aria-pressed="${on}"><i></i>${tLbl(t,l.length)}</button>`)});
+  return`<div class="typerow" role="group" aria-label="Tipo">${b.join('')}</div>`}
+const filtBtn=(on,cat,act)=>`<button class="chip filt ${on||cat?'on':''}" data-act="${act}" aria-expanded="${on}">Filtra${cat?': '+esc(CATS[cat]):''} ${on?'▴':'▾'}</button>`;
+const filtBox=(on,cat,act)=>on?`<div class="filtbox"><div class="ft">Categorie</div><div class="chips"><button class="chip ${!cat?'on':''}" data-act="${act}" data-id="">Tutte</button>${Object.entries(CATS).map(([k,l])=>`<button class="chip ${cat===k?'on':''}" data-act="${act}" data-id="${k}">${l}</button>`).join('')}</div></div>`:'';
 function renderFeed(){
   // V22: Feed = i pin degli altri (pubblici, degli amici e gli SOS), dal più recente; i tuoi pin stanno nel Profilo. Gli SOS hanno il bollino rosso.
   let list=withD(alive()).filter(p=>p.by!=='me'&&(p.vis!=='friends'||isFriend(p.by))).sort((a,b)=>b.t-a.t);
-  const nU=list.filter(isUrg).length,uNew=list.some(p=>isUrg(p)&&now()-p.t<30*M);
   if(feedF==='near')list.sort((a,b)=>(a.d??0)-(b.d??0));
   if(feedF==='hot')list.sort((a,b)=>(b.votes+b.answers.length*2)-(a.votes+a.answers.length*2));
   if(feedF==='follow')list=list.filter(p=>p.follow);
   if(feedF==='zones')list=list.filter(inZones).sort((a,b)=>b.t-a.t);
-  if(feedUrg)list=list.filter(isUrg);
   if(feedCat)list=list.filter(p=>(p.cats||[]).includes(feedCat));
+  const all=list;if(feedType)list=list.filter(p=>p.type===feedType);
   const F=[['new','Più recenti'],['near','Vicino a me'],['zones','Le mie zone'],['hot','Popolari'],['follow','Seguiti'],['hist','Storico']];
   setHTML($('#v-feed'),`<h1>Feed</h1><p class="sub">${ZONES.length?'Cosa pubblicano gli altri vicino a te e in '+esc(ZONES.map(z=>z.name).join(', ')):'Cosa pubblicano gli altri, dal più recente. Segui le tue zone da Profilo.'}</p>
-  ${feedF==='hist'?'':urgPill(nU,feedUrg,uNew,'feedUrg')}
-  <div class="chips">${F.map(([k,l])=>`<button class="chip ${feedF===k?'on':''}" data-act="feedF" data-id="${k}">${l}</button>`).join('')}</div>
-  <div class="chips"><button class="chip ${!feedCat?'on':''}" data-act="feedCat" data-id="">Tutte</button>${Object.entries(CATS).map(([k,l])=>`<button class="chip ${feedCat===k?'on':''}" data-act="feedCat" data-id="${k}">${l}</button>`).join('')}</div>
-  ${feedF==='hist'?histHtml():list.length?list.map(p=>postCard(p,true)).join(''):feedF==='zones'&&!ZONES.length?'<p class="empty">Non segui ancora nessuna zona. <a href="#" data-act="zoneNew">Segui la zona dove sei</a></p>':feedUrg?'<p class="empty">Nessuna urgenza aperta.</p>':'<p class="empty">Niente qui per ora. Prova un altro filtro.</p>'}
+  ${feedF==='hist'?'':typeRow(all,feedType,'feedType')}
+  <div class="chips">${filtBtn(feedFilt,feedCat,'feedFilt')}${F.map(([k,l])=>`<button class="chip ${feedF===k?'on':''}" data-act="feedF" data-id="${k}">${l}</button>`).join('')}</div>
+  ${filtBox(feedFilt,feedCat,'feedCat')}
+  ${feedF==='hist'?histHtml():list.length?list.map(p=>postCard(p,true)).join(''):feedF==='zones'&&!ZONES.length?'<p class="empty">Non segui ancora nessuna zona. <a href="#" data-act="zoneNew">Segui la zona dove sei</a></p>':feedType?`<p class="empty">Nessun${feedType==='s'?' SOS aperto':feedType==='n'?'a notizia':'a domanda'} qui. <a href="#" data-act="feedType" data-id="">Mostra tutte</a></p>`:'<p class="empty">Niente qui per ora. Prova un altro filtro.</p>'}
   ${showDemo()?'<p class="demo">“Esempio” indica le conversazioni demo; le altre sono vostre.</p>':''}`);
 }
-/* V22: Amici è una pagina in basso: i tuoi amici (tocco = profilo) e tutti i loro pin, SOS compresi, dal più recente; gli SOS hanno il bollino rosso */
+/* V22: Amici è una pagina in basso: i tuoi amici (tocco = profilo) e tutti i loro pin, SOS compresi, dal più recente; gli SOS hanno il bollino rosso.
+   V24: uguale al Feed: pallini per tipo in alto e categorie sotto «Filtra». */
 function renderFriends(){
   if(!$('#fQ')){
     setHTML($('#v-friends'),`<h1>Amici</h1><p class="sub">Le persone che conosci e i loro pin</p>
@@ -1592,13 +1712,14 @@ function renderFriends(){
   }
   const q=friendsQ;
   const fp=myFriends().filter(id=>{const u=user(id);return !q||norm(u.n+' '+(u.u||'')).includes(norm(q))});
-  const pins=withD(alive()).filter(friendPass).filter(p=>!q||pgMatch(p,q)).sort((a,b)=>b.t-a.t);
-  const nU=pins.filter(isUrg).length,uNew=pins.some(p=>isUrg(p)&&now()-p.t<30*M),list=friendsUrg?pins.filter(isUrg):pins;
-  setHTML($('#fUrg'),urgPill(nU,friendsUrg,uNew,'friendsUrg'));
+  let pins=withD(alive()).filter(friendPass).filter(p=>!q||pgMatch(p,q)).sort((a,b)=>b.t-a.t);
+  if(friendsCat)pins=pins.filter(p=>(p.cats||[]).includes(friendsCat));
+  const list=friendsType?pins.filter(p=>p.type===friendsType):pins;
+  setHTML($('#fUrg'),typeRow(pins,friendsType,'friendsType')+`<div class="chips">${filtBtn(friendsFilt,friendsCat,'friendsFilt')}</div>`+filtBox(friendsFilt,friendsCat,'friendsCat'));
   setHTML($('#fPeople'),fp.length?`<div class="sec-t">${q?'Amici trovati':'I tuoi amici'} <span class="meta" style="font-weight:400">${fp.length}</span></div><div class="fpeople">${fp.map(id=>`<button data-act="profile" data-id="${esc(id)}">${av(id)}<span><b>${esc(user(id).n)}</b>${user(id).u?`<small>@${esc(user(id).u)}</small>`:''}</span><span class="meta">›</span></button>`).join('')}</div>`:
     q?'':'<p class="empty">Non hai ancora amici. Aggiungili dal Profilo.</p>');
   setHTML($('#fPins'),`<div class="sec-t">Pin degli amici</div>`+(list.length?list.map(p=>postCard(p,true)).join(''):
-    `<p class="empty">${q?'Nessun pin trovato per “'+esc(q)+'”.':friendsUrg?'Nessuna urgenza aperta tra i tuoi amici.':'I tuoi amici non hanno domande o notizie attive.'}</p>`));
+    `<p class="empty">${q?'Nessun pin trovato per “'+esc(q)+'”.':friendsType==='s'?'Nessun SOS aperto tra i tuoi amici.':friendsType||friendsCat?'Nessun pin con questo filtro tra i tuoi amici.':'I tuoi amici non hanno domande o notizie attive.'}</p>`));
 }
 function histHtml(){if(HIST==null)return'<p class="meta" style="margin-top:12px">Carico lo storico…</p>';
   if(HIST==='err')return'<p class="empty">Storico non disponibile ora. <a href="#" data-act="feedF" data-id="hist">Riprova</a></p>';
@@ -1747,6 +1868,7 @@ function renderMe(){
   const known=new Set(FR.map(f=>f.other)),people=Object.keys(PROF).filter(id=>id!==myId&&!known.has(id));
   const nFriends=fr.filter(f=>f[1]==='friend').length+FR.filter(f=>f.status==='accepted').length;
   const mineP=withD(alive()).filter(p=>p.by==='me').sort((a,b)=>b.t-a.t); // V22: i miei pin non stanno nel Feed ma qui
+  const mineGone=db.posts.filter(p=>p.by==='me'&&p.exp<=now()&&canRenew(p)).sort((a,b)=>b.exp-a.exp); // V24: SOS scaduti ancora rinnovabili
   const ex=' <span class="tag cat">Esempio</span>';
   const frRow=f=>`<div class="row"><div class="pick" data-act="profile" data-id="${f.other}">${av(f.other)}<div><b>${esc(user(f.other).n)}</b><div class="meta">${f.status==='accepted'?(LOC[f.other]?(isLive(LOC[f.other])?'Posizione live':'Ultima posizione '+ago(LOC[f.other].t)):(PROF[f.other]||{}).u?'@'+esc(PROF[f.other].u):'Amico'):f.incoming?'Vuole essere tuo amico':'Richiesta inviata'}</div></div></div>
       ${f.status==='accepted'?`<button class="small sec" data-act="rfDel" data-id="${f.id}">Rimuovi</button>`:f.incoming?`<button class="small pri" data-act="rfAccept" data-id="${f.id}">Accetta</button><button class="small sec" data-act="rfDel" data-id="${f.id}">No</button>`:`<button class="small sec" data-act="rfDel" data-id="${f.id}">Annulla</button>`}</div>`;
@@ -1757,7 +1879,8 @@ function renderMe(){
     <div class="stats"><div><b>${mineQ}</b><span class="meta">Domande</span></div><div><b>${mineA}</b><span class="meta">Risposte</span></div><div><b>${nFriends}</b><span class="meta">Amici</span></div></div>
     <p class="meta">Guadagni punti quando rispondi da vicino e la tua risposta è votata utile. I punti danno più peso alle tue risposte.</p>
     <div class="sec-t">I miei pin <span class="meta" style="font-weight:400;text-transform:none">· ${mineP.length} attiv${mineP.length===1?'o':'i'}</span></div>
-    ${mineP.length?mineP.map(p=>postCard(p,true)).join(''):'<p class="meta">Non hai pin attivi. Quelli chiusi o scaduti sono nello Storico del Feed.</p>'}
+    ${mineGone.length?`<p class="meta" style="margin:4px 0 8px">SOS scaduti da poco: confermando entro 12 ore ricompaiono con risposte e conferme.</p>`+mineGone.map(p=>`<div class="gonewrap">${postCard(p,false)}${renewHtml(p)}</div>`).join(''):''}
+    ${mineP.length?mineP.map(p=>postCard(p,true)+renewHtml(p)).join(''):mineGone.length?'':'<p class="meta">Non hai pin attivi. Quelli chiusi o scaduti sono nello Storico del Feed.</p>'}
 
     <div class="sec-t">Amici</div>
     <div class="box2">${FR.slice().sort((a,b)=>(b.incoming&&b.status==='pending')-(a.incoming&&a.status==='pending')).map(frRow).join('')}${fr.map(([k,s])=>`<div class="row">${av(k)}<div><b>${esc(U[k].n)}</b>${ex}<div class="meta">${s==='friend'?(U[k].b||U[k].rep+' punti'):'Vuole essere tua amica'}</div></div>
@@ -1821,7 +1944,7 @@ function renderSettings(){
         <button class="sw ${showDemo()?'on':''}" data-act="demoToggle" role="switch" aria-checked="${showDemo()}" aria-label="Mostra i contenuti di esempio"></button></div>
       ${showDemo()?'<div class="row"><button class="small sec red" data-act="reset">Ripristina amici e impostazioni di esempio</button></div>':''}
     </div>
-    <p class="demo">Prototipo V23. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
+    <p class="demo">Prototipo V24. Domande, risposte, foto, gruppi, zone seguite, amicizie e avvisi sono nel database; restano su questo telefono solo gli amici di esempio e alcune impostazioni.</p>`);
 }
 
 /* ---------- profilo di una persona ---------- */
@@ -1902,7 +2025,7 @@ function openAsk(placeId,text,sp){
     <p class="meta hide" id="visHint" style="margin:6px 0 0" aria-live="polite"></p>
     <label style="margin-top:12px">Tipo <span class="meta" style="font-weight:400">· uno solo, obbligatorio</span></label>
     <div class="seg" data-name="type" role="radiogroup" aria-label="Tipo"><button type="button" class="on" role="radio" aria-checked="true" data-v="q">Domanda</button><button type="button" role="radio" aria-checked="false" data-v="n">Notizia</button><button type="button" role="radio" aria-checked="false" data-v="s">SOS</button></div>
-    <p class="meta hide" id="sosHint" style="margin:8px 0 0">SOS quando serve aiuto (animale smarrito, persona in difficoltà, emergenza in corso): finisce nel pallino rosso Urgenti, avvisa chi è entro 5 km per 48 ore e crea un volantino con QR.</p>
+    <p class="meta hide" id="sosHint" style="margin:8px 0 0">SOS quando serve aiuto (animale smarrito, persona in difficoltà, emergenza in corso): finisce nel pallino rosso SOS, avvisa chi è entro 5 km per 48 ore e crea un volantino con QR.</p>
     <textarea id="askText" maxlength="280" placeholder="Es. Perché c'è così tanta gente?" style="margin-top:10px" required>${esc(text||'')}</textarea>
     <div class="meta" id="kwHint" style="margin-top:4px" aria-live="polite"></div>
     <div class="photo-pick" id="photoPick"><label for="askPhoto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Aggiungi una foto</label><input type="file" id="askPhoto" accept="image/*" class="hide"></div>
@@ -1927,9 +2050,10 @@ function openAsk(placeId,text,sp){
   // V20: parole chiave proposte dal testo e dalla categoria, senza dover scrivere #
   const kwHint=()=>{const k=kwOf({text:$('#askText').value,cats:[...sel]});
     $('#kwHint').innerHTML=k.length?'Si troverà anche cercando '+k.map(x=>'<span class="htag">#'+esc(x)+'</span>').join(' '):''};
-  $('#askText').addEventListener('input',()=>{if(!catTouched)propose(guessCat($('#askText').value));kwHint()});
+  // V24: tolta per ora la categoria proposta dal testo (sceglieva «traffico» ma non «sport»): le categorie le sceglie solo chi scrive
+  $('#askText').addEventListener('input',()=>{if(CAT_GUESS&&!catTouched)propose(guessCat($('#askText').value));kwHint()});
   $('#catChips').addEventListener('click',()=>setTimeout(kwHint,0));
-  if(text)propose(guessCat(text));kwHint();
+  if(CAT_GUESS&&text)propose(guessCat(text));kwHint();
   bindMentions($('#askText'),()=>({part:[],near:pl||(sp?{lat:sp.lat,lng:sp.lng}:me)})); // tag di amici, i più vicini al posto per primi
   // V21: il tipo non vincola le categorie (prima SOS forzava «SOS e smarriti» e cancellava la categoria scelta: bug del 04/12)
   f.querySelectorAll('[data-name="type"] button').forEach(b=>b.addEventListener('click',()=>{type=b.dataset.v;const sos=type==='s';
@@ -1975,12 +2099,12 @@ function openThread(id){
   const draft=$('#ansText')&&openId===id?$('#ansText').value:ansDraft&&ansDraft.id===id?ansDraft.text:'';ansDraft=null;
   if(openId!==id)ansPlaceSel=null;
   const kws=kwOf(p);
-  openModal(`<div class="who" data-act="profile" data-id="${esc(p.by)}">${av(p.by)}<div><b>${esc(u.n)}</b><div class="meta">${ago(p.t)}, scade tra ${left(p.exp)}</div></div></div>
+  openModal(`<div class="who" data-act="profile" data-id="${esc(p.by)}">${av(p.by)}<div><b>${esc(u.n)}</b><div class="meta">${ago(p.t)}, ${p.exp>now()?'scade tra '+left(p.exp):'scaduto '+ago(p.exp)}</div></div></div>
     <div class="facts" style="margin-top:12px">${typeTags(p)}</div>
     <h3>${fmtTxt(p.text)}</h3>${p.photo?`<a href="${esc(p.photo)}" target="_blank" rel="noopener"><img class="timg" src="${esc(p.photo)}" alt="Foto allegata"></a>`:''}
     <div class="meta">📍 ${p.placeId?`<a href="#" data-act="place" data-id="${p.placeId}">${esc(p.place)}</a>`:esc(p.place)} · zona ${fmtD(p.radius)}</div>
     ${kws.length?`<div class="kws" aria-label="Parole chiave">${kws.map(k=>`<button class="kw" data-act="tagSearch" data-v="${esc(k)}">#${esc(k)}</button>`).join('')}</div>`:''}
-    ${p.resolved?`<div class="resbar">✓ Risolto${p.autoClosed?': chiuso da solo dopo 2 ore senza risposta':p.resolves?`, lo dicono ${p.resolves} person${p.resolves===1?'a':'e'}`:''}</div>`:sosPendHtml(p)}
+    ${p.resolved?`<div class="resbar">✓ Risolto${p.crowdClosed?`: chiuso perché lo dicono ${p.resOthers} persone`:p.resolves?`, lo dicono ${p.resolves} person${p.resolves===1?'a':'e'}`:''}</div>`:sosPendHtml(p)}${renewHtml(p)}
     ${p.type==='s'&&!p.resolved?`<button class="pri sosbtn" data-act="poster" data-id="${p.id}">Crea il volantino con QR</button>`:''}
     <div class="acts" style="margin-top:10px"><button class="ok ${p.myConfirm?'on':''}" data-act="react" data-id="${p.id}" data-v="confirm">✓ Confermo${p.confirms?' '+p.confirms:''}</button><button class="ok ${p.myResolve?'on':''}" data-act="react" data-id="${p.id}" data-v="resolved">Risolto${p.resolves?' '+p.resolves:''}</button></div>
     <div class="acts"><button class="${p.voted?'on':''}" data-act="voteP" data-id="${p.id}">▲ Utile ${p.votes}</button><button class="${p.follow?'on':''}" data-act="follow" data-id="${p.id}" title="${p.follow?'Tocca per non ricevere più avvisi da questa discussione':'Tocca per ricevere un avviso a ogni risposta'}">${p.follow?'Segui ✓':p.muted?'Silenziata':'Segui'}</button><button data-act="moreT" aria-expanded="false" aria-controls="moreMenu" title="Altre azioni">⋯ Altro</button></div><div class="more-menu hide" id="moreMenu"><button data-act="share" data-id="${p.id}">↗ Condividi</button><button data-act="whyPost" data-id="${p.id}">? Perché succede? Cerca i motivi</button>${p.type!=='s'?`<button data-act="poster" data-id="${p.id}">▦ Volantino con QR</button>`:''}${p.by!=='me'?`<button class="red" data-act="flag" data-id="post" data-v="${p.id}">⚑ Segnala</button>`:`<button class="red" data-act="del" data-id="${p.id}">Elimina</button>`}</div>
@@ -2147,7 +2271,7 @@ function showSpot(){
    invece di aprire subito la scheda a tutto schermo. La scheda completa resta a un tocco ("Scheda"). */
 let spotSel=null;
 const spotR=s=>AREA.includes(s.type)?5000:1500;
-function focusSpot(s){spot=s;spotSel=s;closeModal();searchMode='';selPin=null;urgView=false;followMe=false;syncFollowBtn();
+function focusSpot(s){spot=s;spotSel=s;closeModal();searchMode='';selPin=null;urgView=false;typeView=null;followMe=false;syncFollowBtn();
   if(tab!=='map')setTab('map');mapF='map';
   if(spotMarker)map.removeLayer(spotMarker);
   spotMarker=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:'<div class="spot-pin"></div>',iconSize:[34,34],iconAnchor:[17,34]}),zIndexOffset:900}).on('click',()=>{if(pickMode){pickAt(s.lat,s.lng);return}selPin=null;renderMapUi()}).addTo(map);
@@ -2186,8 +2310,10 @@ const actions={
   ask:()=>openAsk(null),askPlace:(id,v)=>openAsk(id,v),search:()=>openSearch(),
   here:()=>{if(!me){toast('Posizione non ancora trovata');return}
     const n=withD(db.places).sort((a,b)=>a.d-b.d)[0];if(n&&n.d<400)openPlace(n.id);else openAsk(null)},
+  // V24: il puntatore stringe la mappa sulla mia posizione e apre «Chiedi a chi è qui» (idea di Giovanni del 10/12)
   locate:()=>{if(!me){if(geoState!=='ok'){setTab('map');setSheet('min');renderGeoCard()}toast(geoState==='denied'?'Serve il permesso di posizione: guarda le istruzioni nel pannello':'Posizione non ancora trovata');return}
-    followMe=true;syncFollowBtn();lastFollow={...me};ml.easeTo({center:[me.lng,me.lat],zoom:Math.max(ml.getZoom(),15.5),duration:700})},
+    followMe=true;syncFollowBtn();lastFollow={...me};selPin=null;spotSel=null;ml.easeTo({center:[me.lng,me.lat],zoom:Math.max(ml.getZoom(),16),duration:700});
+    clearTimeout(actions._askT);actions._askT=setTimeout(()=>{if(tab==='map'&&!modalKind)openAsk(null)},750)},
   geoRetry:()=>retryGeo(),
   meView:v=>{meView=v==='settings'?'settings':'profile';renderMe();scrollTo({top:0});const vm=$('#v-me');if(vm)vm.scrollTop=0},
   demoToggle:async()=>{db.me.demo=!showDemo();save();if(await load())render();toast(showDemo()?'Modalità dimostrativa accesa: vedi anche i contenuti di esempio':'Modalità dimostrativa spenta: vedi solo contenuti veri')},
@@ -2200,8 +2326,8 @@ const actions={
     openZoneNew({name:pl.name,lat:pl.lat,lng:pl.lng,where:pl.name,big:false})},
   invClose:()=>{invPost=null;renderInvite()},
   pickHere:()=>{if(!simMode)actions.sim();setSheet('min')},
+  // V24: la freccia della tendina non porta più al Feed: verso l'alto la alza (pin scelto per intero o elenco entro 15 km), verso il basso la riduce
   sheetUp:()=>{const sh=$('#sheet');if(sh._drag&&now()-sh._drag<400)return;
-    if(mapF==='map'&&!urgView&&sheetState()==='min'){actions.tab('feed');return} // V22: in Mappa non c'è altro da aprire: l'intestazione porta al Feed
     setSheet(sheetState()==='min'?'mid':'min')},
   sim:()=>{simMode=!simMode;$('#btnSim').classList.toggle('on',simMode);$('#simBadge').classList.toggle('hide',!simMode);renderGeoCard();
     if(!simMode&&gpsPos){setMe(gpsPos.lat,gpsPos.lng,gpsPos.acc);maybeShare(true)}
@@ -2339,21 +2465,28 @@ const actions={
   fRemove:k=>{delete db.friends[k];save();render()},
   fAdd:k=>{db.friends[k]='sent';save();toast('Richiesta inviata a '+U[k].n);render();
     setTimeout(()=>{if(db.friends[k]==='sent'){db.friends[k]='friend';db.notifs.push({id:uid(),text:U[k].n+' ha accettato la tua richiesta di amicizia',t:now(),read:false,tab:'me'});save();render()}},7000)},
-  react:async(id,kind)=>{const p=db.posts.find(x=>x.id===id);if(!p)return;const on=kind==='confirm'?p.myConfirm:p.myResolve,sos=urgOf(p)==='alert';
-    await quick(()=>{const u=snap(p,['myConfirm','confirms','myResolve','resolves','resolved','authRes','resBy','resT','sosPend','autoAt','autoClosed']);
+  react:async(id,kind)=>{const p=db.posts.find(x=>x.id===id);if(!p)return;const on=kind==='confirm'?p.myConfirm:p.myResolve,sos=p.type==='s';
+    const closes=sos&&kind==='resolved'&&!on&&!p.mine&&(p.resOthers||0)+1>=SOS_CLOSE_N; // V24: il mio «risolto» è quello che lo chiude
+    await quick(()=>{const u=snap(p,['myConfirm','confirms','myResolve','resolves','resolved','authRes','resBy','resT','sosPend','autoAt','autoClosed','crowdClosed','resOthers']);
         if(kind==='confirm'){p.myConfirm=!on;p.confirms+=on?-1:1}
         else{p.resBy=new Set(p.resBy||[]);p.resT={...(p.resT||{})};if(on){p.resBy.delete(myId);delete p.resT[myId]}else{p.resBy.add(myId);p.resT[myId]=now()}}
         applyRes(p);return u},
       on?sb.from('post_reactions').delete().eq('post_id',id).eq('user_id',myId).eq('kind',kind):sb.from('post_reactions').insert({post_id:id,user_id:myId,kind}),
       on?null:kind==='confirm'?'Confermato ✓':p.mine&&sos?'SOS chiuso: non è più sulla mappa, lo trovi nello Storico':
-        sos?'Grazie: avvisiamo chi l\'ha creato. Se non risponde entro 2 ore si chiude da solo':'Segnato come risolto');
-    if(kind==='resolved'&&p.mine&&sos){if(selPin===id)selPin=null;HIST=null;if(tab==='map')renderMapUi()}},
+        closes?'SOS chiuso: lo dicono '+SOS_CLOSE_N+' persone. Avvisiamo chi l\'ha creato':
+        sos?'Grazie: avvisiamo chi l\'ha creato. Lo chiude lui, oppure si chiude quando lo dicono '+SOS_CLOSE_N+' persone':'Segnato come risolto');
+    if(kind==='resolved'&&sos&&(p.mine||closes)){if(selPin===id)selPin=null;HIST=null;if(tab==='map')renderMapUi()}},
   // V20: chi ha creato l'SOS dice "Non ancora": resta aperto e chi l'aveva segnato risolto riceve un avviso
   sosHold:async id=>{const p=db.posts.find(x=>x.id===id);if(!p||!p.mine)return;
     await quick(()=>{const u=snap(p,['holdT','sosPend','autoAt','autoClosed','resolved']);p.holdT=now();applyRes(p);return u},
       (async()=>{await sb.from('post_reactions').delete().eq('post_id',id).eq('user_id',myId).eq('kind','hold');
         return sb.from('post_reactions').insert({post_id:id,user_id:myId,kind:'hold'})})(),
       'Resta aperto: chi l\'aveva segnato risolto riceve un avviso')},
+  // V24: rinnovo dell'SOS (stessa durata della pubblicazione, a partire da adesso)
+  renewSos:async id=>{const p=db.posts.find(x=>x.id===id);if(!p||!p.mine)return;const h=Math.round(sosLife(p)/H);
+    const{error}=await sb.rpc('renew_sos',{p_post:id});
+    if(error){toast(/renew_sos/.test(error.message||'')&&/find|exist/i.test(error.message||'')?'Il rinnovo funziona dopo l\'aggiornamento del database (SQL 19)':'Non rinnovato: '+error.message);return}
+    toast('SOS rinnovato ✓ visibile per altre '+h+' ore');if(await load()){render();if(modalKind==='thread'&&openId===id)openThread(id)}},
   editName:()=>{const me=PROF[myId]||{};openModal(`<h3>Nome e nome utente</h3><p class="meta">Il nome compare accanto alle tue domande e risposte; il nome utente è unico.</p>
     <form id="nameForm" novalidate><label for="nameIn">Nome</label><input id="nameIn" maxlength="40" required value="${esc(db.me.name||'')}">
     <label for="userIn">Nome utente</label><div class="at"><span>@</span><input id="userIn" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(me.u||'')}"></div>
@@ -2384,12 +2517,25 @@ const actions={
   reachMin:async m=>{PREF.reachMin=+m;savePref();await setReach(true);openLayers()},
   mapF:()=>goMap(),
   // V19: pallino rosso "Urgenti" (in Home e in Amici; dalla Mappa porta a Home)
-  urgOpen:()=>{if(tab!=='map')setTab('map');urgView=true;selPin=null;renderMapUi();setSheet('max')},
+  // V24: pallini per tipo: il tocco filtra la Mappa su quel tipo (di nuovo = tutte); la tendina resta ridotta e si alza con la freccia
+  typeOpen:t=>{if(!TPL[t])return;if(tab!=='map')setTab('map');typeView=typeView===t?null:t;selPin=null;spotSel=null;renderMapUi();setSheet('min')},
+  typeAll:()=>{typeView=null;selPin=null;renderMapUi();setSheet('min')},
+  urgOpen:()=>actions.typeOpen('s'),
   // V22: «N cose qui intorno»: con un solo pin si apre lì sotto come toccandolo sulla mappa, con più pin si apre il Feed
-  nearOpen:()=>{const near=withD(alive()).filter(p=>p.d==null||p.d<=3000);if(near.length===1){actions.pinGo(near[0].id);return}feedF='near';feedUrg=false;feedCat='';setTab('feed')},
-  feedUrg:()=>{feedUrg=!feedUrg;render()},friendsUrg:()=>{friendsUrg=!friendsUrg;render()},
+  feedUrg:()=>{feedType=feedType==='s'?null:'s';render()},friendsUrg:()=>{friendsType=friendsType==='s'?null:'s';render()},
+  // V24: tasto Chatroom sulla Mappa: per ora una schermata «In arrivo» (sezione da sviluppare, vedi documento di progetto)
+  chatroom:()=>openModal(`<span class="tag cat">In arrivo</span><h3>Chatroom</h3>
+    <p class="meta">Qui arriveranno le stanze per parlare in diretta, in stile forum. Stiamo raccogliendo le idee: per ora questa sezione non è attiva.</p>
+    <div class="chatsoon"><div><i>#</i><span><b>Stanze per interessi</b><br><span class="meta">Chat per tema, della tua zona o di tutti, da cercare per parola chiave.</span></span></div>
+      <div><i>⚡</i><span><b>Room live</b><br><span class="meta">Quando un posto si anima, le domande diventano una chat veloce con il riassunto in cima.</span></span></div>
+      <div><i>★</i><span><b>Eventi</b><br><span class="meta">Concerti, feste e partite con i loro argomenti: code, parcheggi, bar.</span></span></div></div>
+    <div class="btns"><button class="pri" data-close>Ho capito</button></div>`,'chat'),
+  // V24: pallini per tipo e «Filtra» in Feed e Amici
+  feedType:t=>{feedType=TPL[t]&&feedType!==t?t:null;render()},friendsType:t=>{friendsType=TPL[t]&&friendsType!==t?t:null;render()},
+  feedFilt:()=>{feedFilt=!feedFilt;render()},friendsFilt:()=>{friendsFilt=!friendsFilt;render()},
+  friendsCat:id=>{friendsCat=id;render()},
   bell:()=>{closeModal();bellMark();setTab('act')},
-  urgBack:()=>{urgView=false;renderMapUi()},
+  urgBack:()=>actions.typeAll(),
   pinClose:()=>{selPin=null;renderMapUi();setTimeout(updatePad,360)},
   pinGo:id=>{const p=db.posts.find(x=>x.id===id);if(!p)return;selPin=id;selAt=now();followMe=false;syncFollowBtn();
     if(p.lat!=null&&p.lng!=null)map.panTo([p.lat,p.lng]);renderMapUi();if(sheetState()!=='min')setSheet('min');else setTimeout(updatePad,360)},
@@ -2400,7 +2546,7 @@ const actions={
     try{if(navigator.share){await navigator.share({title:'App Locale',text,url});return}
       await navigator.clipboard.writeText(text+'\n'+url);toast('Link copiato: incollalo dove vuoi')}catch(e){if(e&&e.name!=='AbortError')toast('Non riesco a condividere da qui')}},
   showFriend:id=>{const l=LOC[id];if(!l){toast(user(id).n+' non sta condividendo la posizione adesso');return}
-    closeModal();if(urgView){urgView=false}setTab('map');map.setView([l.lat,l.lng],l.area?14:16)},
+    closeModal();if(urgView||typeView){urgView=false;typeView=null}setTab('map');map.setView([l.lat,l.lng],l.area?14:16)},
   shareToggle:async(_,v)=>{const on=!wantShare();
     if(on&&v!=='ok'){openModal(`<h3>Mostrare la tua posizione agli amici?</h3><p class="meta">I tuoi amici ti vedranno sulla mappa (in modo esatto o solo la zona, a tua scelta). Gli altri utenti no. Puoi spegnerla quando vuoi e viene cancellata subito. <a href="privacy.html" target="_blank" rel="noopener">Informativa privacy</a></p>
       <div class="btns"><button class="sec" data-close>Annulla</button><button class="pri" data-act="shareToggle" data-v="ok">Accendi</button></div>`,'shareAsk');return}

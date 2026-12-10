@@ -2,7 +2,21 @@
 
 Prototipo web dell'app basata sulla posizione di Alessandro e Giovanni.
 
-**Ultima: V23 – V22 di Giovanni (Feed unico, campanella, pin solo amici, I miei pin) + ritocchi della Mappa (09/12)**
+**Ultima: V24 – richieste di Giovanni dopo la prova di V23 (10/12)**
+Database: `supabase/19_v24_categorie_sos.sql` (compatibile con la V23; senza, la V24 funziona ma il rinnovo degli SOS resta nascosto). Verifica con `tests/sql/v24_test.sql`.
+- **Mappa, pulizia**: segnalini più piccoli (28 px), colore per tipo (domande blu, notizie verdi, SOS rossi) e forma (? ! SOS); il cerchio della zona si vede solo sul pin toccato; la tua posizione sta sempre sopra i pin (bug: lo z-index finiva sul contenitore comune e un pin vicino la copriva); i tuoi pin non sono sulla tua Mappa ma in Profilo > I miei pin, tranne i tuoi SOS (per chiuderli e rinnovarli).
+- **Nome del posto** sulla mappa, in alto al centro, fuori dalla tendina. Tolti dalla tendina l'invito «Sei qui: puoi rispondere tu» e le novità: di base ci sono solo il titolo, i pallini e «+ Chiedi».
+- **Freccia della tendina**: verso l'alto la alza (pin scelto per intero, oppure l'elenco di quello che è contato), verso il basso la riduce. Non porta più al Feed, nemmeno tirando su la tendina.
+- **Pallini per tipo**: «3 domande» (blu), «2 notizie» (verde), «1 SOS» (rosso), contati entro **15 km** (prima 3 km), senza i tuoi pin tranne i tuoi SOS. Il tocco filtra la Mappa su quel tipo e compare **Tutte**; si resta sempre in Mappa.
+- **Chiedi**: tolto il tasto grande in fondo; c'è «+ Chiedi» accanto al titolo. Il **puntatore** centra la mappa su di te e apre «Chiedi a chi è qui».
+- **Feed e Amici** uniformati: in alto Tutte · domande · notizie · SOS (stesso filtro), le categorie sotto **Filtra**. «Urgenti» diventa **SOS** ovunque.
+- **Categorie**: nessuna categoria di partenza (un pin senza categoria non diventa più «Servizi e info» e non mostra nulla; nel database si salva «generico», mai mostrato) e tolta la categoria proposta dal testo.
+- **SOS**: lo chiude chi l'ha creato; si chiude da solo solo quando **3 persone** dicono «risolto» (poi 10: `SOS_CLOSE_N` nell'app e `sos_close_n()` nel database). Niente più chiusura dopo 2 ore. «Non ancora» azzera il conteggio.
+- **Rinnovo degli SOS**: un'ora prima della scadenza chi l'ha creato riceve un avviso (anche push, lavoro programmato ogni 5 minuti) e nella domanda e in Profilo trova «Rinnova per N ore» (stessa durata della pubblicazione, da adesso, anche più volte). Se non lo fa il pin scompare alla scadenza ma resta nel database: entro 12 ore lo può far ricomparire con risposte e conferme.
+- **Chatroom**: tasto sotto la campanella in Mappa; per ora una schermata «In arrivo».
+- Prove: `tests/browser/test_v24.py` (52 OK), `tests/sql/v24_test.sql` (13 OK su una copia locale dello schema). V23 archiviata in /v23/.
+
+V23 – V22 di Giovanni (Feed unico, campanella, pin solo amici, I miei pin) + ritocchi della Mappa (09/12)
 Database: `supabase/18_v22_pin_solo_amici.sql` (eseguito sul database vero il 09/12, compatibile con la V21).
 - **Barra in basso**: Mappa, Feed, Amici, Gruppi, Profilo (avatar tondo stile Instagram). Tolti l'avatar in alto a destra e le voci Mappa/Home/Amici in alto; in alto restano Traffico (solo in Mappa) e la **campanella**.
 - **Campanella** al posto di Attività: il contatore conta gli avvisi arrivati dopo l'ultimo tocco e si azzera toccandola; nell'elenco un avviso diventa letto solo quando lo apri. «Segna tutti come letti» resta.

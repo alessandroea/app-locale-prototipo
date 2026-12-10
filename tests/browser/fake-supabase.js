@@ -79,6 +79,9 @@ window.supabase={createClient(){return{
     if(name==='accept_privacy'){const p=T.profiles.find(x=>x.id===ME);p.privacy_accepted_at=now();p.share_location=!!args.p_share_location;p.location_consent_at=args.p_share_location?now():null;
       if(!args.p_share_location)T.locations=T.locations.filter(l=>l.user_id!==ME);return{data:null,error:null}} // V16
     if(name==='is_admin')return{data:!window.__notAdmin,error:null};
+    // V24: rinnovo degli SOS (stessa durata, da adesso)
+    if(name==='renew_sos'){const x=T.posts.find(p=>p.id===args.p_post);if(!x||x.author_id!==ME||x.kind!=='s')return{data:null,error:{message:'Puoi rinnovare solo i tuoi SOS'}};
+      const life=Date.parse(x.expires_at)-Date.parse(x.renewed_at||x.created_at);x.renewed_at=now();x.expires_at=new Date(Date.now()+life).toISOString();__calls.push({renew:args.p_post});return{data:x.expires_at,error:null}}
     if(name==='report_content'){if(!['spam','offensivo','falso','pericoloso','privacy','altro'].includes(args.p_reason))return{data:null,error:{message:'motivo'}};__calls.push({report:args});return{data:'r-new',error:null}}
     if(name==='moderate_report'){const r=T.content_reports.find(x=>x.id===args.p_id);if(r){if(args.p_action==='rimuovi'){T.posts=T.posts.filter(p=>p.id!==r.target_id);r.status='rimosso'}else r.status='ignorata'}return{data:null,error:null}}
     return{data:null,error:{message:'rpc?'}}},

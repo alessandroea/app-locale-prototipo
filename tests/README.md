@@ -82,3 +82,14 @@ Barra Mappa/Feed/Amici/Gruppi/Profilo, campanella con contatore, Feed senza i mi
 I test V13–V21 cercano la vecchia interfaccia (voci Home/Amici in alto, avatar in alto) e non valgono più per questa versione.
 Con `--shots` salva le schermate in /tmp/v23shots.
 Ultimo risultato (09/12/2026): browser V23 36 ok, 0 no.
+
+## V24 – `tests/browser/test_v24.py` e `tests/sql/v24_test.sql`
+Richieste di Giovanni del 10/12: segnalini piccoli e colorati per tipo, cerchio solo al tocco, la mia posizione sopra i pin, i miei pin fuori dalla Mappa
+(tranne gli SOS), nome del posto sulla mappa, tendina senza «Sei qui» e novità, freccia che alza/riduce; pallini per tipo entro 15 km con filtro e «Tutte»,
+«+ Chiedi», puntatore che apre Chiedi; Feed e Amici con gli stessi pallini e «Filtra»; nessuna categoria di partenza né dal testo; SOS chiuso da chi l'ha creato
+o da 3 «risolto», rinnovo (anche dopo la scadenza, entro 12 ore); tasto Chatroom. Il finto Supabase accetta `renew_sos`.
+SQL: categoria 'generico', soglia dei 3 «risolto» e «Non ancora», avviso di chiusura, rinnovo (solo chi l'ha creato, dall'ultima ora a 12 ore dopo, non se chiuso),
+avviso di rinnovo una volta sola, lavoro programmato. Provato su una copia locale dello schema (PostgreSQL 16 con le tabelle e funzioni minime), non sul database vero.
+`test_v23.py` controlla ancora il pallino «Urgenti» e il tasto grande «Chiedi», tolti in V24: le sue prove su quei punti non valgono più.
+Ultimo risultato (10/12/2026): browser V24 52 ok; SQL V24 13 OK (copia locale).
+
