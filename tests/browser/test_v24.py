@@ -195,13 +195,14 @@ async def main():
 
         # ---------- Passo 6: Chatroom ----------
         await ev(page, "goMap()"); await page.wait_for_timeout(500)
-        check('tasto Chatroom visibile in Mappa', await page.is_visible('#chatBtn'))
+        check('tasto Discussioni visibile in Mappa', await page.is_visible('#chatBtn'))
         await page.click('#chatBtn'); await page.wait_for_timeout(400)
-        check('Chatroom: schermata «In arrivo»', await ev(page, "modalKind") == 'chat' and 'In arrivo' in await page.inner_text('#mbox'))
+        txt = await page.inner_text('#mbox')
+        check('Discussioni: schermata «In arrivo»', await ev(page, "modalKind") == 'chat' and 'In arrivo' in txt and 'Discussioni' in txt, txt[:80])
         if SHOTS: await page.screenshot(path=f'{OUT}/06_chatroom.png')
         await close_modal(page)
         await ev(page, "setTab('feed')"); await page.wait_for_timeout(300)
-        check('Chatroom e nome del posto solo in Mappa', not await page.is_visible('#chatBtn') and not await page.is_visible('#placeTag'))
+        check('Discussioni e nome del posto solo in Mappa', not await page.is_visible('#chatBtn') and not await page.is_visible('#placeTag'))
         await ev(page, "goMap()"); await page.wait_for_timeout(300)
 
         # tema scuro e computer, solo per le schermate

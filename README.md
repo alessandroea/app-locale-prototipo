@@ -13,7 +13,7 @@ Database: `supabase/19_v24_categorie_sos.sql` (compatibile con la V23; senza, la
 - **Categorie**: nessuna categoria di partenza (un pin senza categoria non diventa più «Servizi e info» e non mostra nulla; nel database si salva «generico», mai mostrato) e tolta la categoria proposta dal testo.
 - **SOS**: lo chiude chi l'ha creato; si chiude da solo solo quando **3 persone** dicono «risolto» (poi 10: `SOS_CLOSE_N` nell'app e `sos_close_n()` nel database). Niente più chiusura dopo 2 ore. «Non ancora» azzera il conteggio.
 - **Rinnovo degli SOS**: un'ora prima della scadenza chi l'ha creato riceve un avviso (anche push, lavoro programmato ogni 5 minuti) e nella domanda e in Profilo trova «Rinnova per N ore» (stessa durata della pubblicazione, da adesso, anche più volte). Se non lo fa il pin scompare alla scadenza ma resta nel database: entro 12 ore lo può far ricomparire con risposte e conferme.
-- **Chatroom**: tasto sotto la campanella in Mappa; per ora una schermata «In arrivo».
+- **Discussioni (chatpin)**: tasto sotto la campanella in Mappa; per ora una schermata «In arrivo». La struttura decisa da Giovanni il 10/12 alle 16:48 (Passo 6, sotto-passi 6a–6d) è per la prossima versione.
 - Prove: `tests/browser/test_v24.py` (52 OK), `tests/sql/v24_test.sql` (13 OK su una copia locale dello schema). V23 archiviata in /v23/.
 
 V23 – V22 di Giovanni (Feed unico, campanella, pin solo amici, I miei pin) + ritocchi della Mappa (09/12)

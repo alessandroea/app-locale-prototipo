@@ -522,7 +522,7 @@ body.on-map .placetag{display:block}
 .placetag small{font:500 12px/1.3 -apple-system,system-ui,sans-serif;opacity:.8;margin-top:1px}
 .placetag small:empty{display:none}
 @media (max-width:380px){.placetag{max-width:calc(100vw - 220px)}.placetag b{font-size:17px}}
-/* tasto Chatroom: a destra sotto la campanella */
+/* tasto Discussioni (chatpin): a destra sotto la campanella */
 .chatbtn{position:fixed;z-index:10;top:calc(env(safe-area-inset-top) + 72px);right:12px;width:46px;height:46px;display:none}
 body.on-map .chatbtn{display:grid}
 .chatbtn svg{width:22px;height:22px}
@@ -571,7 +571,7 @@ body.on-map .chatbtn{display:grid}
 .renew b{display:block;margin-bottom:4px}
 .renew .acts{margin-top:8px}
 .gonewrap{margin-bottom:12px}.gonewrap .card{opacity:.7;border-style:dashed;margin-bottom:0}
-/* schermata Chatroom (in arrivo) */
+/* schermata Discussioni (in arrivo) */
 .chatsoon{display:grid;gap:10px;margin:12px 0}
 .chatsoon div{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:16px;background:var(--surface2)}
 .chatsoon i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--cobalt);color:var(--on-cobalt);font-style:normal;font-weight:700}
@@ -592,8 +592,8 @@ body.on-map .chatbtn{display:grid}
   <div class="mapf" id="mapF" role="group" aria-label="Traffico"><button class="chip trf" id="trfChip" data-act="trafficChip" role="switch" aria-checked="false" aria-label="Traffico live"><i aria-hidden="true"></i>Traffico</button></div>
   <!-- V24: il nome del posto sta sulla mappa (prima era il titolo grande della tendina); non si tocca, i tocchi passano alla mappa -->
   <div class="placetag" id="placeTag" aria-live="polite"><b id="placeName">Sto cercando dove sei…</b><small id="placeSub">Consenti l'accesso alla posizione</small></div>
-  <!-- V24: tasto Chatroom (sezione da sviluppare) -->
-  <button class="round chatbtn" id="chatBtn" data-act="chatroom" aria-label="Chatroom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2.5h-6V13"/></svg></button>
+  <!-- V24: tasto Discussioni (chatpin, sezione da sviluppare nella prossima versione) -->
+  <button class="round chatbtn" id="chatBtn" data-act="chatroom" aria-label="Discussioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2.5h-6V13"/></svg></button>
   <div class="replay hide" id="replay"><button class="sec" id="rpPlay" aria-label="Riproduci le ultime 24 ore">▶</button><input type="range" id="rpRange" min="-1440" max="0" step="10" value="0" aria-label="Riavvolgi la mappa"><b id="rpLbl">Adesso</b><button class="sec" id="rpClose">Chiudi</button></div>
   <div class="sim hide" id="simBadge">Modalità prova: tocca la mappa per spostarti</div>
   <section class="sheet min m-map" id="sheet" aria-label="Cosa succede intorno a me">
@@ -2523,12 +2523,13 @@ const actions={
   urgOpen:()=>actions.typeOpen('s'),
   // V22: «N cose qui intorno»: con un solo pin si apre lì sotto come toccandolo sulla mappa, con più pin si apre il Feed
   feedUrg:()=>{feedType=feedType==='s'?null:'s';render()},friendsUrg:()=>{friendsType=friendsType==='s'?null:'s';render()},
-  // V24: tasto Chatroom sulla Mappa: per ora una schermata «In arrivo» (sezione da sviluppare, vedi documento di progetto)
-  chatroom:()=>openModal(`<span class="tag cat">In arrivo</span><h3>Chatroom</h3>
-    <p class="meta">Qui arriveranno le stanze per parlare in diretta, in stile forum. Stiamo raccogliendo le idee: per ora questa sezione non è attiva.</p>
-    <div class="chatsoon"><div><i>#</i><span><b>Stanze per interessi</b><br><span class="meta">Chat per tema, della tua zona o di tutti, da cercare per parola chiave.</span></span></div>
-      <div><i>⚡</i><span><b>Room live</b><br><span class="meta">Quando un posto si anima, le domande diventano una chat veloce con il riassunto in cima.</span></span></div>
-      <div><i>★</i><span><b>Eventi</b><br><span class="meta">Concerti, feste e partite con i loro argomenti: code, parcheggi, bar.</span></span></div></div>
+  // V24: tasto Discussioni (chatpin) sulla Mappa: per ora una schermata «In arrivo». La struttura decisa da Giovanni il 10/12 (16:48)
+  // è il Passo 6 di 03_Ricerca/…-con-chatpin.md: sezione con «+ Nuova discussione» e «In tendenza», da costruire nei sotto-passi 6a–6d.
+  chatroom:()=>openModal(`<span class="tag cat">In arrivo</span><h3>Discussioni</h3>
+    <p class="meta">Qui arriveranno le discussioni pubbliche in stile forum: senza posizione sulla mappa e senza scadenza, si trovano con la ricerca e con le parole chiave.</p>
+    <div class="chatsoon"><div><i>+</i><span><b>Nuova discussione</b><br><span class="meta">Titolo, testo, #parole chiave e una foto, se vuoi.</span></span></div>
+      <div><i>↗</i><span><b>In tendenza</b><br><span class="meta">Le discussioni più attive, con risposte, voti Utile e menzioni.</span></span></div>
+      <div><i>#</i><span><b>Ricerca unica</b><br><span class="meta">Posti, pin attivi e discussioni insieme, divisi in gruppi.</span></span></div></div>
     <div class="btns"><button class="pri" data-close>Ho capito</button></div>`,'chat'),
   // V24: pallini per tipo e «Filtra» in Feed e Amici
   feedType:t=>{feedType=TPL[t]&&feedType!==t?t:null;render()},friendsType:t=>{friendsType=TPL[t]&&friendsType!==t?t:null;render()},
